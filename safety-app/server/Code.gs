@@ -154,6 +154,22 @@ var ACTIONS = {
   bootstrap: { auth: 'user', fn: actBootstrap_ },
   listUsers: { auth: 'admin', fn: actListUsers_ },
   saveUser: { auth: 'admin', write: true, fn: actSaveUser_ },
+  listProjects: { auth: 'admin', fn: actListProjects_ },
+  saveProject: { auth: 'admin', write: true, fn: actSaveProject_ },
+  getProject: { auth: 'user', fn: actGetProject_ },
+  dashboard: { auth: 'user', fn: actDashboard_ },
+  uploadPhoto: { auth: 'user', fn: actUploadPhoto_ },
+  listPosts: { auth: 'user', fn: actListPosts_ },
+  getPost: { auth: 'user', fn: actGetPost_ },
+  createPost: { auth: 'user', write: true, fn: actCreatePost_ },
+  addComment: { auth: 'user', write: true, fn: actAddComment_ },
+  closePost: { auth: 'user', write: true, fn: actClosePost_ },
+  reopenPost: { auth: 'user', write: true, fn: actReopenPost_ },
+  listRecords: { auth: 'user', fn: actListRecords_ },
+  saveRecord: { auth: 'user', write: true, fn: actSaveRecord_ },
+  deleteRecord: { auth: 'user', write: true, fn: actDeleteRecord_ },
+  listReports: { auth: 'user', fn: actListReports_ },
+  addReport: { auth: 'user', write: true, fn: actAddReport_ },
 };
 
 function dispatch_(req) {
@@ -412,4 +428,517 @@ function actSaveUser_(ctx) {
     });
   }
   return publicUser_(findRow_('Users', id));
+}
+
+// ===================== קבצים (Drive) =====================
+
+var IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+var REPORT_MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+var MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+
+function decodeFile_(base64, mime, allowed, maxBytes) {
+  if (allowed.indexOf(mime) < 0) fail_('BAD_REQUEST', 'סוג הקובץ לא נתמך');
+  var b64 = str_(base64).replace(/^data:[^,]*,/, '');
+  if (!b64) fail_('BAD_REQUEST', 'הקובץ ריק');
+  if (b64.length > Math.ceil(maxBytes / 3) * 4) fail_('BAD_REQUEST', 'הקובץ גדול מדי');
+  var bytes = null;
+  try {
+    bytes = Utilities.base64Decode(b64);
+  } catch (e) {
+    bytes = null;
+  }
+  if (!bytes || !bytes.length) fail_('BAD_REQUEST', 'הקובץ פגום');
+  return bytes;
+}
+
+function rootFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('ROOT_FOLDER_ID');
+  try {
+    if (id) return DriveApp.getFolderById(id);
+  } catch (e) {
+    // התיקייה נמחקה — יוצרים חדשה
+  }
+  var f = DriveApp.createFolder('שטח בטוח — קבצים');
+  props.setProperty('ROOT_FOLDER_ID', f.getId());
+  return f;
+}
+
+/** תיקיית הפרויקט; אם נמחקה — יוצר חדשה ומעדכן את הגיליון (תחת מנעול). */
+function projectFolder_(project) {
+  try {
+    if (str_(project.folder_id)) return DriveApp.getFolderById(str_(project.folder_id));
+  } catch (e) {
+    // נמחקה
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    delete MEMO_['t:Projects'];
+    var fresh = mustFind_('Projects', project.id, 'הפרויקט');
+    try {
+      if (str_(fresh.folder_id)) return DriveApp.getFolderById(str_(fresh.folder_id));
+    } catch (e2) {
+      // עדיין חסרה
+    }
+    var folder = rootFolder_().createFolder(str_(fresh.name) || str_(fresh.id));
+    updateRow_('Projects', fresh.id, { folder_id: folder.getId() });
+    return folder;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function saveFile_(folder, bytes, mime, name) {
+  var file = folder.createFile(Utilities.newBlob(bytes, mime, name));
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    fail_('ERROR', 'לא ניתן לשתף קבצים בקישור בחשבון הגוגל הזה. השתמשו בחשבון Gmail רגיל.');
+  }
+  return file.getId();
+}
+
+function fileStamp_() {
+  return Utilities.formatDate(new Date(nowMs_()), TZ, 'yyyy-MM-dd_HH-mm-ss');
+}
+
+// ===================== פרויקטים =====================
+
+function projectView_(p) {
+  return {
+    id: str_(p.id),
+    name: str_(p.name),
+    address: str_(p.address),
+    coverId: str_(p.cover_file_id),
+    active: str_(p.active) === '' ? true : toBool_(p.active),
+    createdAt: str_(p.created_at),
+  };
+}
+
+function activeProject_(id) {
+  var p = mustFind_('Projects', id, 'הפרויקט');
+  if (!projectView_(p).active) fail_('BAD_REQUEST', 'הפרויקט הועבר לארכיון');
+  return p;
+}
+
+function actListProjects_(ctx) {
+  return readRows_('Projects').map(projectView_).filter(function (p) {
+    return ctx.payload.includeArchived || p.active;
+  });
+}
+
+function actGetProject_(ctx) {
+  return projectView_(mustFind_('Projects', ctx.payload.id, 'הפרויקט'));
+}
+
+function actSaveProject_(ctx) {
+  var p = ctx.payload;
+  var name = str_(p.name).slice(0, 120);
+  if (!name) fail_('BAD_REQUEST', 'חסר שם פרויקט');
+  var patch = { name: name, address: str_(p.address).slice(0, 200), active: p.active === false ? 'FALSE' : 'TRUE' };
+  var id = str_(p.id);
+  if (id) {
+    mustFind_('Projects', id, 'הפרויקט');
+    updateRow_('Projects', id, patch);
+  } else {
+    id = newId_();
+    patch.id = id;
+    patch.folder_id = rootFolder_().createFolder(name).getId();
+    patch.created_at = nowIso_();
+    insertRow_('Projects', patch);
+  }
+  if (p.coverBase64) {
+    var mime = str_(p.coverMime) || 'image/jpeg';
+    var bytes = decodeFile_(p.coverBase64, mime, IMAGE_MIMES, 8 * 1024 * 1024);
+    var folder = projectFolder_(findRow_('Projects', id));
+    var fileId = saveFile_(folder, bytes, mime, 'שער_' + fileStamp_() + '.' + MIME_EXT[mime]);
+    updateRow_('Projects', id, { cover_file_id: fileId });
+  }
+  return projectView_(findRow_('Projects', id));
+}
+
+// ===================== תמונות =====================
+
+function actUploadPhoto_(ctx) {
+  var p = ctx.payload;
+  var project = activeProject_(p.projectId);
+  var mime = str_(p.mime) || 'image/jpeg';
+  var bytes = decodeFile_(p.base64, mime, IMAGE_MIMES, 8 * 1024 * 1024);
+  var folder = projectFolder_(project);
+  return { fileId: saveFile_(folder, bytes, mime, fileStamp_() + '_' + newId_() + '.' + MIME_EXT[mime]) };
+}
+
+function cleanPhotoIds_(ids) {
+  if (ids === undefined || ids === null || ids === '') return [];
+  if (!Array.isArray(ids)) fail_('BAD_REQUEST', 'רשימת תמונות לא תקינה');
+  var out = ids.map(str_).filter(String);
+  out.forEach(function (id) {
+    if (!/^[A-Za-z0-9_-]{5,}$/.test(id)) fail_('BAD_REQUEST', 'מזהה תמונה לא תקין');
+  });
+  if (out.length > MAX_PHOTOS) fail_('BAD_REQUEST', 'אפשר לצרף עד ' + MAX_PHOTOS + ' תמונות');
+  return out;
+}
+
+// ===================== פוסטים ותגובות =====================
+
+function userNames_() {
+  var map = {};
+  readRows_('Users').forEach(function (u) { map[str_(u.id)] = str_(u.name); });
+  return map;
+}
+
+function postView_(p, names, counts, today) {
+  var isIssue = str_(p.type) === 'issue';
+  var status = isIssue ? (str_(p.status) === 'closed' ? 'closed' : 'open') : '';
+  var dueDate = parseDateValue(p.due_date);
+  return {
+    id: str_(p.id),
+    projectId: str_(p.project_id),
+    type: isIssue ? 'issue' : 'doc',
+    category: str_(p.category),
+    location: str_(p.location),
+    description: str_(p.description),
+    photoIds: splitIds_(p.photo_ids),
+    authorId: str_(p.author_id),
+    authorName: names[str_(p.author_id)] || '',
+    createdAt: str_(p.created_at),
+    assigneeId: str_(p.assignee_id),
+    assigneeName: names[str_(p.assignee_id)] || '',
+    responsible: str_(p.responsible),
+    dueDate: isIssue ? dueDate : '',
+    status: status,
+    color: isIssue ? issueColor({ status: status, due_date: dueDate }, today) : null,
+    closedBy: str_(p.closed_by),
+    closedByName: names[str_(p.closed_by)] || '',
+    closedAt: str_(p.closed_at),
+    commentCount: counts[str_(p.id)] || 0,
+  };
+}
+
+function commentView_(c, names) {
+  return {
+    id: str_(c.id),
+    postId: str_(c.post_id),
+    authorId: str_(c.author_id),
+    authorName: names[str_(c.author_id)] || '',
+    createdAt: str_(c.created_at),
+    kind: ['closed', 'reopened'].indexOf(str_(c.kind)) >= 0 ? str_(c.kind) : 'comment',
+    text: str_(c.text),
+    photoIds: splitIds_(c.photo_ids),
+  };
+}
+
+function commentCounts_() {
+  var counts = {};
+  readRows_('Comments').forEach(function (c) {
+    var k = str_(c.post_id);
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  return counts;
+}
+
+function onePostView_(id) {
+  return postView_(mustFind_('Posts', id, 'הפוסט'), userNames_(), commentCounts_(), todayYmd_());
+}
+
+function byNewest_(a, b) {
+  var ca = str_(a.created_at);
+  var cb = str_(b.created_at);
+  if (ca !== cb) return ca < cb ? 1 : -1;
+  return b._row - a._row;
+}
+
+function actListPosts_(ctx) {
+  var p = ctx.payload;
+  mustFind_('Projects', p.projectId, 'הפרויקט');
+  var filter = str_(p.filter) || 'all';
+  var category = str_(p.category);
+  var offset = Math.max(0, parseInt(p.offset, 10) || 0);
+  var limit = Math.min(50, Math.max(1, parseInt(p.limit, 10) || 20));
+  var rows = readRows_('Posts').filter(function (r) {
+    if (str_(r.project_id) !== str_(p.projectId)) return false;
+    if (category && str_(r.category) !== category) return false;
+    if (filter === 'open') return str_(r.type) === 'issue' && str_(r.status) !== 'closed';
+    if (filter === 'closed') return str_(r.type) === 'issue' && str_(r.status) === 'closed';
+    return true;
+  });
+  rows.sort(byNewest_);
+  var names = userNames_();
+  var counts = commentCounts_();
+  var today = todayYmd_();
+  return {
+    posts: rows.slice(offset, offset + limit).map(function (r) { return postView_(r, names, counts, today); }),
+    hasMore: offset + limit < rows.length,
+  };
+}
+
+function actGetPost_(ctx) {
+  var post = onePostView_(ctx.payload.id);
+  var names = userNames_();
+  var comments = readRows_('Comments')
+    .filter(function (c) { return str_(c.post_id) === post.id; })
+    .sort(function (a, b) { return -byNewest_(a, b); })
+    .map(function (c) { return commentView_(c, names); });
+  return { post: post, comments: comments };
+}
+
+function actCreatePost_(ctx) {
+  var p = ctx.payload;
+  activeProject_(p.projectId);
+  var type = str_(p.type);
+  if (type !== 'issue' && type !== 'doc') fail_('BAD_REQUEST', 'סוג פוסט לא תקין');
+  var photoIds = cleanPhotoIds_(p.photoIds);
+  var description = str_(p.description).slice(0, 2000);
+  var row = {
+    id: newId_(), project_id: str_(p.projectId), type: type,
+    location: str_(p.location).slice(0, 200), description: description,
+    photo_ids: photoIds.join(','), author_id: ctx.user.id, created_at: nowIso_(),
+  };
+  if (type === 'issue') {
+    var category = str_(p.category).slice(0, 100);
+    if (!photoIds.length) fail_('BAD_REQUEST', 'לליקוי צריך לצרף לפחות תמונה אחת');
+    if (!category) fail_('BAD_REQUEST', 'יש לבחור קטגוריה');
+    var due = '';
+    if (str_(p.dueDate)) {
+      due = parseDateValue(p.dueDate);
+      if (!due) fail_('BAD_REQUEST', 'תאריך יעד לא תקין');
+    } else {
+      due = addDays(todayYmd_(), getSettings_().default_due_days);
+    }
+    var assignee = str_(p.assigneeId);
+    if (assignee) mustFind_('Users', assignee, 'האחראי');
+    row.category = category;
+    row.assignee_id = assignee;
+    row.responsible = str_(p.responsible).slice(0, 100);
+    row.due_date = due;
+    row.status = 'open';
+  } else {
+    if (!photoIds.length && !description) fail_('BAD_REQUEST', 'לתיעוד צריך תמונה או טקסט');
+    row.category = str_(p.category).slice(0, 100);
+  }
+  insertRow_('Posts', row);
+  return onePostView_(row.id);
+}
+
+function insertComment_(postId, userId, kind, text, photoIds) {
+  var row = {
+    id: newId_(), post_id: postId, author_id: userId, created_at: nowIso_(),
+    kind: kind, text: str_(text).slice(0, 2000), photo_ids: photoIds.join(','),
+  };
+  insertRow_('Comments', row);
+  return commentView_(findRow_('Comments', row.id), userNames_());
+}
+
+function actAddComment_(ctx) {
+  var p = ctx.payload;
+  var post = mustFind_('Posts', p.postId, 'הפוסט');
+  var photoIds = cleanPhotoIds_(p.photoIds);
+  if (!str_(p.text) && !photoIds.length) fail_('BAD_REQUEST', 'התגובה ריקה');
+  return insertComment_(str_(post.id), ctx.user.id, 'comment', p.text, photoIds);
+}
+
+function actClosePost_(ctx) {
+  var p = ctx.payload;
+  var post = mustFind_('Posts', p.postId, 'הפוסט');
+  if (str_(post.type) !== 'issue') fail_('BAD_REQUEST', 'רק ליקוי אפשר לסגור');
+  if (str_(post.status) === 'closed') fail_('BAD_REQUEST', 'הליקוי כבר סגור');
+  var photoIds = cleanPhotoIds_(p.photoIds);
+  updateRow_('Posts', post.id, { status: 'closed', closed_by: ctx.user.id, closed_at: nowIso_() });
+  var comment = insertComment_(str_(post.id), ctx.user.id, 'closed', p.text, photoIds);
+  return { post: onePostView_(post.id), comment: comment };
+}
+
+function actReopenPost_(ctx) {
+  var p = ctx.payload;
+  var post = mustFind_('Posts', p.postId, 'הפוסט');
+  if (str_(post.type) !== 'issue') fail_('BAD_REQUEST', 'רק ליקוי אפשר לפתוח מחדש');
+  if (str_(post.status) !== 'closed') fail_('BAD_REQUEST', 'הליקוי כבר פתוח');
+  updateRow_('Posts', post.id, {
+    status: 'open', closed_by: '', closed_at: '',
+    due_date: addDays(todayYmd_(), getSettings_().default_due_days),
+  });
+  var comment = insertComment_(str_(post.id), ctx.user.id, 'reopened', p.text, []);
+  return { post: onePostView_(post.id), comment: comment };
+}
+
+// ===================== עובדים וציוד =====================
+
+var RECORD_KINDS = {
+  workers: { sheet: 'Workers', fields: ['name', 'id_number', 'employer', 'phone', 'notes'] },
+  equipment: { sheet: 'Equipment', fields: ['name', 'type', 'serial', 'notes'] },
+};
+
+function recordKind_(kind) {
+  if (!Object.prototype.hasOwnProperty.call(RECORD_KINDS, kind)) fail_('BAD_REQUEST', 'סוג רשימה לא תקין');
+  return RECORD_KINDS[kind];
+}
+
+function recordView_(r, def, expCols, today, warnDays) {
+  var values = {};
+  def.fields.forEach(function (f) { values[f] = str_(r[f]); });
+  var expiries = {};
+  expCols.forEach(function (c) { expiries[c] = parseDateValue(r[c]); });
+  return {
+    id: str_(r.id),
+    projectId: str_(r.project_id),
+    values: values,
+    expiries: expiries,
+    color: expiryColor(expCols.map(function (c) { return r[c]; }), today, warnDays),
+  };
+}
+
+var COLOR_ORDER_ = { red: 0, yellow: 1, green: 2 };
+
+function actListRecords_(ctx) {
+  var p = ctx.payload;
+  var def = recordKind_(p.kind);
+  mustFind_('Projects', p.projectId, 'הפרויקט');
+  var t = table_(def.sheet);
+  var expCols = expiryColumns(t.headers);
+  var today = todayYmd_();
+  var warn = getSettings_().warn_days;
+  var records = t.rows
+    .filter(function (r) { return str_(r.project_id) === str_(p.projectId); })
+    .map(function (r) { return recordView_(r, def, expCols, today, warn); });
+  records.sort(function (a, b) {
+    return COLOR_ORDER_[a.color] - COLOR_ORDER_[b.color] || a.values.name.localeCompare(b.values.name, 'he');
+  });
+  return { fields: def.fields, expiryColumns: expCols, records: records };
+}
+
+function actSaveRecord_(ctx) {
+  var p = ctx.payload;
+  var def = recordKind_(p.kind);
+  var values = p.values || {};
+  var expiries = p.expiries || {};
+  var name = str_(values.name).slice(0, 120);
+  if (!name) fail_('BAD_REQUEST', 'חסר שם');
+  var t = table_(def.sheet);
+  var expCols = expiryColumns(t.headers);
+  var patch = {};
+  def.fields.forEach(function (f) {
+    if (Object.prototype.hasOwnProperty.call(values, f)) patch[f] = str_(values[f]).slice(0, 300);
+  });
+  patch.name = name;
+  expCols.forEach(function (c) {
+    if (!Object.prototype.hasOwnProperty.call(expiries, c)) return;
+    var raw = str_(expiries[c]);
+    var ymd = parseDateValue(raw);
+    if (raw && !ymd) fail_('BAD_REQUEST', 'תאריך לא תקין: ' + c);
+    patch[c] = ymd;
+  });
+  var id = str_(p.id);
+  if (id) {
+    mustFind_(def.sheet, id, 'הרשומה');
+    updateRow_(def.sheet, id, patch);
+  } else {
+    activeProject_(p.projectId);
+    id = newId_();
+    patch.id = id;
+    patch.project_id = str_(p.projectId);
+    insertRow_(def.sheet, patch);
+  }
+  return recordView_(findRow_(def.sheet, id), def, expCols, todayYmd_(), getSettings_().warn_days);
+}
+
+function actDeleteRecord_(ctx) {
+  var def = recordKind_(ctx.payload.kind);
+  deleteRow_(def.sheet, ctx.payload.id);
+  return { deleted: true };
+}
+
+// ===================== דוחות ממונה =====================
+
+function reportView_(r, names) {
+  return {
+    id: str_(r.id),
+    projectId: str_(r.project_id),
+    reportDate: parseDateValue(r.report_date),
+    fileId: str_(r.file_id),
+    uploadedBy: str_(r.uploaded_by),
+    uploadedByName: names[str_(r.uploaded_by)] || '',
+    uploadedAt: str_(r.uploaded_at),
+  };
+}
+
+function byReportDesc_(a, b) {
+  if (a.reportDate !== b.reportDate) return a.reportDate < b.reportDate ? 1 : -1;
+  return a.uploadedAt < b.uploadedAt ? 1 : a.uploadedAt > b.uploadedAt ? -1 : 0;
+}
+
+function actListReports_(ctx) {
+  mustFind_('Projects', ctx.payload.projectId, 'הפרויקט');
+  var names = userNames_();
+  return readRows_('Reports')
+    .filter(function (r) { return str_(r.project_id) === str_(ctx.payload.projectId); })
+    .map(function (r) { return reportView_(r, names); })
+    .sort(byReportDesc_);
+}
+
+function actAddReport_(ctx) {
+  var p = ctx.payload;
+  var project = activeProject_(p.projectId);
+  var date = parseDateValue(p.reportDate);
+  if (!date) fail_('BAD_REQUEST', 'חסר תאריך דוח');
+  var mime = str_(p.mime);
+  var bytes = decodeFile_(p.base64, mime, REPORT_MIMES, 20 * 1024 * 1024);
+  var fileId = saveFile_(projectFolder_(project), bytes, mime, 'דוח ממונה בטיחות ' + date + '.' + MIME_EXT[mime]);
+  var row = { id: newId_(), project_id: str_(project.id), report_date: date, file_id: fileId, uploaded_by: ctx.user.id, uploaded_at: nowIso_() };
+  insertRow_('Reports', row);
+  return reportView_(findRow_('Reports', row.id), userNames_());
+}
+
+// ===================== סיכום בטיחות =====================
+
+function actDashboard_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get(DASH_CACHE_KEY);
+  if (hit) return JSON.parse(hit);
+
+  var today = todayYmd_();
+  var warn = getSettings_().warn_days;
+  var groups = {};
+  var projects = readRows_('Projects').map(projectView_).filter(function (p) { return p.active; });
+  projects.forEach(function (p) { groups[p.id] = { workers: [], equipment: [], issues: [], lastReport: null }; });
+
+  ['Workers', 'Equipment'].forEach(function (sheetName) {
+    var t = table_(sheetName);
+    var cols = expiryColumns(t.headers);
+    var key = sheetName === 'Workers' ? 'workers' : 'equipment';
+    t.rows.forEach(function (r) {
+      var g = groups[str_(r.project_id)];
+      if (g) g[key].push(expiryColor(cols.map(function (c) { return r[c]; }), today, warn));
+    });
+  });
+  readRows_('Posts').forEach(function (r) {
+    var g = groups[str_(r.project_id)];
+    if (g && str_(r.type) === 'issue') g.issues.push(issueColor({ status: str_(r.status), due_date: r.due_date }, today));
+  });
+  var names = {};
+  readRows_('Reports').forEach(function (r) {
+    var g = groups[str_(r.project_id)];
+    if (!g) return;
+    var v = reportView_(r, names);
+    if (v.reportDate && (!g.lastReport || byReportDesc_(v, g.lastReport) < 0)) g.lastReport = v;
+  });
+
+  var result = {
+    today: today,
+    projects: projects.map(function (p) {
+      var g = groups[p.id];
+      var w = countColors(g.workers);
+      var e = countColors(g.equipment);
+      var i = countColors(g.issues);
+      var score = projectScore([w, e, i]);
+      return {
+        id: p.id, name: p.name, address: p.address, coverId: p.coverId,
+        score: score, scoreColor: scoreColor(score), workers: w, equipment: e, issues: i,
+        lastReport: g.lastReport ? { date: g.lastReport.reportDate, fileId: g.lastReport.fileId } : null,
+      };
+    }).sort(function (a, b) { return a.score - b.score || a.name.localeCompare(b.name, 'he'); }),
+  };
+  var json = JSON.stringify(result);
+  if (json.length < 90000) cache.put(DASH_CACHE_KEY, json, DASH_CACHE_SECONDS);
+  return result;
 }

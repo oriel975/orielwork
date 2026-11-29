@@ -2,24 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadServer } = require('../dev/load-server');
 
-const ADMIN = { name: 'מנהל ראשי', phone: '050-000-0000', pin: '1234' };
-
-function boot() {
-  const s = loadServer();
-  s.ctx.SETUP_ADMIN = { ...ADMIN };
-  s.ctx.setup();
-  const r = s.call('login', { phone: ADMIN.phone, pin: ADMIN.pin });
-  assert.equal(r.ok, true, JSON.stringify(r));
-  s.adminToken = r.data.token;
-  s.sheet = (name) => s.gas.state.spreadsheet.getSheetByName(name);
-  s.rows = (name) => s.sheet(name).getDataRange().getValues();
-  return s;
-}
-
-function ok(r) {
-  assert.equal(r.ok, true, JSON.stringify(r));
-  return r.data;
-}
+const { boot, ok, ADMIN } = require('./helpers');
 
 // ---------- Task 2: setup + auth ----------
 
@@ -142,4 +125,3 @@ test('changing a pin through saveUser replaces the old pin', () => {
   ok(s.call('login', { phone: '0533333333', pin: '2222' }));
 });
 
-module.exports = { boot, ok, ADMIN };
