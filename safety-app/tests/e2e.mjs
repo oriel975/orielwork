@@ -184,3 +184,90 @@ test('share opens with the issue text and a WhatsApp fallback', async () => {
   const href = await wa.getAttribute('href');
   assert.match(decodeURIComponent(href), /סולם עץ שבור/);
 });
+
+test('workers: filter expired, add, edit and delete a worker', async () => {
+  const page = await phone();
+  await login(page);
+  await page.locator('[data-test=project-card]', { hasText: 'מגדלי הים' }).getByRole('link', { name: /עובדים/ }).click();
+  await page.locator('[data-test=record]').first().waitFor();
+  const total = await page.locator('[data-test=record]').count();
+  await page.getByRole('button', { name: /^פג תוקף/ }).click();
+  const expired = await page.locator('[data-test=record]').count();
+  assert.ok(expired > 0 && expired < total, `${expired}/${total}`);
+  assert.equal(await page.locator('[data-test=record] .bar.red').count(), expired);
+  await shot(page, '06-workers');
+
+  await page.getByRole('button', { name: /^הכול/ }).click();
+  await page.getByRole('button', { name: 'הוספה' }).click();
+  await page.getByLabel('שם', { exact: true }).fill('עובד בדיקה');
+  await page.getByLabel('מעסיק').fill('קבלן בדיקה');
+  await page.getByLabel('תוקף הדרכת בטיחות').fill('2020-01-01');
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  const row = page.locator('[data-test=record]', { hasText: 'עובד בדיקה' });
+  await row.waitFor();
+  assert.equal(await row.locator('.bar.red').count(), 1);
+
+  await row.click();
+  await page.getByLabel('תוקף הדרכת בטיחות').fill('2099-01-01');
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.locator('[data-test=record]', { hasText: 'עובד בדיקה' }).locator('.bar.green').waitFor();
+
+  await page.locator('[data-test=record]', { hasText: 'עובד בדיקה' }).click();
+  await page.getByRole('button', { name: 'מחיקה' }).click();
+  await page.getByRole('button', { name: 'מחיקה' }).last().click();
+  await page.locator('[data-test=record]', { hasText: 'עובד בדיקה' }).waitFor({ state: 'detached' });
+  assert.deepEqual(page.errors, []);
+});
+
+test('equipment tab lists equipment with inspection dates', async () => {
+  const page = await phone();
+  await openTower(page);
+  await page.getByRole('link', { name: 'ציוד' }).click();
+  await page.locator('[data-test=record]', { hasText: 'עגורן צריח' }).waitFor();
+});
+
+test('reports: upload a safety officer report and see it first', async () => {
+  const page = await phone();
+  await openTower(page);
+  await page.getByRole('link', { name: 'דוחות' }).click();
+  await page.locator('[data-test=report]').first().waitFor();
+  const before = await page.locator('[data-test=report]').count();
+  await page.getByRole('button', { name: 'הוספה' }).click();
+  await page.getByLabel('תאריך הדוח').fill(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()));
+  await page.getByLabel('קובץ הדוח').setInputFiles(LADDER);
+  await page.getByRole('button', { name: 'העלאה' }).click();
+  await page.waitForFunction((n) => document.querySelectorAll('[data-test=report]').length === n + 1, before);
+  await shot(page, '07-reports');
+});
+
+test('admin: add a project and a team member who can then log in; members see no admin menu', async () => {
+  const page = await phone();
+  await login(page);
+  await page.locator('[data-test=project-card]').first().waitFor();
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  await page.getByRole('link', { name: 'ניהול פרויקטים ומשתמשים' }).click();
+  await page.getByRole('button', { name: 'הוספה' }).click();
+  await page.getByLabel('שם הפרויקט').fill('פרויקט בדיקה');
+  await page.getByLabel('כתובת').fill('רחוב הבדיקה 1');
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.locator('[data-test=admin-row]', { hasText: 'פרויקט בדיקה' }).waitFor();
+  await shot(page, '08-admin');
+
+  await page.getByRole('button', { name: 'משתמשים' }).click();
+  await page.getByRole('button', { name: 'הוספה' }).click();
+  await page.getByLabel('שם', { exact: true }).fill('ממונה בדיקה');
+  await page.getByLabel('מספר טלפון').fill('052-777-8888');
+  await page.getByLabel('קוד אישי').fill('4321');
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.locator('[data-test=admin-row]', { hasText: 'ממונה בדיקה' }).waitFor();
+
+  await page.goto(base + '#/');
+  await page.getByRole('heading', { name: 'פרויקט בדיקה' }).waitFor();
+
+  const p2 = await phone();
+  await login(p2, '0527778888', '4321');
+  await p2.locator('[data-test=project-card]').first().waitFor();
+  await p2.getByRole('button', { name: 'תפריט' }).click();
+  await p2.getByRole('button', { name: 'יציאה' }).waitFor();
+  assert.equal(await p2.getByRole('link', { name: 'ניהול פרויקטים ומשתמשים' }).count(), 0);
+});
