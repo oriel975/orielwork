@@ -275,3 +275,28 @@ test('dashboard is cached but a write clears the cache', () => {
   issue(s);
   assert.deepEqual(ok(s.call('dashboard', {}, s.adminToken)).projects[0].issues, { red: 0, yellow: 1, green: 0 });
 });
+
+// ---------- share ----------
+
+test('getPhotoData returns the bytes of a photo used in a post or comment, and nothing else', () => {
+  const s = withProject();
+  const p = issue(s);
+  const d = ok(s.call('getPhotoData', { fileId: p.photoIds[0] }, member(s)));
+  assert.equal(d.mime, 'image/jpeg');
+  assert.equal(Buffer.from(d.base64, 'base64').toString(), 'fake-jpeg-bytes');
+  const c = ok(s.call('addComment', { postId: p.id, text: '', photoIds: [photo(s, s.project.id)] }, s.adminToken));
+  ok(s.call('getPhotoData', { fileId: c.photoIds[0] }, s.adminToken));
+  const stray = photo(s, s.project.id);
+  assert.equal(s.call('getPhotoData', { fileId: stray }, s.adminToken).code, 'NOT_FOUND');
+});
+
+test('createPost with the same clientId twice (a retried send) does not duplicate the post', () => {
+  const s = withProject();
+  const a = issue(s, { clientId: 'abc123def456' });
+  const b = issue(s, { clientId: 'abc123def456' });
+  assert.equal(a.id, 'abc123def456');
+  assert.equal(b.id, a.id);
+  assert.equal(ok(s.call('listPosts', { projectId: s.project.id }, s.adminToken)).posts.length, 1);
+  assert.equal(s.call('createPost', { projectId: s.project.id, type: 'doc', description: 'x', clientId: 'abc123def456' }, member(s)).code, 'BAD_REQUEST');
+  assert.equal(s.call('createPost', { projectId: s.project.id, type: 'doc', description: 'x', clientId: 'bad id!' }, s.adminToken).code, 'BAD_REQUEST');
+});

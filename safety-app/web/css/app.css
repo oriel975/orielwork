@@ -267,9 +267,13 @@ img.is-broken { min-height: 120px; background: var(--concrete-2); }
 .c-photos img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; }
 .composer { position: sticky; bottom: 0; background: var(--concrete); padding: 10px 0 calc(10px + var(--safe-b)); display: grid; gap: 8px; }
 .composer-row { display: flex; gap: 8px; align-items: flex-end; }
+.composer .thumbs { margin: 0; gap: 8px; }
+.composer .thumb, .composer .add-photo { width: 56px; height: 56px; font-size: 0; gap: 0; }
+.composer .thumb button { width: 24px; height: 24px; }
 .composer textarea { flex: 1; min-height: 48px; max-height: 160px; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); resize: none; font-size: 16px; background: var(--surface); }
 
 /* ---------- תמונות בטופס ---------- */
+.field-title { font-family: var(--font); font-weight: 600; font-size: 15px; color: var(--ink-2); margin-bottom: 8px; }
 .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
 .thumb { position: relative; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: var(--concrete-2); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -328,7 +332,7 @@ img.is-broken { min-height: 120px; background: var(--concrete-2); }
 
 /* ---------- הודעה קופצת ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 96px + var(--safe-b)); z-index: 70; transform: translate(-50%, 20px);
+  position: fixed; left: 50%; top: calc(var(--safe-t) + 74px); z-index: 70; transform: translate(-50%, -12px);
   background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px);
   opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; text-align: center;
 }

@@ -143,7 +143,7 @@ export function toast(msg, kind = '') {
 export function sheet(title, ...content) {
   const prev = document.activeElement;
   const body = h('div', { class: 'sheet-body' }, content);
-  const closeBtn = h('button', { class: 'icon-btn', 'aria-label': 'סגירה', type: 'button' }, icon('x'));
+  const closeBtn = h('button', { class: 'icon-btn', 'aria-label': 'סגירת החלון', type: 'button' }, icon('x'));
   const panel = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
     h('div', { class: 'sheet-head' }, h('h2', null, title), closeBtn), body);
   const backdrop = h('div', { class: 'backdrop' }, panel);

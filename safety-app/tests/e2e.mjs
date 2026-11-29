@@ -73,3 +73,114 @@ test('session survives a reload and logout returns to login', async () => {
   await page.getByRole('button', { name: 'יציאה' }).click();
   await page.getByLabel('מספר טלפון').waitFor();
 });
+
+const LADDER = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'dev', 'seed-photos', 'ladder.jpg');
+
+async function openTower(page) {
+  await login(page);
+  await page.getByRole('heading', { name: 'מגדלי הים — בניין A' }).click();
+  await page.locator('[data-test=post]').first().waitFor();
+}
+
+async function newIssue(page, { description, location = 'קומה 3' }) {
+  await page.getByRole('button', { name: 'הוספה' }).click();
+  await page.getByRole('link', { name: 'ליקוי חדש' }).click();
+  await page.locator('input[type=file]').setInputFiles(LADDER);
+  const canvas = page.locator('.markup canvas');
+  await canvas.waitFor();
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5, { steps: 8 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'סיום' }).click();
+  await page.locator('.thumb img').waitFor();
+  await page.getByLabel('קטגוריה').selectOption('סולמות');
+  await page.getByLabel('מיקום').fill(location);
+  await page.getByLabel('תיאור').fill(description);
+}
+
+test('feed lists posts and the open filter hides closed issues', async () => {
+  const page = await phone();
+  await openTower(page);
+  const all = await page.locator('[data-test=post]').count();
+  assert.ok(all >= 4);
+  await page.getByRole('button', { name: 'פתוחים' }).click();
+  await page.waitForFunction((n) => document.querySelectorAll('[data-test=post]').length < n, all);
+  const statuses = await page.locator('[data-test=post] .status').allTextContents();
+  assert.ok(statuses.every((s) => !s.includes('סגור')), statuses.join(','));
+  await shot(page, '02-feed');
+  assert.deepEqual(page.errors, []);
+});
+
+test('new issue with photo markup, then close, reopen and comment', async () => {
+  const page = await phone();
+  await openTower(page);
+  await newIssue(page, { description: 'סולם בלי רגליות גומי' });
+  await shot(page, '03-new-issue');
+  await page.getByRole('button', { name: 'שליחת הליקוי' }).click();
+  await page.getByText('סולם בלי רגליות גומי').waitFor();
+  await page.locator('.status', { hasText: 'פתוח' }).first().waitFor();
+
+  await page.getByRole('button', { name: 'סגירת ליקוי' }).click();
+  await page.getByLabel('הערה (לא חובה)').fill('הוחלף סולם');
+  await page.getByRole('button', { name: 'סגירה', exact: true }).click();
+  await page.getByText(/הליקוי נסגר על ידי/).waitFor();
+  await page.locator('.status', { hasText: 'סגור' }).first().waitFor();
+
+  await page.getByRole('button', { name: 'פתיחה מחדש' }).click();
+  await page.getByRole('button', { name: 'פתיחה', exact: true }).click();
+  await page.getByText(/הליקוי נפתח מחדש על ידי/).waitFor();
+
+  await page.getByLabel('הערה חדשה').fill('בטיפול של הקבלן');
+  await page.getByRole('button', { name: 'שליחה', exact: true }).click();
+  await page.locator('.comment', { hasText: 'בטיפול של הקבלן' }).waitFor();
+  await shot(page, '04-post');
+  assert.deepEqual(page.errors, []);
+});
+
+test('markup editor: undo and cancel return to the form without a photo', async () => {
+  const page = await phone();
+  await openTower(page);
+  await page.getByRole('button', { name: 'הוספה' }).click();
+  await page.getByRole('link', { name: 'ליקוי חדש' }).click();
+  await page.locator('input[type=file]').setInputFiles(LADDER);
+  await page.locator('.markup canvas').waitFor();
+  await shot(page, '05-markup');
+  await page.getByRole('button', { name: 'ביטול' }).click();
+  await page.locator('.markup').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.thumb').count(), 0);
+});
+
+test('no reception: the issue is kept as a draft and sent later', async () => {
+  const page = await phone();
+  await openTower(page);
+  await newIssue(page, { description: 'פיגום בלי מעקה — טיוטה' });
+  let blocked = true;
+  await page.route('**/api', (route) => {
+    const body = route.request().postData() || '';
+    if (blocked && body.includes('"uploadPhoto"')) return route.abort('internetdisconnected');
+    return route.continue();
+  });
+  await page.getByRole('button', { name: 'שליחת הליקוי' }).click();
+  const draft = page.locator('.draft', { hasText: 'פיגום בלי מעקה — טיוטה' });
+  await draft.waitFor();
+  await draft.getByText('ממתין לשליחה').waitFor();
+  await page.reload();
+  await draft.waitFor();
+  blocked = false;
+  await draft.getByRole('button', { name: 'שליחה חוזרת' }).click();
+  await draft.waitFor({ state: 'detached' });
+  await page.locator('[data-test=post]', { hasText: 'פיגום בלי מעקה — טיוטה' }).waitFor();
+});
+
+test('share opens with the issue text and a WhatsApp fallback', async () => {
+  const page = await phone();
+  await openTower(page);
+  await page.locator('[data-test=post]', { hasText: 'סולם עץ שבור' }).first().getByRole('link', { name: 'פתיחת הפוסט' }).click();
+  await page.getByRole('button', { name: 'שיתוף' }).click();
+  const wa = page.getByRole('link', { name: 'שליחה בוואטסאפ' });
+  await wa.waitFor();
+  const href = await wa.getAttribute('href');
+  assert.match(decodeURIComponent(href), /סולם עץ שבור/);
+});

@@ -159,6 +159,7 @@ var ACTIONS = {
   getProject: { auth: 'user', fn: actGetProject_ },
   dashboard: { auth: 'user', fn: actDashboard_ },
   uploadPhoto: { auth: 'user', fn: actUploadPhoto_ },
+  getPhotoData: { auth: 'user', fn: actGetPhotoData_ },
   listPosts: { auth: 'user', fn: actListPosts_ },
   getPost: { auth: 'user', fn: actGetPost_ },
   createPost: { auth: 'user', write: true, fn: actCreatePost_ },
@@ -569,6 +570,17 @@ function actUploadPhoto_(ctx) {
   return { fileId: saveFile_(folder, bytes, mime, fileStamp_() + '_' + newId_() + '.' + MIME_EXT[mime]) };
 }
 
+/** מחזיר את התמונה עצמה (לשיתוף בוואטסאפ) — רק תמונות שמצורפות לפוסט או לתגובה. */
+function actGetPhotoData_(ctx) {
+  var id = str_(ctx.payload.fileId);
+  var used = id && readRows_('Posts').concat(readRows_('Comments')).some(function (r) {
+    return splitIds_(r.photo_ids).indexOf(id) >= 0;
+  });
+  if (!used) fail_('NOT_FOUND', 'התמונה לא נמצאה');
+  var blob = DriveApp.getFileById(id).getBlob();
+  return { mime: blob.getContentType(), base64: Utilities.base64Encode(blob.getBytes()) };
+}
+
 function cleanPhotoIds_(ids) {
   if (ids === undefined || ids === null || ids === '') return [];
   if (!Array.isArray(ids)) fail_('BAD_REQUEST', 'רשימת תמונות לא תקינה');
@@ -686,12 +698,22 @@ function actGetPost_(ctx) {
 function actCreatePost_(ctx) {
   var p = ctx.payload;
   activeProject_(p.projectId);
+  // clientId: מזהה שהמכשיר יוצר מראש, כדי ששליחה חוזרת (אחרי ניתוק) לא תיצור כפילות
+  var clientId = str_(p.clientId);
+  if (clientId) {
+    if (!/^[a-z0-9]{12}$/.test(clientId)) fail_('BAD_REQUEST', 'מזהה לא תקין');
+    var existing = findRow_('Posts', clientId);
+    if (existing) {
+      if (str_(existing.author_id) !== ctx.user.id) fail_('BAD_REQUEST', 'מזהה תפוס');
+      return onePostView_(clientId);
+    }
+  }
   var type = str_(p.type);
   if (type !== 'issue' && type !== 'doc') fail_('BAD_REQUEST', 'סוג פוסט לא תקין');
   var photoIds = cleanPhotoIds_(p.photoIds);
   var description = str_(p.description).slice(0, 2000);
   var row = {
-    id: newId_(), project_id: str_(p.projectId), type: type,
+    id: clientId || newId_(), project_id: str_(p.projectId), type: type,
     location: str_(p.location).slice(0, 200), description: description,
     photo_ids: photoIds.join(','), author_id: ctx.user.id, created_at: nowIso_(),
   };
