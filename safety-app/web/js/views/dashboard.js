@@ -1,0 +1,122 @@
+import { api, fileUrl } from '../api.js';
+import { h, icon, topbar, countChips, photo, spinner, errorState, emptyState, fmtDate, daysFrom, sheet, pullToRefresh } from '../dom.js';
+
+const COLOR_WORD = { green: 'תקין', yellow: 'דורש תשומת לב', red: 'דחוף' };
+
+export function scoreTag(score, color) {
+  return h(
+    'div',
+    { class: `tag tag-${color}`, 'aria-label': `ציון בטיחות ${score} — ${COLOR_WORD[color]}` },
+    h('span', { class: 'tag-hole', 'aria-hidden': 'true' }),
+    h('span', { class: 'tag-score', 'data-test': 'score' }, String(score)),
+    h('span', { class: 'tag-label' }, 'ציון')
+  );
+}
+
+function reportLine(p) {
+  if (!p.lastReport) {
+    return h('div', { class: 'metric metric-report' }, h('span', { class: 'metric-name' }, icon('file', 20), 'דוח ממונה אחרון'), h('span', { class: 'muted' }, 'אין עדיין'));
+  }
+  const age = -daysFrom(p.lastReport.date);
+  const stale = age > 30;
+  return h(
+    'div',
+    { class: 'metric metric-report' },
+    h('span', { class: 'metric-name' }, icon('file', 20), 'דוח ממונה אחרון'),
+    h(
+      'a',
+      { href: fileUrl(p.lastReport.fileId), target: '_blank', rel: 'noopener', class: stale ? 'is-stale' : '', onclick: (e) => e.stopPropagation() },
+      fmtDate(p.lastReport.date),
+      stale ? h('small', null, ` (לפני ${age} ימים)`) : null
+    )
+  );
+}
+
+function card(p) {
+  const href = `#/p/${encodeURIComponent(p.id)}/feed`;
+  return h(
+    'article',
+    { class: 'project-card', 'data-test': 'project-card' },
+    h(
+      'a',
+      { class: 'project-link', href, 'aria-label': `פתיחת ${p.name}` },
+      h('div', { class: 'cover' }, p.coverId ? photo(p.coverId, { w: 900, alt: '' }) : h('div', { class: 'cover-empty' }, icon('helmet', 40))),
+      scoreTag(p.score, p.scoreColor),
+      h('div', { class: 'project-head' }, h('h2', null, p.name), p.address ? h('p', null, p.address) : null)
+    ),
+    h(
+      'div',
+      { class: 'metrics' },
+      h('a', { class: 'metric', href: `#/p/${encodeURIComponent(p.id)}/workers` }, h('span', { class: 'metric-name' }, icon('users', 20), 'עובדים'),
+        countChips(p.workers, { red: 'פג תוקף', yellow: 'יפוג בקרוב', green: 'בתוקף' })),
+      h('a', { class: 'metric', href: `#/p/${encodeURIComponent(p.id)}/equipment` }, h('span', { class: 'metric-name' }, icon('wrench', 20), 'ציוד'),
+        countChips(p.equipment, { red: 'פג תוקף', yellow: 'יפוג בקרוב', green: 'בתוקף' })),
+      h('a', { class: 'metric', href }, h('span', { class: 'metric-name' }, icon('alert', 20), 'ליקויים'),
+        countChips(p.issues, { red: 'באיחור', yellow: 'פתוחים', green: 'סגורים' })),
+      reportLine(p)
+    )
+  );
+}
+
+function menu(app) {
+  const u = app.session.user;
+  const s = sheet(
+    'תפריט',
+    h('p', { class: 'lead' }, u.name, h('br'), h('small', { class: 'muted' }, u.role === 'admin' ? 'מנהל' : 'חבר צוות')),
+    h(
+      'div',
+      { class: 'menu-list' },
+      u.role === 'admin' ? h('a', { class: 'menu-item', href: '#/admin/projects' }, icon('settings'), 'ניהול פרויקטים ומשתמשים') : null,
+      h('button', { class: 'menu-item', type: 'button', onclick: () => { s.close(); app.logout(); } }, icon('logout'), 'יציאה')
+    )
+  );
+  s.body.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => s.close()));
+}
+
+export default async function dashboard(root, _p, app) {
+  const list = h('div', { class: 'cards' });
+  const search = h('input', { type: 'search', placeholder: 'חיפוש פרויקט', 'aria-label': 'חיפוש פרויקט', class: 'search' });
+  let projects = [];
+
+  const refreshBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'רענון', onclick: () => load() }, icon('refresh'));
+  const menuBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'תפריט', onclick: () => menu(app) }, icon('menu'));
+
+  root.append(
+    topbar({ title: app.session.settings.app_name, sub: 'סיכום בטיחות', actions: [refreshBtn, menuBtn] }),
+    h('main', { class: 'page' }, h('div', { class: 'search-wrap' }, icon('search', 18), search), list)
+  );
+
+  function draw() {
+    const q = search.value.trim();
+    const shown = q ? projects.filter((p) => p.name.includes(q) || p.address.includes(q)) : projects;
+    if (!projects.length) {
+      list.replaceChildren(
+        emptyState(
+          'אין עדיין פרויקטים פעילים.',
+          app.session.user.role === 'admin' ? h('a', { class: 'btn btn-primary', href: '#/admin/projects' }, 'הוספת פרויקט') : h('span', { class: 'muted' }, 'מנהל המערכת יכול להוסיף פרויקט.')
+        )
+      );
+    } else if (!shown.length) {
+      list.replaceChildren(emptyState('אין פרויקט בשם הזה.'));
+    } else {
+      list.replaceChildren(...shown.map(card));
+    }
+  }
+
+  async function load() {
+    if (!projects.length) list.replaceChildren(spinner());
+    refreshBtn.classList.add('is-spinning');
+    try {
+      projects = (await api('dashboard')).projects;
+      draw();
+    } catch (e) {
+      if (e.code !== 'AUTH') list.replaceChildren(errorState(e, load));
+    } finally {
+      refreshBtn.classList.remove('is-spinning');
+    }
+  }
+
+  search.addEventListener('input', draw);
+  await load();
+  return pullToRefresh(load);
+}
