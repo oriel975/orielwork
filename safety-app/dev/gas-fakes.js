@@ -51,6 +51,11 @@ function createGas(opts = {}) {
     props: {},
     cache: new Map(),
     clock: opts.clock || (() => Date.now()),
+    // 'strip-apostrophe': Sheets מוריד גרש מוביל ומפרש '=' כנוסחה גם בתא טקסט.
+    // 'keep-apostrophe': בתא בפורמט טקסט ('@') הגרש נשאר תו רגיל ו-'=' נשאר טקסט.
+    sheetsMode: opts.sheetsMode || 'strip-apostrophe',
+    lockWaits: 0,
+    rangeWrites: 0,
   };
   let seq = 0;
   const newId = (prefix) => prefix + (++seq).toString(36) + crypto.randomBytes(6).toString('hex');
@@ -70,13 +75,14 @@ function createGas(opts = {}) {
     }
     getValue() { return this.sheet._read(this.row, this.col); }
     setValues(values) {
+      state.rangeWrites++;
       if (values.length !== this.numRows || values.some((l) => l.length !== this.numCols)) {
         throw new Error('The number of rows or columns in the data does not match the range.');
       }
       values.forEach((line, r) => line.forEach((v, c) => this.sheet._write(this.row + r, this.col + c, v)));
       return this;
     }
-    setValue(v) { this.sheet._write(this.row, this.col, v); return this; }
+    setValue(v) { state.rangeWrites++; this.sheet._write(this.row, this.col, v); return this; }
     setNumberFormat(fmt) {
       for (let c = this.col; c < this.col + this.numCols; c++) {
         if (fmt === '@') this.sheet._textCols.add(c); else this.sheet._textCols.delete(c);
@@ -110,6 +116,7 @@ function createGas(opts = {}) {
     _convert(c, v) {
       if (v === null || v === undefined) return '';
       if (typeof v !== 'string') return v;
+      if (state.sheetsMode === 'keep-apostrophe' && this._textCols.has(c)) return v;
       if (v.startsWith("'")) return v.slice(1);
       if (v.startsWith('=')) return { formula: v };
       if (this._textCols.has(c)) return v;
@@ -148,6 +155,7 @@ function createGas(opts = {}) {
       return new FakeRange(this, a, b, c || 1, d || 1);
     }
     appendRow(values) {
+      state.rangeWrites++;
       const r = this.getLastRow() + 1;
       values.forEach((v, i) => this._write(r, i + 1, v));
       return this;
@@ -177,7 +185,8 @@ function createGas(opts = {}) {
     deleteSheet(s) { this._sheets = this._sheets.filter((x) => x !== s); }
     getSpreadsheetTimeZone() { return this._tz; }
     setSpreadsheetTimeZone(tz) { this._tz = tz; }
-    setSpreadsheetLocale() {}
+    setSpreadsheetLocale(l) { this._locale = l; }
+    getSpreadsheetLocale() { return this._locale || 'en_US'; }
   }
   state.spreadsheet = new FakeSpreadsheet();
 
@@ -270,7 +279,7 @@ function createGas(opts = {}) {
       },
     },
     LockService: {
-      getScriptLock: () => ({ waitLock: () => {}, tryLock: () => true, releaseLock: () => {}, hasLock: () => true }),
+      getScriptLock: () => ({ waitLock: () => { state.lockWaits++; }, tryLock: () => true, releaseLock: () => {}, hasLock: () => true }),
     },
     CacheService: {
       getScriptCache: () => ({

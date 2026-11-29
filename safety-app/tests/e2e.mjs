@@ -13,10 +13,11 @@ const { createDevServer } = require('../dev/server.js');
 const SHOTS = path.join(path.dirname(new URL(import.meta.url).pathname), 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
-let server, base, browser;
+let server, backend, base, browser;
+const TIMEOUT_MS = 4000;
 
 test.before(async () => {
-  ({ server } = createDevServer({ seedData: true }));
+  ({ server, backend } = createDevServer({ seedData: true, timeoutMs: TIMEOUT_MS }));
   await new Promise((r) => server.listen(0, r));
   base = 'http://127.0.0.1:' + server.address().port + '/';
   browser = await chromium.launch();
@@ -270,4 +271,69 @@ test('admin: add a project and a team member who can then log in; members see no
   await p2.getByRole('button', { name: 'תפריט' }).click();
   await p2.getByRole('button', { name: 'יציאה' }).waitFor();
   assert.equal(await p2.getByRole('link', { name: 'ניהול פרויקטים ומשתמשים' }).count(), 0);
+});
+
+
+// ---------- ממצאי הסקירה הסופית ----------
+
+test('outbox first: the issue is on the device before the upload finishes', async () => {
+  const page = await phone();
+  await openTower(page);
+  const feedHash = new URL(page.url()).hash;
+  await newIssue(page, { description: 'נשמר לפני השליחה' });
+  await page.route('**/api', (route) => {
+    if ((route.request().postData() || '').includes('"uploadPhoto"')) return; // תלוי לנצח
+    return route.continue();
+  });
+  await page.getByRole('button', { name: 'שליחת הליקוי' }).click();
+  await page.getByText(/מעלה תמונה/).waitFor();
+  await page.goto(base + '#/');
+  await page.locator('[data-test=project-card]').first().waitFor();
+  await page.waitForTimeout(TIMEOUT_MS + 1500);
+  assert.equal(new URL(page.url()).hash, '#/', 'a late failure must not pull the user away');
+  await page.goto(base + feedHash);
+  await page.locator('.draft', { hasText: 'נשמר לפני השליחה' }).waitFor();
+});
+
+test('a hung upload times out and leaves the issue waiting in the feed', async () => {
+  const page = await phone();
+  await openTower(page);
+  await newIssue(page, { description: 'העלאה תקועה' });
+  await page.route('**/api', (route) => {
+    if ((route.request().postData() || '').includes('"uploadPhoto"')) return;
+    return route.continue();
+  });
+  await page.getByRole('button', { name: 'שליחת הליקוי' }).click();
+  await page.locator('.draft', { hasText: 'העלאה תקועה' }).waitFor({ timeout: TIMEOUT_MS + 8000 });
+});
+
+test('editing a worker shows hand-typed text that is not a date and keeps it', async () => {
+  const sh = backend.gas.state.spreadsheet.getSheetByName('Workers');
+  const projects = backend.gas.state.spreadsheet.getSheetByName('Projects').getDataRange().getValues();
+  const towerId = projects.find((r) => String(r[1]).startsWith('מגדלי הים'))[0];
+  sh.appendRow(['rhandtyped01', towerId, 'עובד ידני', '', '', '', '', 'ממתין לבדיקה', '']);
+  const page = await phone();
+  await login(page);
+  await page.goto(base + '#/p/' + towerId + '/workers');
+  await page.locator('[data-test=record]', { hasText: 'עובד ידני' }).click();
+  await page.getByText('בגיליון כתוב: ממתין לבדיקה').waitFor();
+  await page.getByLabel('מעסיק').fill('קבלן חדש');
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.locator('[data-test=record]', { hasText: 'קבלן חדש' }).waitFor();
+  const row = sh.getDataRange().getValues().find((r) => r[0] === 'rhandtyped01');
+  assert.equal(row[7], 'ממתין לבדיקה');
+});
+
+test('the installed app opens from the cache when there is no reception', async () => {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'he-IL' });
+  const page = await ctx.newPage();
+  await login(page);
+  await page.locator('[data-test=project-card]').first().waitFor();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.locator('[data-test=project-card]').first().waitFor();
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.locator('.topbar').first().waitFor();
+  await ctx.close();
 });

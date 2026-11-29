@@ -15,14 +15,17 @@ const TYPES = {
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.ico': 'image/x-icon',
 };
-const DEV_CONFIG = `export const CONFIG = {
+const devConfig = (timeoutMs) => `export const CONFIG = {
   apiUrl: '/api',
+  timeoutMs: ${timeoutMs},
+  uploadTimeoutMs: ${timeoutMs},
   photoUrl: (id, w) => '/drive/' + encodeURIComponent(id),
   fileUrl: (id) => '/drive/' + encodeURIComponent(id),
 };
 `;
 
-function createDevServer({ seedData = true, latencyMs = 0 } = {}) {
+function createDevServer({ seedData = true, latencyMs = 0, timeoutMs = 60000 } = {}) {
+  const DEV_CONFIG = devConfig(timeoutMs);
   const backend = loadServer();
   const demo = seedData ? seed(backend) : null;
 

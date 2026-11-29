@@ -94,11 +94,11 @@ test('expiryColumns picks headers that start with "תוקף "', () => {
 
 test('tokens: valid token returns user id; tampered, expired or garbage return null', () => {
   const now = 1_800_000_000;
-  const t = L.makeToken('u1', now + 100, hmac);
-  assert.equal(L.readToken(t, now, hmac), 'u1');
+  const t = L.makeToken('u1', now + 100, hmac, 'v7');
+  assert.deepEqual(L.readToken(t, now, hmac), { u: 'u1', v: 'v7' });
   assert.equal(L.readToken(t, now + 101, hmac), null);
   const [p, s] = t.split('.');
-  const forged = Buffer.from(JSON.stringify({ u: 'admin', e: now + 100 })).toString('base64url') + '.' + s;
+  const forged = Buffer.from(JSON.stringify({ u: 'admin', e: now + 100, v: 'v7' })).toString('base64url') + '.' + s;
   assert.equal(L.readToken(forged, now, hmac), null);
   assert.equal(L.readToken(p + '.x' + s, now, hmac), null);
   assert.equal(L.readToken('garbage', now, hmac), null);
@@ -114,4 +114,15 @@ test('sheetSafe prefixes text that Sheets would treat as a formula', () => {
   assert.equal(L.sheetSafe('רגיל'), 'רגיל');
   assert.equal(L.sheetSafe(5), 5);
   assert.equal(L.sheetSafe(''), '');
+});
+
+test('fromSheet strips the protective apostrophe only before a special character', () => {
+  assert.equal(L.fromSheet("'-פיגום"), '-פיגום');
+  assert.equal(L.fromSheet("'=1+1"), '=1+1');
+  assert.equal(L.fromSheet("'+972"), '+972');
+  assert.equal(L.fromSheet("'@x"), '@x');
+  assert.equal(L.fromSheet("'שלום"), "'שלום");
+  assert.equal(L.fromSheet('רגיל'), 'רגיל');
+  assert.equal(L.fromSheet(5), 5);
+  assert.equal(L.fromSheet(L.sheetSafe('-x')), '-x');
 });

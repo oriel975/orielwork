@@ -3,8 +3,8 @@ const { loadServer } = require('../dev/load-server');
 
 const ADMIN = { name: 'מנהל ראשי', phone: '050-000-0000', pin: '1234' };
 
-function boot() {
-  const s = loadServer();
+function boot(opts = {}) {
+  const s = loadServer(opts);
   s.ctx.SETUP_ADMIN = { ...ADMIN };
   s.ctx.setup();
   const r = s.call('login', { phone: ADMIN.phone, pin: ADMIN.pin });

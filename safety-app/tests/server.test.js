@@ -11,7 +11,7 @@ test('setup creates every sheet with its headers and one admin', () => {
   for (const name of ['Users', 'Projects', 'Reports', 'Categories', 'Posts', 'Comments', 'Workers', 'Equipment', 'Settings']) {
     assert.ok(s.sheet(name), 'missing sheet ' + name);
   }
-  assert.deepEqual(s.rows('Users')[0], ['id', 'name', 'phone', 'pin_hash', 'pin_salt', 'role', 'active', 'created_at']);
+  assert.deepEqual(s.rows('Users')[0], ['id', 'name', 'phone', 'pin_hash', 'pin_salt', 'role', 'active', 'created_at', 'token_ver']);
   assert.ok(s.rows('Workers')[0].includes('תוקף הדרכת בטיחות'));
   assert.ok(s.rows('Equipment')[0].includes('תוקף בדיקת בודק מוסמך'));
   assert.equal(s.rows('Users').length, 2);

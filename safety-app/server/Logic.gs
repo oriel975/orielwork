@@ -144,12 +144,13 @@ function b64urlDecodeAscii_(s) {
   return out;
 }
 
-function makeToken(userId, expSec, hmacFn) {
-  var payload = b64urlEncodeAscii_(JSON.stringify({ u: String(userId), e: expSec }));
+/** ver: גרסת התחברות של המשתמש — משתנה באיפוס קוד או השבתה, וכך טוקנים ישנים מפסיקים לעבוד. */
+function makeToken(userId, expSec, hmacFn, ver) {
+  var payload = b64urlEncodeAscii_(JSON.stringify({ u: String(userId), e: expSec, v: String(ver || '') }));
   return payload + '.' + hmacFn(payload);
 }
 
-/** מחזיר מזהה משתמש, או null אם הטוקן פגום, מזויף או פג. */
+/** מחזיר {u, v} (משתמש וגרסה), או null אם הטוקן פגום, מזויף או פג. */
 function readToken(token, nowSec, hmacFn) {
   if (!token || typeof token !== 'string') return null;
   var parts = token.split('.');
@@ -164,7 +165,7 @@ function readToken(token, nowSec, hmacFn) {
   try {
     var p = JSON.parse(json);
     if (!p || typeof p.u !== 'string' || typeof p.e !== 'number' || p.e <= nowSec) return null;
-    return p.u;
+    return { u: p.u, v: typeof p.v === 'string' ? p.v : '' };
   } catch (e) {
     return null;
   }
@@ -173,6 +174,12 @@ function readToken(token, nowSec, hmacFn) {
 /** טקסט שמתחיל ב- = + - @ יישמר בגיליון כטקסט ולא כנוסחה. */
 function sheetSafe(v) {
   if (typeof v === 'string' && /^[=+\-@]/.test(v)) return "'" + v;
+  return v;
+}
+
+/** הפעולה ההפוכה ל-sheetSafe: אם הגיליון השאיר את הגרש המגן (תא בפורמט טקסט) — מורידים אותו. */
+function fromSheet(v) {
+  if (typeof v === 'string' && v.charAt(0) === "'" && /^[=+\-@]/.test(v.charAt(1))) return v.slice(1);
   return v;
 }
 
@@ -191,5 +198,6 @@ if (typeof module !== 'undefined' && module.exports) {
     makeToken: makeToken,
     readToken: readToken,
     sheetSafe: sheetSafe,
+    fromSheet: fromSheet,
   };
 }

@@ -23,7 +23,7 @@ var DASH_CACHE_KEY = 'dashboard_v1';
 var DASH_CACHE_SECONDS = 60;
 
 var SCHEMA = {
-  Users: ['id', 'name', 'phone', 'pin_hash', 'pin_salt', 'role', 'active', 'created_at'],
+  Users: ['id', 'name', 'phone', 'pin_hash', 'pin_salt', 'role', 'active', 'created_at', 'token_ver'],
   Projects: ['id', 'name', 'address', 'cover_file_id', 'folder_id', 'active', 'created_at'],
   Reports: ['id', 'project_id', 'report_date', 'file_id', 'uploaded_by', 'uploaded_at'],
   Categories: ['name', 'active'],
@@ -48,6 +48,11 @@ var DEFAULT_CATEGORIES = ['גידור פתחים וחללים', 'סולמות', 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone(TZ);
+  try {
+    ss.setSpreadsheetLocale('iw_IL'); // תאריכים שמוקלדים ידנית: יום/חודש/שנה
+  } catch (e) {
+    Logger.log('לא הצלחנו לקבוע אזור ישראל לגיליון. קבעו ידנית: File ← Settings ← Locale ← Israel');
+  }
   var props = PropertiesService.getScriptProperties();
   props.setProperty('SHEET_ID', ss.getId());
   if (!props.getProperty('SECRET')) props.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
@@ -77,7 +82,7 @@ function setup() {
     var salt = Utilities.getUuid();
     insertRow_('Users', {
       id: newId_(), name: String(SETUP_ADMIN.name).trim(), phone: phone, pin_hash: pinHash_(salt, pin),
-      pin_salt: salt, role: 'admin', active: 'TRUE', created_at: nowIso_(),
+      pin_salt: salt, role: 'admin', active: 'TRUE', created_at: nowIso_(), token_ver: newId_(),
     });
   }
 
@@ -232,8 +237,13 @@ function table_(name) {
     for (var c = 0; c < headers.length; c++) {
       if (!headers[c]) continue;
       var v = values[i][c];
-      if (Object.prototype.toString.call(v) === '[object Date]') v = isNaN(v.getTime()) ? '' : Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+      if (Object.prototype.toString.call(v) === '[object Date]') {
+        if (isNaN(v.getTime())) v = '';
+        else if (/_at$/.test(headers[c])) v = v.toISOString(); // חותמת זמן מלאה
+        else v = Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+      }
       if (v === null || v === undefined) v = '';
+      v = fromSheet(v);
       if (v !== '') empty = false;
       obj[headers[c]] = v;
     }
@@ -276,7 +286,7 @@ function updateRow_(name, id, patch) {
 function patchRowAt_(name, rowNumber, patch) {
   var t = table_(name);
   var range = sheet_(name).getRange(rowNumber, 1, 1, t.headers.length);
-  var line = range.getValues()[0].map(sheetSafe);
+  var line = range.getValues()[0].map(function (v) { return sheetSafe(fromSheet(v)); });
   Object.keys(patch).forEach(function (k) {
     var idx = t.headers.indexOf(k);
     if (idx >= 0) line[idx] = patch[k] === null || patch[k] === undefined ? '' : sheetSafe(patch[k]);
@@ -302,8 +312,9 @@ function nowIso_() {
 function todayYmd_() {
   return Utilities.formatDate(new Date(nowMs_()), TZ, 'yyyy-MM-dd');
 }
+/** מזהה שמתחיל באות — כדי שהגיליון לעולם לא יפרש אותו כמספר (למשל 1234e5678901). */
 function newId_() {
-  return Utilities.getUuid().replace(/-/g, '').slice(0, 12);
+  return 'r' + Utilities.getUuid().replace(/-/g, '').slice(0, 11);
 }
 function toBool_(v) {
   return v === true || String(v).trim().toUpperCase() === 'TRUE';
@@ -338,7 +349,7 @@ function hmac_(s) {
 }
 
 function pinHash_(salt, pin) {
-  return hmac_('pin|' + salt + '|' + pin);
+  return 'p' + hmac_('pin|' + salt + '|' + pin); // מתחיל באות: לא '-' או '=' שהגיליון עלול לשנות
 }
 
 function publicUser_(u) {
@@ -353,9 +364,9 @@ function publicUser_(u) {
 }
 
 function requireUser_(token) {
-  var uid = readToken(token, Math.floor(nowMs_() / 1000), hmac_);
-  var u = uid ? findRow_('Users', uid) : null;
-  if (!u || !toBool_(u.active)) fail_('AUTH', 'צריך להתחבר מחדש');
+  var t = readToken(token, Math.floor(nowMs_() / 1000), hmac_);
+  var u = t ? findRow_('Users', t.u) : null;
+  if (!u || !toBool_(u.active) || t.v !== str_(u.token_ver)) fail_('AUTH', 'צריך להתחבר מחדש');
   return publicUser_(u);
 }
 
@@ -365,19 +376,26 @@ function actLogin_(ctx) {
   if (!phone || !pin) fail_('BAD_REQUEST', 'יש להזין טלפון וקוד');
   var cache = CacheService.getScriptCache();
   var failKey = 'fail:' + phone;
-  var fails = parseInt(cache.get(failKey) || '0', 10);
-  if (fails >= MAX_LOGIN_FAILS) fail_('LOCKED', 'יותר מדי ניסיונות. נסו שוב בעוד 15 דקות.');
+  // בדיקה וספירה תחת מנעול: אחרת ניסיונות במקביל עוקפים את מגבלת 5 הניסיונות
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
   var user = null;
-  readRows_('Users').forEach(function (u) {
-    if (!user && normalizePhone(u.phone) === phone && toBool_(u.active)) user = u;
-  });
-  if (!user || pinHash_(str_(user.pin_salt), pin) !== str_(user.pin_hash)) {
-    cache.put(failKey, String(fails + 1), LOGIN_LOCK_SECONDS);
-    fail_('AUTH', 'טלפון או קוד שגויים');
+  try {
+    var fails = parseInt(cache.get(failKey) || '0', 10);
+    if (fails >= MAX_LOGIN_FAILS) fail_('LOCKED', 'יותר מדי ניסיונות. נסו שוב בעוד 15 דקות.');
+    readRows_('Users').forEach(function (u) {
+      if (!user && normalizePhone(u.phone) === phone && toBool_(u.active)) user = u;
+    });
+    if (!user || pinHash_(str_(user.pin_salt), pin) !== str_(user.pin_hash)) {
+      cache.put(failKey, String(fails + 1), LOGIN_LOCK_SECONDS);
+      fail_('AUTH', 'טלפון או קוד שגויים');
+    }
+    cache.remove(failKey);
+  } finally {
+    lock.releaseLock();
   }
-  cache.remove(failKey);
   var exp = Math.floor(nowMs_() / 1000) + TOKEN_TTL_DAYS * 86400;
-  return { token: makeToken(str_(user.id), exp, hmac_), user: publicUser_(user) };
+  return { token: makeToken(str_(user.id), exp, hmac_, str_(user.token_ver)), user: publicUser_(user) };
 }
 
 function actBootstrap_(ctx) {
@@ -422,6 +440,8 @@ function actSaveUser_(ctx) {
       patch.pin_salt = Utilities.getUuid();
       patch.pin_hash = pinHash_(patch.pin_salt, pin);
     }
+    // קוד חדש או השבתה: כל המכשירים שמחוברים עם הטוקן הישן מתנתקים
+    if (pin || !active) patch.token_ver = newId_();
     updateRow_('Users', id, patch);
   } else {
     if (!pin) fail_('BAD_REQUEST', 'למשתמש חדש חובה להגדיר קוד');
@@ -429,7 +449,7 @@ function actSaveUser_(ctx) {
     var salt = Utilities.getUuid();
     insertRow_('Users', {
       id: id, name: name, phone: phone, pin_hash: pinHash_(salt, pin), pin_salt: salt,
-      role: role, active: active ? 'TRUE' : 'FALSE', created_at: nowIso_(),
+      role: role, active: active ? 'TRUE' : 'FALSE', created_at: nowIso_(), token_ver: newId_(),
     });
   }
   return publicUser_(findRow_('Users', id));
@@ -804,12 +824,17 @@ function recordView_(r, def, expCols, today, warnDays) {
   var values = {};
   def.fields.forEach(function (f) { values[f] = str_(r[f]); });
   var expiries = {};
-  expCols.forEach(function (c) { expiries[c] = parseDateValue(r[c]); });
+  var unreadable = {};
+  expCols.forEach(function (c) {
+    expiries[c] = parseDateValue(r[c]);
+    if (!expiries[c] && str_(r[c])) unreadable[c] = str_(r[c]); // טקסט שהוקלד בגיליון ואינו תאריך
+  });
   return {
     id: str_(r.id),
     projectId: str_(r.project_id),
     values: values,
     expiries: expiries,
+    unreadable: unreadable,
     color: expiryColor(expCols.map(function (c) { return r[c]; }), today, warnDays),
   };
 }
@@ -829,7 +854,7 @@ function projectResolver_() {
   };
 }
 
-/** שורות שהודבקו ידנית: משלים id חסר ומחליף שם פרויקט במזהה. */
+/** שורות שהודבקו ידנית: משלים id חסר ומחליף שם פרויקט במזהה. כותב רק את שתי העמודות, בפעולה אחת לכל עמודה. */
 function healRecordRows_(sheetName) {
   var resolve = projectResolver_();
   var needs = function (r) { return !str_(r.id) || (resolve(r.project_id) && resolve(r.project_id) !== str_(r.project_id)); };
@@ -838,11 +863,22 @@ function healRecordRows_(sheetName) {
   lock.waitLock(20000);
   try {
     delete MEMO_['t:' + sheetName];
-    readRows_(sheetName).filter(needs).forEach(function (r) {
-      var patch = { project_id: resolve(r.project_id) || str_(r.project_id) };
-      if (!str_(r.id)) patch.id = newId_();
-      patchRowAt_(sheetName, r._row, patch);
+    var t = table_(sheetName);
+    var last = t.rows.length ? t.rows[t.rows.length - 1]._row : 1;
+    if (last < 2) return;
+    var sh = sheet_(sheetName);
+    var idCol = t.headers.indexOf('id') + 1;
+    var pCol = t.headers.indexOf('project_id') + 1;
+    var ids = sh.getRange(2, idCol, last - 1, 1).getValues();
+    var pids = sh.getRange(2, pCol, last - 1, 1).getValues();
+    t.rows.filter(needs).forEach(function (r) {
+      var i = r._row - 2;
+      if (!str_(r.id)) ids[i][0] = newId_();
+      pids[i][0] = resolve(r.project_id) || str_(r.project_id);
     });
+    sh.getRange(2, idCol, last - 1, 1).setValues(ids.map(function (x) { return [sheetSafe(fromSheet(x[0]))]; }));
+    sh.getRange(2, pCol, last - 1, 1).setValues(pids.map(function (x) { return [sheetSafe(fromSheet(x[0]))]; }));
+    delete MEMO_['t:' + sheetName];
     CacheService.getScriptCache().remove(DASH_CACHE_KEY);
   } finally {
     lock.releaseLock();
@@ -869,31 +905,35 @@ function actListRecords_(ctx) {
   return { fields: def.fields, expiryColumns: expCols, records: records };
 }
 
+var RECORD_MAX_LEN_ = { notes: 2000 };
+
+/** שומר רשומה. בעריכה משנה רק שדות שנשלחו ושונו, ולא מוחק טקסט שהוקלד ידנית בעמודת תוקף. */
 function actSaveRecord_(ctx) {
   var p = ctx.payload;
   var def = recordKind_(p.kind);
   var values = p.values || {};
   var expiries = p.expiries || {};
-  var name = str_(values.name).slice(0, 120);
-  if (!name) fail_('BAD_REQUEST', 'חסר שם');
+  var id = str_(p.id);
+  var existing = id ? mustFind_(def.sheet, id, 'הרשומה') : null;
+  var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  if ((!existing || has(values, 'name')) && !str_(values.name)) fail_('BAD_REQUEST', 'חסר שם');
   var t = table_(def.sheet);
   var expCols = expiryColumns(t.headers);
   var patch = {};
   def.fields.forEach(function (f) {
-    if (Object.prototype.hasOwnProperty.call(values, f)) patch[f] = str_(values[f]).slice(0, 300);
+    if (has(values, f)) patch[f] = str_(values[f]).slice(0, RECORD_MAX_LEN_[f] || 300);
   });
-  patch.name = name;
   expCols.forEach(function (c) {
-    if (!Object.prototype.hasOwnProperty.call(expiries, c)) return;
+    if (!has(expiries, c)) return;
     var raw = str_(expiries[c]);
     var ymd = parseDateValue(raw);
     if (raw && !ymd) fail_('BAD_REQUEST', 'תאריך לא תקין: ' + c);
+    // לא השתנה: מדלגים. כך גם טקסט ידני שאינו תאריך ("ממתין לבדיקה") לא נמחק כשהטופס שולח שדה ריק
+    if (existing && ymd === parseDateValue(existing[c])) return;
     patch[c] = ymd;
   });
-  var id = str_(p.id);
-  if (id) {
-    mustFind_(def.sheet, id, 'הרשומה');
-    updateRow_(def.sheet, id, patch);
+  if (existing) {
+    if (Object.keys(patch).length) updateRow_(def.sheet, id, patch);
   } else {
     activeProject_(p.projectId);
     id = newId_();
