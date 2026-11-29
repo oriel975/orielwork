@@ -30,8 +30,9 @@ function expiryLine(r) {
   const [col, d] = dated[0];
   if (r.color === 'red') {
     const expired = dated.filter(([, x]) => daysFrom(x) < 0);
+    const first = expired[0] || dated[0]; // השעון במכשיר יכול להיות שונה מעט מהשרת
     const more = expired.length > 1 ? ` ועוד ${expired.length - 1}` : '';
-    return h('span', { class: 'r-exp red' }, `פג תוקף: ${short(expired[0][0])} (${fmtDate(expired[0][1])})${more}`);
+    return h('span', { class: 'r-exp red' }, `פג תוקף: ${short(first[0])} (${fmtDate(first[1])})${more}`);
   }
   if (r.color === 'yellow') return h('span', { class: 'r-exp yellow' }, `${short(col)} יפוג ${relDay(d)} (${fmtDate(d)})`);
   return h('span', { class: 'r-exp green' }, `בתוקף עד ${fmtDate(d)}`);
@@ -91,14 +92,15 @@ export default async function records(main, { project, kind }, app) {
     const inputs = {};
     const fields = data.fields.map((f) => {
       inputs[f] = f === 'notes'
-        ? h('textarea', { maxlength: '300', value: r ? r.values[f] : '' })
+        ? h('textarea', { maxlength: '2000', value: r ? r.values[f] : '' })
         : h('input', { type: K.types[f] || 'text', maxlength: '300', value: r ? r.values[f] : '', dir: f === 'phone' ? 'ltr' : null });
       return field(K.labels[f] || f, inputs[f]);
     });
     const dates = {};
     const dateFields = data.expiryColumns.map((c) => {
       dates[c] = h('input', { type: 'date', value: r ? r.expiries[c] || '' : '' });
-      return field(c, dates[c]);
+      const typed = r && r.unreadable && r.unreadable[c];
+      return field(c, dates[c], typed ? `בגיליון כתוב: ${typed}` : null);
     });
     const err = h('p', { class: 'form-error', role: 'alert' });
     const save = h('button', { class: 'btn btn-primary', type: 'submit' }, 'שמירה');
@@ -111,10 +113,17 @@ export default async function records(main, { project, kind }, app) {
           e.preventDefault();
           err.textContent = '';
           if (!inputs.name.value.trim()) return (err.textContent = 'חסר שם.');
+          // בעריכה שולחים רק מה שהשתנה, כדי לא לדרוס ערכים שהוקלדו בגיליון
           const values = {};
-          data.fields.forEach((f) => (values[f] = inputs[f].value.trim()));
+          data.fields.forEach((f) => {
+            const v = inputs[f].value.trim();
+            if (!r || v !== (r.values[f] || '')) values[f] = v;
+          });
           const expiries = {};
-          data.expiryColumns.forEach((c) => (expiries[c] = dates[c].value));
+          data.expiryColumns.forEach((c) => {
+            const v = dates[c].value;
+            if (!r || v !== (r.expiries[c] || '')) expiries[c] = v;
+          });
           try {
             await busy(save, 'שומר…', () => api('saveRecord', { kind, projectId: project.id, id: r ? r.id : '', values, expiries }));
             s.close();

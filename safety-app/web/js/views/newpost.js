@@ -1,6 +1,6 @@
 import { h, icon, topbar, field, toast, todayYmd, addDaysYmd } from '../dom.js';
 import { pickAndMark } from '../image.js';
-import { saveDraft, sendDraft, isRetryable, newClientId } from '../drafts.js';
+import { saveDraft, deleteDraft, sendDraft, isRetryable, newClientId } from '../drafts.js';
 import { getProject } from './project.js';
 
 const MAX_PHOTOS = 5;
@@ -85,16 +85,25 @@ export default async function newpost(root, [projectId, type], app) {
     const draft = { id: newClientId(), projectId, type, payload, photos: photos.blobs.map((blob) => ({ blob })), createdAt: new Date().toISOString() };
 
     submit.disabled = true;
+    // קודם שומרים במכשיר ("תיבת יציאה"), ורק אז שולחים — כך שום דבר לא הולך לאיבוד אם השליחה נתקעת
+    const route = window.location.hash;
+    const stillHere = () => window.location.hash === route;
+    progress.textContent = 'שומר במכשיר…';
+    const persisted = await saveDraft(draft);
     try {
       const post = await sendDraft(draft, (m) => (progress.textContent = m));
+      await deleteDraft(draft.id);
       toast(isIssue ? 'הליקוי נשלח' : 'התיעוד נשלח');
-      window.location.replace(`#/post/${encodeURIComponent(post.id)}`);
+      if (stillHere()) window.location.replace(`#/post/${encodeURIComponent(post.id)}`);
     } catch (e2) {
       if (isRetryable(e2)) {
-        await saveDraft(draft);
-        toast('אין חיבור. נשמר במכשיר וממתין לשליחה.');
-        window.location.replace(feedHref);
-      } else {
+        await saveDraft(draft); // שומר התקדמות: תמונות שכבר עלו לא יעלו שוב
+        if (stillHere()) {
+          toast(persisted ? 'אין חיבור. נשמר במכשיר וממתין לשליחה.' : 'אין חיבור. ממתין לשליחה — אל תסגרו את האפליקציה.');
+          window.location.replace(feedHref);
+        }
+      } else if (stillHere()) {
+        await deleteDraft(draft.id);
         err.textContent = e2.message;
         progress.textContent = '';
         submit.disabled = false;

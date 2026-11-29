@@ -59,25 +59,36 @@ export function onAuthLost(fn) {
   authLost = fn;
 }
 
+const FILE_ACTIONS = ['uploadPhoto', 'addReport', 'getPhotoData', 'saveProject'];
+
 /** קריאה לשרת. זורק ApiError עם code: NETWORK / AUTH / BAD_REQUEST / FORBIDDEN / NOT_FOUND / LOCKED / ERROR / CONFIG */
 export async function api(action, payload = {}) {
   if (!isConfigured()) throw new ApiError('CONFIG', 'האפליקציה עוד לא חוברה לשרת. צריך להדביק את כתובת השרת בקובץ config.js.');
-  let res;
-  try {
-    res = await fetch(CONFIG.apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, payload, token: getToken() }),
-      redirect: 'follow',
-    });
-  } catch {
-    throw new ApiError('NETWORK', 'אין חיבור לשרת. בדקו קליטה ונסו שוב.');
-  }
+  // בקליטה חלשה fetch יכול להיתקע בלי להיכשל — לכן מגבלת זמן
+  const ms = FILE_ACTIONS.includes(action) ? CONFIG.uploadTimeoutMs || 120000 : CONFIG.timeoutMs || 45000;
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
   let data;
   try {
-    data = await res.json();
-  } catch {
-    throw new ApiError('NETWORK', 'השרת לא ענה כמו שצריך. נסו שוב בעוד רגע.');
+    let res;
+    try {
+      res = await fetch(CONFIG.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload, token: getToken() }),
+        redirect: 'follow',
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+    } catch {
+      throw new ApiError('NETWORK', ctrl && ctrl.signal.aborted ? 'השרת לא ענה בזמן. בדקו קליטה ונסו שוב.' : 'אין חיבור לשרת. בדקו קליטה ונסו שוב.');
+    }
+    try {
+      data = await res.json();
+    } catch {
+      throw new ApiError('NETWORK', 'השרת לא ענה כמו שצריך. נסו שוב בעוד רגע.');
+    }
+  } finally {
+    clearTimeout(timer);
   }
   if (!data.ok) {
     if (data.code === 'AUTH' && action !== 'login') {

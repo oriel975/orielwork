@@ -1,5 +1,6 @@
 // Service worker: האפליקציה נפתחת גם בלי קליטה (הקבצים שמורים), ומתעדכנת לבד כשיש רשת.
-const CACHE = 'shetach-batuach-v1';
+const CACHE = 'shetach-batuach-v2';
+const NETWORK_WAIT_MS = 3000; // בקליטה חלשה לא מחכים לרשת יותר מזה אם יש עותק שמור
 const SHELL = [
   './',
   './index.html',
@@ -43,16 +44,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // קבצי האפליקציה: קודם רשת (כדי לקבל עדכונים), ואם אין — מהשמור
+  // קבצי האפליקציה: קודם רשת (כדי לקבל עדכונים); אם אין רשת או שהיא איטית — מהשמור
   if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./index.html')))
-    );
+    event.respondWith(networkFirst(req));
     return;
   }
 
@@ -71,3 +65,33 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+function fromCache(req) {
+  return caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
+}
+
+function networkFirst(req) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (res) => {
+      if (!done && res) {
+        done = true;
+        resolve(res);
+      }
+    };
+    const timer = setTimeout(() => fromCache(req).then(finish), NETWORK_WAIT_MS);
+    fetch(req)
+      .then((res) => {
+        clearTimeout(timer);
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        finish(res);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        fromCache(req).then((r) => finish(r || Response.error()));
+      });
+  });
+}

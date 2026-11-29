@@ -276,7 +276,7 @@ test('admin: add a project and a team member who can then log in; members see no
 
 // ---------- ממצאי הסקירה הסופית ----------
 
-test('outbox first: the issue is on the device before the upload finishes', async () => {
+test('outbox first: the issue is on the device before the upload finishes', { timeout: 60000 }, async () => {
   const page = await phone();
   await openTower(page);
   const feedHash = new URL(page.url()).hash;
@@ -295,7 +295,7 @@ test('outbox first: the issue is on the device before the upload finishes', asyn
   await page.locator('.draft', { hasText: 'נשמר לפני השליחה' }).waitFor();
 });
 
-test('a hung upload times out and leaves the issue waiting in the feed', async () => {
+test('a hung upload times out and leaves the issue waiting in the feed', { timeout: 60000 }, async () => {
   const page = await phone();
   await openTower(page);
   await newIssue(page, { description: 'העלאה תקועה' });
@@ -307,13 +307,14 @@ test('a hung upload times out and leaves the issue waiting in the feed', async (
   await page.locator('.draft', { hasText: 'העלאה תקועה' }).waitFor({ timeout: TIMEOUT_MS + 8000 });
 });
 
-test('editing a worker shows hand-typed text that is not a date and keeps it', async () => {
+test('editing a worker shows hand-typed text that is not a date and keeps it', { timeout: 60000 }, async () => {
   const sh = backend.gas.state.spreadsheet.getSheetByName('Workers');
   const projects = backend.gas.state.spreadsheet.getSheetByName('Projects').getDataRange().getValues();
   const towerId = projects.find((r) => String(r[1]).startsWith('מגדלי הים'))[0];
   sh.appendRow(['rhandtyped01', towerId, 'עובד ידני', '', '', '', '', 'ממתין לבדיקה', '']);
   const page = await phone();
   await login(page);
+  await page.locator('[data-test=project-card]').first().waitFor();
   await page.goto(base + '#/p/' + towerId + '/workers');
   await page.locator('[data-test=record]', { hasText: 'עובד ידני' }).click();
   await page.getByText('בגיליון כתוב: ממתין לבדיקה').waitFor();
@@ -324,12 +325,12 @@ test('editing a worker shows hand-typed text that is not a date and keeps it', a
   assert.equal(row[7], 'ממתין לבדיקה');
 });
 
-test('the installed app opens from the cache when there is no reception', async () => {
+test('the installed app opens from the cache when there is no reception', { timeout: 60000 }, async () => {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'he-IL' });
   const page = await ctx.newPage();
   await login(page);
   await page.locator('[data-test=project-card]').first().waitFor();
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('service worker not registered')), 8000))]));
   await page.reload();
   await page.locator('[data-test=project-card]').first().waitFor();
   await ctx.setOffline(true);

@@ -23,20 +23,26 @@ async function withStore(mode, fn) {
     const result = fn(tx.objectStore(STORE));
     tx.oncomplete = () => resolve(result && 'result' in result ? result.result : undefined);
     tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('aborted'));
   });
 }
 
+/** מזהה שהמכשיר יוצר לפוסט (12 תווים, מתחיל באות), כדי ששליחה חוזרת לא תיצור כפילות. */
 export function newClientId() {
   const a = new Uint8Array(6);
   crypto.getRandomValues(a);
-  return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+  return ('c' + Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('')).slice(0, 12);
 }
 
+/** שומר טיוטה. מחזיר true אם נשמרה במכשיר (שורדת סגירה), false אם רק בזיכרון (מצב פרטי). */
 export async function saveDraft(d) {
   try {
     await withStore('readwrite', (s) => s.put(d));
+    memory.delete(d.id);
+    return true;
   } catch {
     memory.set(d.id, d);
+    return false;
   }
 }
 
