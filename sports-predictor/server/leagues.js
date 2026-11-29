@@ -94,14 +94,20 @@ export const POOLS = {
   // under-predicted goals, 2.85 vs 3.00 per game; with 30 days 2.94, 1X2 log loss 0.9829 -> 0.9823).
   // dixonColes: false — 28.11 backtest (2,853 games): the fitted low-score correction over-predicted
   // draws (24.0% vs 23.1% actual) and 0-0 (6.9% vs 5.4%); plain Poisson: 22.9%, 1X2 log loss 0.9847 -> 0.9845.
-  soccer: { model: 'goals', sport: 'soccer', halfLifeDays: 200, priorGames: 1, groupPrior: true, groupPriorGames: { 'isr.1': 3, 'isr.2': 3 }, levelHalfLifeDays: 30, dixonColes: false },
-  nhl: { model: 'goals', sport: 'hockey', halfLifeDays: 150, priorGames: 6 },
+  // maxModelWeight: cap on the model's share where DraftKings odds exist, from the live record of
+  // pre-match snapshots (29.11). Football: 251 games, market alone log loss 0.947, blend at weight
+  // 0.3 0.951, best weight 0 in both halves of the period; its 68 value bets returned -30%.
+  // NHL: 54 games, best weight 0 in both halves. NCAAB: 229 games, market 0.567 vs 0.583 at 0.3,
+  // 78 value bets -17.8%; NCAAF (16 games) the same. The NBA keeps the full weight (best 0.3, 44 games).
+  // Leagues without odds (the Israeli leagues) still use the model alone.
+  soccer: { model: 'goals', sport: 'soccer', halfLifeDays: 200, priorGames: 1, groupPrior: true, groupPriorGames: { 'isr.1': 3, 'isr.2': 3 }, levelHalfLifeDays: 30, dixonColes: false, maxModelWeight: 0.15 },
+  nhl: { model: 'goals', sport: 'hockey', halfLifeDays: 150, priorGames: 6, maxModelWeight: 0.1 },
   mlb: { model: 'goals', sport: 'baseball', halfLifeDays: 120, priorGames: 10 },
   nba: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 4 },
-  ncaab: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 3 },
+  ncaab: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 3, maxModelWeight: 0.05 },
   eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3 },
   nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3 },
-  ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2 },
+  ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2, maxModelWeight: 0.05 },
 };
 
 export function leaguesInPool(pool) {

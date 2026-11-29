@@ -52,6 +52,10 @@ test('model weight scales with sample size', async () => {
   assert.equal(modelWeight(0.3, { home: 0, away: 0 }, true, true), 0);
   assert.equal(modelWeight(0.3, { home: 5, away: 5 }, true, false), 1, 'no market → model only');
   assert.equal(modelWeight(0.3, null, false, true), 0, 'no model → market only');
+  assert.equal(modelWeight(0.3, { home: 30, away: 40 }, true, true, 0.05), 0.05, 'pool cap');
+  assert.equal(modelWeight(0.3, { home: 30, away: 40 }, true, false, 0.05), 1, 'cap ignored without a market');
+  const { POOLS } = await import('../server/leagues.js');
+  assert.ok(POOLS.ncaab.maxModelWeight <= 0.05 && POOLS.nba.maxModelWeight == null);
 });
 
 test('basic auth', async () => {

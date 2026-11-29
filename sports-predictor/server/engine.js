@@ -21,11 +21,13 @@ const FULL_SAMPLE = 12;
 // the number of games we have on BOTH teams and reaches the user's setting at
 // FULL_SAMPLE games, so thin-data teams (early-season college sports, newly
 // promoted clubs) lean on the market instead of producing fake "value".
-export function modelWeight(w, sample, hasModel, hasMarket) {
+// maxWeight: a per-pool cap (POOLS[pool].maxModelWeight) where the live record
+// shows the model adds nothing beyond the market.
+export function modelWeight(w, sample, hasModel, hasMarket, maxWeight = 1) {
   if (!hasMarket) return 1;
   if (!hasModel) return 0;
   const n = Math.min(sample?.home ?? 0, sample?.away ?? 0);
-  return clampW(w) * Math.min(1, n / FULL_SAMPLE);
+  return Math.min(clampW(maxWeight ?? 1), clampW(w) * Math.min(1, n / FULL_SAMPLE));
 }
 
 export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog, config }) {
@@ -188,7 +190,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
         cache.wrap(key, DAY, async () => lmk);
       }
     }
-    const wm = modelWeight(w, sample, !!em, !!lmk);
+    const wm = modelWeight(w, sample, !!em, !!lmk, POOLS[league.pool]?.maxModelWeight);
     if (!em && !lmk) return { kind: 'goals', unavailable: true, reason: pool ? 'אין נתונים לקבוצות' : 'המודל נטען…' };
     const blend = (a, b) => Math.exp(wm * Math.log(a) + (1 - wm) * Math.log(b));
     const lh = em && lmk ? blend(em.lh, lmk.lh) : (em?.lh ?? lmk.lh);
@@ -296,7 +298,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     else if (mk) muMk = P.marginFromWinProb(mk.home, sigmaModel);
     const tauMk = tot?.line ?? null;
     if (!ep && muMk == null) return { kind: 'points', unavailable: true, reason: pool ? 'אין נתונים לקבוצות' : 'המודל נטען…' };
-    const wm = modelWeight(w, sample, !!ep, muMk != null);
+    const wm = modelWeight(w, sample, !!ep, muMk != null, POOLS[league.pool]?.maxModelWeight);
     // The market's own outcome spread, implied by point spread + moneyline together;
     // using the model's sigma alone would misprice spreads against the market.
     const sigmaImp = spread?.line != null && mk ? P.sigmaFromMarket(-spread.line, mk.home) : null;
