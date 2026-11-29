@@ -39,3 +39,30 @@ test('dev server refuses paths outside web/', async () => {
     assert.equal(r2.status, 404);
   });
 });
+
+test('the web app is installable: manifest, icons and service worker are served', async () => {
+  await withServer(async (base) => {
+    const m = await (await fetch(base + '/manifest.webmanifest')).json();
+    assert.equal(m.name, 'שטח בטוח');
+    assert.equal(m.dir, 'rtl');
+    assert.equal(m.lang, 'he');
+    assert.equal(m.display, 'standalone');
+    assert.equal(m.start_url, './');
+    const sizes = m.icons.map((i) => i.sizes);
+    assert.ok(sizes.includes('192x192') && sizes.includes('512x512'));
+    for (const i of m.icons) {
+      const r = await fetch(base + '/' + i.src);
+      assert.equal(r.status, 200, i.src);
+      assert.equal(r.headers.get('content-type'), 'image/png');
+    }
+    assert.equal((await fetch(base + '/icons/apple-touch-icon.png')).status, 200);
+    const sw = await (await fetch(base + '/sw.js')).text();
+    assert.doesNotThrow(() => new Function(sw));
+    // כל קובץ שה-service worker שומר מראש חייב להתקיים
+    const shell = JSON.parse(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
+    for (const f of shell) {
+      const r = await fetch(base + '/' + f.replace(/^\.\//, ''));
+      assert.equal(r.status, 200, f);
+    }
+  });
+});

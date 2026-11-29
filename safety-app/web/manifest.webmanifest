@@ -1,0 +1,17 @@
+{
+  "name": "שטח בטוח",
+  "short_name": "שטח בטוח",
+  "description": "בטיחות באתרי הבנייה: ליקויים, עובדים, ציוד ודוחות",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E9ECEA",
+  "theme_color": "#14283C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

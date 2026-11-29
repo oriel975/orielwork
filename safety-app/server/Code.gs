@@ -269,9 +269,13 @@ function insertRow_(name, obj) {
 }
 
 function updateRow_(name, id, patch) {
+  patchRowAt_(name, mustFind_(name, id)._row, patch);
+}
+
+/** מעדכן שורה לפי מספר השורה בגיליון (גם לשורות בלי id). */
+function patchRowAt_(name, rowNumber, patch) {
   var t = table_(name);
-  var row = mustFind_(name, id);
-  var range = sheet_(name).getRange(row._row, 1, 1, t.headers.length);
+  var range = sheet_(name).getRange(rowNumber, 1, 1, t.headers.length);
   var line = range.getValues()[0].map(sheetSafe);
   Object.keys(patch).forEach(function (k) {
     var idx = t.headers.indexOf(k);
@@ -810,12 +814,48 @@ function recordView_(r, def, expCols, today, warnDays) {
   };
 }
 
+/** project_id בגיליון יכול להיות מזהה או שם הפרויקט (נוח כשמדביקים רשימות). מחזיר מזהה או ''. */
+function projectResolver_() {
+  var ids = {};
+  var byName = {};
+  readRows_('Projects').forEach(function (p) {
+    ids[str_(p.id)] = true;
+    byName[str_(p.name)] = str_(p.id);
+  });
+  return function (value) {
+    var v = str_(value);
+    if (ids[v]) return v;
+    return byName[v] || '';
+  };
+}
+
+/** שורות שהודבקו ידנית: משלים id חסר ומחליף שם פרויקט במזהה. */
+function healRecordRows_(sheetName) {
+  var resolve = projectResolver_();
+  var needs = function (r) { return !str_(r.id) || (resolve(r.project_id) && resolve(r.project_id) !== str_(r.project_id)); };
+  if (!readRows_(sheetName).some(needs)) return;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    delete MEMO_['t:' + sheetName];
+    readRows_(sheetName).filter(needs).forEach(function (r) {
+      var patch = { project_id: resolve(r.project_id) || str_(r.project_id) };
+      if (!str_(r.id)) patch.id = newId_();
+      patchRowAt_(sheetName, r._row, patch);
+    });
+    CacheService.getScriptCache().remove(DASH_CACHE_KEY);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 var COLOR_ORDER_ = { red: 0, yellow: 1, green: 2 };
 
 function actListRecords_(ctx) {
   var p = ctx.payload;
   var def = recordKind_(p.kind);
   mustFind_('Projects', p.projectId, 'הפרויקט');
+  healRecordRows_(def.sheet);
   var t = table_(def.sheet);
   var expCols = expiryColumns(t.headers);
   var today = todayYmd_();
@@ -924,12 +964,13 @@ function actDashboard_() {
   var projects = readRows_('Projects').map(projectView_).filter(function (p) { return p.active; });
   projects.forEach(function (p) { groups[p.id] = { workers: [], equipment: [], issues: [], lastReport: null }; });
 
+  var resolve = projectResolver_();
   ['Workers', 'Equipment'].forEach(function (sheetName) {
     var t = table_(sheetName);
     var cols = expiryColumns(t.headers);
     var key = sheetName === 'Workers' ? 'workers' : 'equipment';
     t.rows.forEach(function (r) {
-      var g = groups[str_(r.project_id)];
+      var g = groups[resolve(r.project_id)];
       if (g) g[key].push(expiryColor(cols.map(function (c) { return r[c]; }), today, warn));
     });
   });

@@ -300,3 +300,22 @@ test('createPost with the same clientId twice (a retried send) does not duplicat
   assert.equal(s.call('createPost', { projectId: s.project.id, type: 'doc', description: 'x', clientId: 'abc123def456' }, member(s)).code, 'BAD_REQUEST');
   assert.equal(s.call('createPost', { projectId: s.project.id, type: 'doc', description: 'x', clientId: 'bad id!' }, s.adminToken).code, 'BAD_REQUEST');
 });
+
+// ---------- rows pasted by hand into the sheet ----------
+
+test('worker rows pasted without an id, using the project name, are fixed up and editable', () => {
+  const s = withProject();
+  const sh = s.sheet('Workers');
+  sh.appendRow(['', 'מעונות הבינתחומי', 'פלוני אלמוני', '', 'קבלן', '', '', '1/1/2000', '']);
+  sh.appendRow(['', '  מעונות הבינתחומי ', 'אלמוני פלוני', '', '', '', '', '', '']);
+  const d = ok(s.call('dashboard', {}, s.adminToken));
+  assert.deepEqual(d.projects[0].workers, { red: 1, yellow: 0, green: 1 });
+  const list = ok(s.call('listRecords', { kind: 'workers', projectId: s.project.id }, s.adminToken));
+  assert.equal(list.records.length, 2);
+  const p = list.records.find((r) => r.values.name === 'פלוני אלמוני');
+  assert.ok(p.id);
+  assert.equal(p.color, 'red');
+  const rows = s.sheet('Workers').getDataRange().getValues();
+  assert.ok(rows.slice(1).every((r) => r[0] && r[1] === s.project.id));
+  ok(s.call('saveRecord', { kind: 'workers', projectId: s.project.id, id: p.id, values: { name: 'פלוני אלמוני' }, expiries: { 'תוקף הדרכת בטיחות': '2099-01-01' } }, s.adminToken));
+});
