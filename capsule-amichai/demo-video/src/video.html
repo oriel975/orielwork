@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הקפסולה של עמיחי</title>
+<link rel="stylesheet" href="../fonts/package/400.css">
+<link rel="stylesheet" href="../fonts/package/500.css">
+<link rel="stylesheet" href="../fonts/package/700.css">
+<style>
+:root{--bg:#dff1f7;--ink:#06222e;--panel:#fff;--line:#b9d9e4;--mut:#3d5f6c;--acc:#ff2e7e;--accs:#ffe1ec}
+*{box-sizing:border-box}
+html,body{margin:0;width:540px;height:960px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;position:relative}
+.abs{position:absolute;inset-inline:22px}
+/* header */
+#hdr{top:26px}
+.prog{display:flex;gap:5px;direction:rtl}
+.prog i{flex:1;height:5px;border-radius:3px;background:#b9d9e4;position:relative;overflow:hidden}
+.prog i b{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ink)}
+.prog i.cur b{background:var(--acc)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:14px;color:var(--mut)}
+.meta .num{font-weight:500;color:var(--ink)}
+h1{font-size:30px;line-height:1.15;margin:4px 0 0;font-weight:700;letter-spacing:-.01em}
+/* app window */
+#win{top:142px;height:338px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 24px rgba(6,34,46,.08)}
+.wbar{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mut);white-space:nowrap}
+.wbar b{color:var(--ink);font-weight:500}
+.dot{width:12px;height:12px;border-radius:3px;flex:none}
+.wbody{padding:10px 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 11px;border-radius:10px;border:1.5px solid transparent}
+.row+.row{margin-top:4px}
+.row .f{font-weight:500;font-size:15.5px}
+.row .s{grid-column:1/-1;color:var(--mut);font-size:14.5px;line-height:1.4}
+.row .t{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12.5px;padding:0 8px;border-radius:10px;margin-inline-start:6px;background:rgba(6,34,46,.08);font-weight:400}
+.tag.to{background:var(--ink);color:#fff}
+.hl{background:var(--accs);border-color:var(--acc)}
+.doc h3{margin:2px 0 10px;font-size:19px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;margin:0;font-size:15.5px}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0}
+.blank{color:#9bb5bf;letter-spacing:.06em}
+mark{background:var(--accs);color:inherit;padding:0 4px;border-radius:4px;box-shadow:inset 0 -2px 0 var(--acc)}
+.stamp{display:inline-block;margin-top:12px;font-size:14px;padding:4px 12px;border-radius:12px;border:1.5px solid var(--acc);color:var(--acc);font-weight:500}
+.stamp.wait{border-color:#9bb5bf;color:var(--mut)}
+.mail p{margin:0 0 8px;font-size:15.5px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:7px 7px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+th{font-weight:500;color:var(--mut);background:rgba(6,34,46,.04)}
+td.d{white-space:nowrap}
+.toast{margin-top:10px;display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:6px 12px;font-size:14px}
+.ag{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:16px 16px;align-items:baseline;padding:6px 4px}
+.ag .h{font-size:26px;font-weight:700;direction:ltr}
+.ag .w{border-inline-start:3px solid var(--acc);padding-inline-start:12px;font-size:16.5px}
+.ag .w span{display:block;color:var(--mut);font-size:14.5px}
+.note{color:var(--mut);font-size:14px;margin:10px 4px 0}
+/* why */
+#why{top:492px;min-height:52px;background:rgba(255,255,255,.55);border-inline-start:4px solid var(--acc);border-radius:6px;padding:8px 12px;font-size:15px;line-height:1.45;color:var(--ink)}
+/* phone */
+#phone{top:560px;bottom:22px;background:#0b0f12;border-radius:30px;border:6px solid #1d262b;color:#eef4f6;display:flex;flex-direction:column;padding:10px 16px 12px;box-shadow:0 18px 30px rgba(0,0,0,.28)}
+.sbar{display:flex;justify-content:space-between;font-size:12.5px;color:#b8c7cc;direction:ltr}
+.top{display:flex;align-items:center;gap:14px;padding:8px 2px 6px}
+.orb{width:50px;height:50px;border-radius:50%;flex:none}
+.orb.a{background:radial-gradient(circle at 35% 35%,#ff8ab6,#ff2e7e 55%,#8a0f3e)}
+.orb.u{background:radial-gradient(circle at 35% 35%,#9ee7ff,#2b9cc4 55%,#0c4a63)}
+.orb.i{background:radial-gradient(circle at 35% 35%,#4c5b61,#2a3439 60%,#161c1f)}
+.apt{font-size:12.5px;color:#9fb3ba}
+.who{font-size:15px;color:#e3edf0;font-weight:500}
+#tr{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;overflow:hidden;padding:4px 0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30px)}
+.b{padding:8px 12px;border-radius:16px;font-size:16px;line-height:1.42;max-width:90%;flex:none}
+.b.u{align-self:flex-start;background:#1f3a46;border-bottom-right-radius:4px}
+.b.a{align-self:flex-end;background:#2a1a22;border:1px solid #5b2240;border-bottom-left-radius:4px}
+.b.n{align-self:center;background:#e9eef0;color:#0b0f12;border-radius:12px;font-size:15px;max-width:100%}
+.b small{display:block;color:#93a7ad;font-size:12px;margin-bottom:1px}
+.b.n small{color:#4b5d63}
+.pbtn{display:flex;justify-content:center;gap:26px;padding-top:8px}
+.pbtn span{width:44px;height:44px;border-radius:50%;background:#1d262b;display:grid;place-items:center;font-size:12px;color:#c8d6da}
+.pbtn span.end{background:#c62a3a;color:#fff}
+/* cards */
+.card{position:absolute;inset:0;background:var(--ink);color:#e3f2f7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.card .big{font-size:42px;font-weight:700;line-height:1.1;margin:28px 0 12px;letter-spacing:-.01em}
+.card .sub{font-size:19px;line-height:1.5;color:#9cc0cc}
+.card .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
+.card .chips span{border:1.5px solid #1d4a5c;border-radius:20px;padding:6px 14px;font-size:15px;color:#e3f2f7}
+.card .fine{position:absolute;bottom:40px;font-size:13px;color:#7fa3ae}
+.card .orb{width:96px;height:96px}
+.card .q{color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="abs" id="hdr">
+    <div class="prog" id="prog"></div>
+    <div class="meta"><span><span class="num" id="num"></span> · <span id="sub"></span></span></div>
+    <h1 id="title"></h1>
+  </div>
+  <div class="abs" id="win"><div class="wbar"><i class="dot" id="wdot"></i><b id="wapp"></b><span id="wpath"></span></div><div class="wbody" id="wbody"></div></div>
+  <div class="abs" id="why"></div>
+  <div class="abs" id="phone">
+    <div class="sbar"><span id="clock"></span><span>5G ▮▮▮ 82%</span></div>
+    <div class="top"><div class="orb i" id="orb"></div><div><div class="apt">הקפסולה · שיחה קולית</div><div class="who" id="who"></div></div></div>
+    <div id="tr"></div>
+    <div class="pbtn"><span>השתק</span><span class="end">סיום</span></div>
+  </div>
+</div>
+<div class="card" id="intro">
+  <div class="orb a" id="iorb"></div>
+  <div class="big">הקפסולה של עמיחי</div>
+  <div class="sub">יום עבודה אחד, רק בקול.<br>בטסלה, הטלפון במעמד.</div>
+  <div class="chips"><span>מייל</span><span>חוזים</span><span>יומן פרויקטים</span><span>לו״ז</span></div>
+</div>
+<div class="card" id="outro">
+  <div class="orb a" id="oorb"></div>
+  <div class="big">שום דבר לא יוצא<br>בלי <span class="q">״שלח״</span></div>
+  <div class="sub">העוזר מקריא, עמיחי מאשר.<br>בלי מזכירה, בלי לגעת במסך.</div>
+  <div class="fine">כל השמות, הסכומים והמיילים בסרטון הם דוגמה</div>
+</div>
+<script>
+const OUT='#0a64c8',DRV='#1e8e3e',SHT='#188038';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const inbox=[
+  {f:'רונית לוי',tag:'אליך',to:1,s:'הצעת מחיר לשיפוץ המשרדים, אפשר לקבל חוזה?',t:'07:48'},
+  {f:'דני אברהם, יועץ',tag:'בעותק',s:'פרוטוקול סיור באתר, רחוב הנגר 12',t:'07:31'},
+  {f:'מחלקת הנדסה, העירייה',tag:'בעותק',s:'עדכון סטטוס היתר עבודה',t:'06:55'}];
+const logRows=[['30.11','בית ספר אלונים','דני ביקש תוכנית עדכנית','שיחה'],['29.11','וילה בקיסריה','הלקוח אישר שינוי בריצוף','מייל'],['28.11','בניין הנגר 12','הוזמן חשמלאי לשלב ב׳','וואטסאפ']];
+const fade=(p)=>`opacity:${clamp(p)};transform:translateY(${(1-ease(p))*8}px)`;
+function field(v,on){return on>0?`<mark style="opacity:${clamp(on*1.6)}">${v}</mark>`:'<span class="blank">________</span>'}
+const P={
+ inbox:(s,t)=>{const a=s.lines[1],hl=t>=a.start;return{app:'Outlook',path:'תיבת דואר נכנס',dot:OUT,html:inbox.map((m,i)=>`<div class="row${i===0&&hl?' hl':''}"><span class="f">${m.f}<span class="tag${m.to?' to':''}">${m.tag}</span></span><span class="t">${m.t}</span><span class="s">${m.s}</span></div>`).join('')}},
+ contract:(s,t)=>{const a=s.lines[1],d=a.end-a.start,q=x=>(t-(a.start+d*x))/0.35;
+  return{app:'Google Drive',path:'חוזים › תבנית › רונית לוי',dot:DRV,html:`<div class="doc"><h3>הסכם לביצוע עבודות שיפוץ</h3><dl class="kv"><dt>מזמינת העבודה</dt><dd>רונית לוי</dd><dt>היקף</dt><dd>שיפוץ משרדים, לפי כתב הכמויות</dd><dt>מחיר</dt><dd>${field('85,000 ש״ח לפני מע״מ',q(.16))}</dd><dt>התחלה</dt><dd>${field('1 בינואר 2027',q(.40))}</dd><dt>משך</dt><dd>${field('8 שבועות',q(.55))}</dd><dt>תשלומים</dt><dd>30% / 40% / 30% (מהתבנית)</dd></dl>${q(.72)>0?`<span class="stamp" style="opacity:${clamp(q(.72))}">טיוטה, ממתינה לאישור קולי</span>`:''}</div>`}},
+ sent:(s,t)=>{const u=s.lines[0],on=t>=u.start+0.25,p=clamp((t-u.start-0.25)/0.3),sc=on?1+0.25*(1-ease(p)):1;
+  return{app:'Outlook',path:on?'פריטים שנשלחו':'טיוטה',dot:OUT,html:`<div class="mail"><p><b>אל:</b> רונית לוי</p><p><b>נושא:</b> חוזה לשיפוץ המשרדים</p><p>היי רונית, מצורף החוזה לשיפוץ המשרדים. אני זמין מחר בבוקר לכל שאלה.<br>עמיחי</p><span class="chip">חוזה שיפוץ משרדים · קישור לדרייב</span><br>${on?`<span class="stamp" style="transform:scale(${sc});transform-origin:right center">נשלח 08:14 ✓</span>`:'<span class="stamp wait">ממתין ל״שלח״</span>'}</div>`}},
+ log:(s,t)=>{const a=s.lines[1],a2=s.lines[3],nw=t>=a.start,f=clamp((t-a.start)/1.2),rows=(nw?[['1.12','משרדי רונית לוי','נסגר על 85,000 ש״ח, התחלה בינואר. הנחיות ביצוע למשה הקבלן.','הוכתב ברכב']]:[]).concat(logRows);
+  const bg=`background:color-mix(in srgb,var(--acc) ${Math.round((1-f)*55)}%,var(--accs))`;
+  return{app:'גיליון Google',path:'יומן פרויקטים',dot:SHT,html:`<table><thead><tr><th>תאריך</th><th>פרויקט</th><th>עדכון</th><th>מקור</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${nw&&i===0?` style="${fade((t-a.start)/0.35)}"`:''}>${r.map((c,j)=>`<td class="${j?'':'d'}"${nw&&i===0?` style="${bg}"`:''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>${t>=a2.start?`<span class="toast" style="${fade((t-a2.start)/0.35)}">הנחיות ביצוע נשלחו למשה ✓</span>`:''}`}},
+ cal:(s,t)=>{const a=s.lines[1],d=a.end-a.start,it=[['09:00','שיחה עם רונית לוי','שאלות על החוזה',.02],['11:30','סיור באתר עם דני אברהם','רחוב הנגר 12',.36],['15:00','פגישה עם משה הקבלן','תחילת עבודה במשרדי רונית',.74]];
+  return{app:'יומן Outlook',path:'מחר, יום רביעי',dot:OUT,html:`<div class="ag">${it.map(([h,w,x,o])=>{const p=(t-(a.start+d*o))/0.4;return p>0?`<span class="h" style="${fade(p)}">${h}</span><div class="w" style="${fade(p)}">${w}<span>${x}</span></div>`:''}).join('')}</div>`}},
+ eve:(s,t)=>{const n=s.lines[0],a=s.lines[2],d=a.end-a.start,on=t>=n.start,hl1=t>=a.start&&t<a.start+d*.48,hl2=t>=a.start+d*.48;
+  return{app:'סיכום ערב',path:'משימה מתוזמנת · 19:00',dot:'#ff2e7e',html:on?`<div style="${fade((t-n.start)/0.4)}">${inbox.slice(1).map((m,i)=>`<div class="row${(i===0&&hl1)||(i===1&&hl2)?' hl':''}"><span class="f">${m.f}<span class="tag">בעותק</span></span><span class="t">${m.t}</span><span class="s">${m.s}</span></div>`).join('')}<p class="note">מיילים שעמיחי רק בעותק לא מפריעים לו במהלך היום, ומגיעים בסיכום אחד בערב.</p></div>`:'<p class="note">הסיכום מוכן בשבע בערב.</p>'}}
+};
+let TL=null;const $=id=>document.getElementById(id);
+window.init=tl=>{TL=tl;$('prog').innerHTML=TL.steps.map(()=>'<i><b></b></i>').join('')};
+const WHO={u:'עמיחי',a:'העוזר',n:'התראה'};
+function bubble(l,t){const p=(t-l.start)/0.25,words=l.text.split(' '),dur=Math.max(.3,l.end-l.start),k=l.k==='n'?words.length:Math.ceil(words.length*clamp((t-l.start)/(dur*0.92)));
+  return `<div class="b ${l.k}" style="${fade(p)}"><small>${WHO[l.k]}</small>${words.map((w,i)=>`<span style="opacity:${i<k?1:0}">${esc(w)}</span>`).join(' ')}</div>`}
+window.render=t=>{
+  const T=TL,env=T.env[Math.min(T.env.length-1,Math.floor(t*T.fps))]||0;
+  // intro / outro
+  const io=1-clamp((t-(T.intro-0.45))/0.45);$('intro').style.opacity=io;$('intro').style.display=io>0?'flex':'none';
+  $('iorb').style.transform=`scale(${1+0.06*Math.sin(t*4)})`;
+  const os=T.total-T.outro,oo=clamp((t-os)/0.5);$('outro').style.opacity=oo;$('outro').style.display=oo>0?'flex':'none';
+  $('oorb').style.transform=`scale(${1+0.06*Math.sin(t*4)})`;
+  let si=T.steps.findIndex(s=>t<s.end);if(si<0)si=T.steps.length-1;const s=T.steps[si];
+  // header
+  [...$('prog').children].forEach((el,i)=>{const b=el.firstChild;el.className=i===si?'cur':'';b.style.width=(i<si?100:i>si?0:clamp((t-s.start)/(s.end-s.start))*100)+'%'});
+  const hp=(t-s.start)/0.45;
+  $('num').textContent=`${si+1} מתוך ${T.steps.length}`;$('sub').textContent=s.sub;$('title').textContent=s.t;$('title').setAttribute('style',fade(hp));
+  // app window
+  const v=P[s.p](s,t);$('wapp').textContent=v.app;$('wpath').textContent=v.path;$('wdot').style.background=v.dot;$('wbody').innerHTML=v.html;$('wbody').setAttribute('style',fade(hp));
+  // why
+  $('why').textContent=s.why;$('why').setAttribute('style',fade((t-s.whyAt)/0.5));
+  // phone
+  $('clock').textContent=s.clock;
+  const vis=s.lines.filter(l=>t>=l.start);$('tr').innerHTML=vis.map(l=>bubble(l,t)).join('');
+  const cur=s.lines.find(l=>t>=l.start&&t<l.end&&l.k!=='n');
+  const o=$('orb');o.className='orb '+(cur?cur.k:'i');o.style.transform=`scale(${cur?1+0.28*env:1})`;o.style.boxShadow=cur?`0 0 ${Math.round(6+26*env)}px ${cur.k==='u'?'rgba(43,156,196,.7)':'rgba(255,46,126,.7)'}`:'none';
+  $('who').textContent=cur?(cur.k==='u'?'עמיחי מדבר…':'העוזר עונה…'):'מקשיב…';
+};
+</script>
+</body>
+</html>
