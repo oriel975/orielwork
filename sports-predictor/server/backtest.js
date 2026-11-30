@@ -90,6 +90,20 @@ export function runBacktest(pool, { days = 56, stepDays = 7, now = Date.now(), g
   };
 }
 
+// Profit of a 1-unit bet on a total / handicap / both-to-score market, settled on
+// the final score. `line` is the home team's handicap for spreads; integer lines
+// can push (0). Null when the bet cannot be settled.
+export function settleBet(bet, hs, as) {
+  const { market, sel, line, odds } = bet || {};
+  if (!(odds > 1) || !Number.isFinite(hs) || !Number.isFinite(as)) return null;
+  let r;
+  if (market === 'total' && Number.isFinite(line)) { const d = hs + as - line; r = d === 0 ? 0 : (d > 0) === (sel === 'over') ? 1 : -1; }
+  else if (market === 'spread' && Number.isFinite(line)) { const d = hs + line - as; r = d === 0 ? 0 : (d > 0) === (sel === 'home') ? 1 : -1; }
+  else if (market === 'btts') r = (hs > 0 && as > 0) === (sel === 'yes') ? 1 : -1;
+  else return null;
+  return r > 0 ? odds - 1 : r < 0 ? -1 : 0;
+}
+
 // Track record of real snapshots taken before kick-off (model vs market vs blend).
 export function trackRecord(log) {
   const entries = Object.values(log).filter((e) => e.result && e.fair);
@@ -97,9 +111,20 @@ export function trackRecord(log) {
   const byLeague = new Map();
   const valueSim = { bets: 0, staked: 0, profit: 0 };
   const sim = { clean: { bets: 0, profit: 0 }, suspicious: { bets: 0, profit: 0 } };
+  const byMarket = {};
+  const addMarket = (k, pnl, suspicious) => {
+    const g = (byMarket[k] ||= { bets: 0, profit: 0, clean: { bets: 0, profit: 0 } });
+    g.bets++; g.profit += pnl;
+    if (!suspicious) { g.clean.bets++; g.clean.profit += pnl; }
+  };
   for (const e of entries) {
     const { hs, as } = e.result;
     const three = e.threeWay;
+    // totals / handicaps settle on any score, including a two-way draw
+    for (const v of e.valueOther || []) {
+      const pnl = settleBet(v, hs, as);
+      if (pnl != null) addMarket(v.market, pnl, v.suspicious);
+    }
     if (!three && hs === as) continue;
     const outcome = three ? (hs > as ? 0 : hs === as ? 1 : 2) : (hs > as ? 0 : 1);
     const vec = (p) => (!p ? null : three ? [p.home, p.draw, p.away] : [p.home, p.away]);
@@ -119,8 +144,10 @@ export function trackRecord(log) {
       const pnl = idx === outcome ? v.odds - 1 : -1;
       valueSim.bets++; valueSim.staked += 1;
       valueSim.profit += pnl;
-      const g = sim[isSuspicious(v.ev, gap) ? 'suspicious' : 'clean'];
+      const sus = isSuspicious(v.ev, gap);
+      const g = sim[sus ? 'suspicious' : 'clean'];
       g.bets++; g.profit += pnl;
+      addMarket('1x2', pnl, sus);
     }
   }
   return {
@@ -132,5 +159,9 @@ export function trackRecord(log) {
     // split by the rule the value list now uses (server/value.js)
     valueClean: { ...sim.clean, roi: sim.clean.bets ? sim.clean.profit / sim.clean.bets : null },
     valueSuspicious: { ...sim.suspicious, roi: sim.suspicious.bets ? sim.suspicious.profit / sim.suspicious.bets : null },
+    // every flagged market (1x2, total, spread, btts); totals etc. only from 30.11.2026 on
+    valueByMarket: Object.fromEntries(Object.entries(byMarket).map(([k, g]) => [k, {
+      ...g, roi: g.bets ? g.profit / g.bets : null, clean: { ...g.clean, roi: g.clean.bets ? g.clean.profit / g.clean.bets : null },
+    }])),
   };
 }

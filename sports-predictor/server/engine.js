@@ -16,6 +16,7 @@ const sigmoid = (x) => 1 / (1 + Math.exp(-x));
 const clampP = (p) => Math.min(0.995, Math.max(0.005, p));
 const clampW = (w) => Math.min(1, Math.max(0, Number.isFinite(w) ? w : 0.35));
 const FULL_SAMPLE = 12;
+const OTHER_MARKETS = ['total', 'spread', 'btts'];
 
 // Weight of the statistical model when blending with the market. It grows with
 // the number of games we have on BOTH teams and reaches the user's setting at
@@ -568,6 +569,9 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
         model: pr.model, market: pr.market ? { home: pr.market.home, draw: pr.market.draw, away: pr.market.away } : null,
         fair: ev.sport === 'soccer' ? pr.fair : (pr.twoWay || pr.fair), confidence: pr.confidence,
         value: (pr.value || []).filter((v) => v.ev > 0.03 && v.market === '1x2').slice(0, 3).map((v) => ({ sel: v.sel, odds: v.odds, ev: v.ev, book: v.book })),
+        // totals / handicaps / both-to-score flags, settled by trackRecord() per market
+        valueOther: (pr.value || []).filter((v) => v.ev > 0.03 && OTHER_MARKETS.includes(v.market)).slice(0, 3)
+          .map((v) => ({ market: v.market, sel: v.sel, line: v.line, odds: v.odds, ev: v.ev, book: v.book, suspicious: !!v.suspicious })),
         snapAt: new Date().toISOString(),
       };
       predLog.save();

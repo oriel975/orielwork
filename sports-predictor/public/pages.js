@@ -127,7 +127,19 @@ function trackHtml(r) {
     <div class="kpi"><div class="k">הימורי ערך שסומנו (1 יח' כל אחד)</div><div class="v num ${r.valueBets.profit >= 0 ? 'pos' : 'neg'}">${r.valueBets.bets ? signedPct(r.valueBets.roi) : '–'}</div><div class="small muted">${r.valueBets.bets} הימורים · רווח ${num(r.valueBets.profit, 1)} יח'</div></div>
     ${r.valueClean ? `<div class="kpi"><div class="k">מתוכם: ערך "נקי" (מוצג ברשימה)</div><div class="v num ${r.valueClean.profit >= 0 ? 'pos' : 'neg'}">${r.valueClean.bets ? signedPct(r.valueClean.roi) : '–'}</div><div class="small muted">${r.valueClean.bets} הימורים · רווח ${num(r.valueClean.profit, 1)} יח'</div></div>
     <div class="kpi"><div class="k">מתוכם: חשודים (מוסתרים כברירת מחדל)</div><div class="v num ${r.valueSuspicious.profit >= 0 ? 'pos' : 'neg'}">${r.valueSuspicious.bets ? signedPct(r.valueSuspicious.roi) : '–'}</div><div class="small muted">${r.valueSuspicious.bets} הימורים · רווח ${num(r.valueSuspicious.profit, 1)} יח'</div></div>` : ''}</div>
+    ${marketsTable(r.valueByMarket)}
     <div class="small muted" style="margin-top:8px">${r.settled} משחקים הסתיימו · ${r.pending} ממתינים. מדגם של פחות מכמה מאות משחקים עדיין רועש מאוד.</div>`;
+}
+
+const MARKET_LABEL = { '1x2': 'מנצחת / 1X2', total: 'מעל / מתחת', spread: 'הנדיקפ', btts: 'שתיהן יבקיעו' };
+function marketsTable(byMarket) {
+  const rows = Object.entries(byMarket || {}).filter(([, g]) => g.bets);
+  if (!rows.length) return '';
+  const cell = (g) => `<td class="c num">${g.bets}</td><td class="c num ${g.profit >= 0 ? 'pos' : 'neg'}">${g.bets ? signedPct(g.roi) : '–'}</td>`;
+  return `<div class="panel table-wrap" style="margin-top:12px"><h3>הימורי ערך לפי סוג הימור <span class="sub">יחידה אחת על כל הימור שסומן לפני המשחק · מעל/מתחת והנדיקפ נמדדים מ-30.11</span></h3>
+    <table class="t"><thead><tr><th>סוג</th><th class="c">הימורים</th><th class="c">תשואה</th><th class="c">לא חשודים</th><th class="c">תשואה</th></tr></thead><tbody>
+    ${rows.map(([k, g]) => `<tr><td>${esc(MARKET_LABEL[k] || k)}</td>${cell(g)}${cell(g.clean)}</tr>`).join('')}
+    </tbody></table></div>`;
 }
 
 // --------------------------------------------------------------- ratings
