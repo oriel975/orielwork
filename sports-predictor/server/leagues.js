@@ -94,6 +94,9 @@ export const POOLS = {
   // under-predicted goals, 2.85 vs 3.00 per game; with 30 days 2.94, 1X2 log loss 0.9829 -> 0.9823).
   // dixonColes: false — 28.11 backtest (2,853 games): the fitted low-score correction over-predicted
   // draws (24.0% vs 23.1% actual) and 0-0 (6.9% vs 5.4%); plain Poisson: 22.9%, 1X2 log loss 0.9847 -> 0.9845.
+  // One home advantage for the whole pool. Per-competition home/away multipliers were tested on 1.12
+  // (walk-forward, 3,473 games): worse at every shrinkage (log loss 0.9926 -> 0.9927..0.9935); the
+  // global value is calibrated (predicted H/D/A 44.5/23.2/32.3% vs actual 44.1/23.5/32.3%).
   // maxModelWeight: cap on the model's share where DraftKings odds exist, from the live record of
   // pre-match snapshots (29.11). Football: 251 games, market alone log loss 0.947, blend at weight
   // 0.3 0.951, best weight 0 in both halves of the period; its 68 value bets returned -30%.
