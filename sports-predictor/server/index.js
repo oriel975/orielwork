@@ -11,6 +11,7 @@ import { createTsdb } from './providers/tsdb.js';
 import { createOddsApi } from './providers/oddsapi.js';
 import { createApiFootball } from './providers/apifootball.js';
 import { createEngine } from './engine.js';
+import { withTimeout } from './lib/http.js';
 import { createTracker } from './tracker.js';
 import { runBacktest, trackRecord } from './backtest.js';
 import { LEAGUES, SPORTS, POOLS } from './leagues.js';
@@ -119,7 +120,11 @@ route('GET', '/api/backtest/(?<pool>[a-z]+)', async (q, p) => {
   });
 });
 
-route('GET', '/api/track-record', async () => trackRecord(predLog.get()));
+route('GET', '/api/track-record', async () => {
+  // settle snapshots whose result arrived after their day was last viewed
+  await withTimeout(engine.settlePending().catch(() => null), 60000, () => null);
+  return trackRecord(predLog.get());
+});
 
 route('GET', '/api/bets', async () => {
   await tracker.autoSettle().catch(() => {});

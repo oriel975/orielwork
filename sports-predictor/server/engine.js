@@ -581,8 +581,8 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     }
   }
 
-  async function findEvent(id, { tz = 'Asia/Jerusalem' } = {}) {
-    if (eventIndex.has(id)) return eventIndex.get(id);
+  async function findEvent(id, { tz = 'Asia/Jerusalem', fresh = false } = {}) {
+    if (!fresh && eventIndex.has(id)) return eventIndex.get(id);
     const [prov, lk, nid] = id.split('~');
     const league = LEAGUE_BY_KEY.get(lk);
     if (!league) return null;
@@ -595,6 +595,33 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     if (!comp) return null;
     const ev = normalizeEvent({ id: nid, name: sum.header?.name || '', date: comp.date, competitions: [{ ...comp, odds: [] }], season: sum.header?.season }, league);
     return ev;
+  }
+
+  // Results for snapshots whose day was never reopened after the score came in
+  // (TheSportsDB often publishes scores a day or more late: four EuroLeague games
+  // of 19.11 stayed "pending" for two weeks). Cancelled games are dropped.
+  async function settlePending({ now = Date.now(), minAgeHours = 3, maxAgeDays = 30, limit = 60 } = {}) {
+    const data = predLog.get();
+    const due = Object.values(data).filter((e) => {
+      const age = now - Date.parse(e.start);
+      return !e.result && age > minAgeHours * HOUR && age < maxAgeDays * DAY;
+    }).slice(0, limit);
+    let settled = 0, dropped = 0;
+    await mapLimit(due, 3, async (e) => {
+      try {
+        const ev = await findEvent(e.id, { fresh: true });
+        if (!ev) return;
+        if (ev.state === 'post') {
+          logPrediction(ev);
+          if (data[e.id]?.result) settled++;
+        } else if (ev.state === 'off' && /CANCEL/i.test(ev.status?.name || '')) {
+          delete data[e.id];
+          predLog.save();
+          dropped++;
+        }
+      } catch { /* provider unavailable: retried on the next pass */ }
+    });
+    return { due: due.length, settled, dropped };
   }
 
   async function eventDetail(id, { w, tz } = {}) {
@@ -692,5 +719,5 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     return { pool: poolKey, params: poolParams(pool), teams: list, builtAt: new Date(pool.builtAt).toISOString() };
   }
 
-  return { listEvents, eventDetail, getPool, ratings, poolStatus, findEvent, selectLeagues };
+  return { listEvents, eventDetail, getPool, ratings, poolStatus, findEvent, selectLeagues, settlePending };
 }
