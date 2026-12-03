@@ -101,12 +101,15 @@ export const POOLS = {
   // pre-match snapshots (29.11). Football: 251 games, market alone log loss 0.947, blend at weight
   // 0.3 0.951, best weight 0 in both halves of the period; its 68 value bets returned -30%.
   // NHL: 54 games, best weight 0 in both halves. NCAAB: 229 games, market 0.567 vs 0.583 at 0.3,
-  // 78 value bets -17.8%; NCAAF (16 games) the same. The NBA keeps the full weight (best 0.3, 44 games).
+  // 78 value bets -17.8%; NCAAF (16 games) the same.
+  // NBA, rechecked 3.12 against DraftKings closing moneylines (ESPN pickcenter, walk-forward):
+  // 290 games, log loss 0.5980 market alone, 0.5989 at 0.1, 0.6020 at 0.3 (the 44-game record that
+  // favoured 0.3 did not hold). NFL, 130 games: flat (0.5906 / 0.5900 at 0.2 / 0.5902 at 0.3), uncapped.
   // Leagues without odds (the Israeli leagues) still use the model alone.
   soccer: { model: 'goals', sport: 'soccer', halfLifeDays: 200, priorGames: 1, groupPrior: true, groupPriorGames: { 'isr.1': 3, 'isr.2': 3 }, levelHalfLifeDays: 30, dixonColes: false, maxModelWeight: 0.15 },
   nhl: { model: 'goals', sport: 'hockey', halfLifeDays: 150, priorGames: 6, maxModelWeight: 0.1 },
   mlb: { model: 'goals', sport: 'baseball', halfLifeDays: 120, priorGames: 10 },
-  nba: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 4 },
+  nba: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 4, maxModelWeight: 0.1 },
   ncaab: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 3, maxModelWeight: 0.05 },
   eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3 },
   nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3 },

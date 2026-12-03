@@ -55,7 +55,17 @@ test('model weight scales with sample size', async () => {
   assert.equal(modelWeight(0.3, { home: 30, away: 40 }, true, true, 0.05), 0.05, 'pool cap');
   assert.equal(modelWeight(0.3, { home: 30, away: 40 }, true, false, 0.05), 1, 'cap ignored without a market');
   const { POOLS } = await import('../server/leagues.js');
-  assert.ok(POOLS.ncaab.maxModelWeight <= 0.05 && POOLS.nba.maxModelWeight == null);
+  assert.ok(POOLS.ncaab.maxModelWeight <= 0.05);
+  assert.ok(POOLS.nba.maxModelWeight <= 0.1, 'NBA capped (closing-line recheck 3.12)');
+  assert.ok(POOLS.nfl.maxModelWeight == null, 'NFL uncapped (flat)');
+});
+
+test('points totals follow the market line when a book quotes one', async () => {
+  const { expectedTotal } = await import('../server/engine.js');
+  assert.equal(expectedTotal(228.4, 217.5, 160), 217.5, 'market line wins over the model');
+  assert.equal(expectedTotal(161.2, null, 160), 161.2, 'no book (EuroLeague): the model');
+  assert.equal(expectedTotal(null, 44.5, 44), 44.5);
+  assert.equal(expectedTotal(null, null, 44), 44, 'neither: the sport default');
 });
 
 test('basic auth', async () => {

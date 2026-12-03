@@ -24,6 +24,15 @@ const OTHER_MARKETS = ['total', 'spread', 'btts'];
 // promoted clubs) lean on the market instead of producing fake "value".
 // maxWeight: a per-pool cap (POOLS[pool].maxModelWeight) where the live record
 // shows the model adds nothing beyond the market.
+// Expected total points: the market's line whenever a book quotes one; the model's total fills in
+// where none does (EuroLeague, Israeli league). Walk-forward against DraftKings closing totals
+// (3.12.2026; NBA 237, NFL 131, NCAAF 100 games): every model weight above 0 raised the RMSE
+// (NBA 17.73 market alone, 17.93 at 0.3); the NBA model ran +3.4 points high, and at weight 0.3
+// its "over" flags would have lost 17% over 37 bets (NFL -20.5%, 29 bets).
+export function expectedTotal(tauModel, tauMarket, fallback) {
+  return tauMarket ?? tauModel ?? fallback;
+}
+
 export function modelWeight(w, sample, hasModel, hasMarket, maxWeight = 1) {
   if (!hasMarket) return 1;
   if (!hasModel) return 0;
@@ -305,7 +314,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     const sigmaImp = spread?.line != null && mk ? P.sigmaFromMarket(-spread.line, mk.home) : null;
     const sigma = sigmaImp ? wm * sigmaModel + (1 - wm) * sigmaImp : sigmaModel;
     const muModel = ep ? ep.ph - ep.pa : null, tauModel = ep ? ep.ph + ep.pa : null;
-    const tau = tauModel != null && tauMk != null ? wm * tauModel + (1 - wm) * tauMk : (tauModel ?? tauMk ?? (ev.sport === 'football' ? 44 : 160));
+    const tau = expectedTotal(tauModel, tauMk, ev.sport === 'football' ? 44 : 160);
     const otScale = (fmt.otMin || 5) / (regSec / 60);
     const otSigma = Math.max(3, sigma * Math.sqrt(otScale) * 1.3);
     const modelMk = ep ? P.pointsMarkets({ mu: muModel, sigma: sigmaModel, tau: tauModel, sigmaT, otMu: muModel * otScale, otSigma }) : null;
