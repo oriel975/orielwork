@@ -1,5 +1,5 @@
 // SportEdge client: router, toolbar, match lists, value finder, bet slip.
-import { api, esc, pct, odds, fairOdds, signedPct, money, timeOf, hebDay, shiftYmd, localYmd, probBar, sparkline, selName, parseOdds, store } from './lib.js';
+import { api, esc, pct, odds, fairOdds, signedPct, money, timeOf, hebDay, shiftYmd, localYmd, probBar, sparkline, selName, parseOdds, store, capsHtml } from './lib.js';
 import { S, saveSettings, toggleSlip, inSlip, updateLeg, clearSlip, toast, stakeFor, wParam } from './state.js';
 import { renderDetail } from './detail.js';
 import { renderBets, renderModels, renderRatings, renderSettings, renderMore } from './pages.js';
@@ -272,7 +272,7 @@ async function renderValue() {
     view.innerHTML = `
       <div class="section-title"><h2>💎 הימורי ערך – ${esc(hebDay(S.date, S.settings.tz))}</h2><span class="sub">נסרקו ${data.scanned} משחקים</span></div>
       <div class="notice"><b>מה זה הימור ערך?</b> כשהיחס שהסוכנות נותנת גבוה מהיחס ההוגן לפי ההסתברות שלנו (EV חיובי). רווח לאורך זמן מגיע רק מהימורים כאלה – לא מ"ניחוש המנצח".
-      ההסתברות כאן היא שילוב של המודל הסטטיסטי (${pct(S.settings.modelWeight)}) עם השוק אחרי הסרת עמלה. ערכים חריגים (מעל 15%) לרוב אומרים שלמודל חסר מידע – פציעה, הרכב, מוטיבציה.</div>
+      ההסתברות כאן היא שילוב של המודל הסטטיסטי (עד ${pct(S.settings.modelWeight)}) עם השוק אחרי הסרת עמלה.${capsHtml(S.meta?.weightCaps) ? ` איפה שהשוק הוכח כמדויק יותר משקל המודל מוגבל: ${capsHtml(S.meta.weightCaps)}, ולכן שם יהיו מעט הימורי ערך.` : ''} ערכים חריגים (מעל 15%) לרוב אומרים שלמודל חסר מידע – פציעה, הרכב, מוטיבציה.</div>
       <div class="toolbar" style="padding:0;margin:8px 0">
         <div class="seg-tabs">${[['all', 'הכל'], ['1x2', '1X2'], ['total', 'מעל/מתחת'], ['spread', 'הנדיקאפ'], ['btts', 'שתיהן יבקיעו']].map(([k, l]) => `<button class="${valueFilter.market === k ? 'active' : ''}" data-act="vf-market" data-m="${k}">${l}</button>`).join('')}</div>
         <label class="range-row small muted" style="min-width:240px">יתרון מינימלי <input type="range" min="0" max="0.15" step="0.005" value="${minEdge}" id="edgeRange"><b class="num" id="edgeVal">${pct(minEdge, 1)}</b></label>

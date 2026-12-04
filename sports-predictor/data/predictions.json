@@ -34852,7 +34852,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.332Z"
+  "snapAt": "2026-12-03T05:53:17.332Z",
+  "result": {
+   "hs": 0,
+   "as": 0,
+   "winner": null
+  }
  },
  "tsdb~isr.1~2493626": {
   "id": "tsdb~isr.1~2493626",
@@ -34905,7 +34910,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.333Z"
+  "snapAt": "2026-12-03T05:53:17.333Z",
+  "result": {
+   "hs": 5,
+   "as": 1,
+   "winner": null
+  }
  },
  "tsdb~isr.1~2493630": {
   "id": "tsdb~isr.1~2493630",
@@ -38297,7 +38307,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.358Z"
+  "snapAt": "2026-12-03T05:53:17.358Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": "home"
+  }
  },
  "espn~ksa.1~401900440": {
   "id": "espn~ksa.1~401900440",
@@ -38325,7 +38340,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.333Z"
+  "snapAt": "2026-12-03T05:53:17.333Z",
+  "result": {
+   "hs": 1,
+   "as": 0,
+   "winner": null
+  }
  },
  "espn~ksa.1~401900864": {
   "id": "espn~ksa.1~401900864",
@@ -38353,7 +38373,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.333Z"
+  "snapAt": "2026-12-03T05:53:17.333Z",
+  "result": {
+   "hs": 2,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~ksa.1~401900867": {
   "id": "espn~ksa.1~401900867",
@@ -38377,7 +38402,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.333Z"
+  "snapAt": "2026-12-03T05:53:17.333Z",
+  "result": {
+   "hs": 3,
+   "as": 0,
+   "winner": null
+  }
  },
  "espn~usa.1~401933719": {
   "id": "espn~usa.1~401933719",
@@ -38892,7 +38922,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.333Z"
+  "snapAt": "2026-12-03T05:53:17.333Z",
+  "result": {
+   "hs": 78,
+   "as": 79,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565587": {
   "id": "tsdb~euroleague~2565587",
@@ -38914,7 +38949,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.334Z"
+  "snapAt": "2026-12-03T05:53:17.334Z",
+  "result": {
+   "hs": 95,
+   "as": 85,
+   "winner": null
+  }
  },
  "espn~nba~401910076": {
   "id": "espn~nba~401910076",
@@ -39309,7 +39349,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-02T05:51:01.250Z"
+  "snapAt": "2026-12-02T05:51:01.250Z",
+  "result": {
+   "hs": 122,
+   "as": 124,
+   "winner": null
+  }
  },
  "espn~ncaab~401926208": {
   "id": "espn~ncaab~401926208",
@@ -41359,7 +41404,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-02T05:51:01.374Z"
+  "snapAt": "2026-12-02T05:51:01.374Z",
+  "result": {
+   "hs": 77,
+   "as": 72,
+   "winner": null
+  }
  },
  "espn~nhl~401892840": {
   "id": "espn~nhl~401892840",
@@ -41474,7 +41524,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.353Z"
+  "snapAt": "2026-12-03T05:53:17.353Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": "home"
+  }
  },
  "espn~wta~186874": {
   "id": "espn~wta~186874",
@@ -41496,7 +41551,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.351Z"
+  "snapAt": "2026-12-03T05:53:17.351Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": "home"
+  }
  },
  "espn~wta~186913": {
   "id": "espn~wta~186913",
@@ -41518,7 +41578,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.354Z"
+  "snapAt": "2026-12-03T05:53:17.354Z",
+  "result": {
+   "hs": 0,
+   "as": 2,
+   "winner": "away"
+  }
  },
  "espn~wta~186910": {
   "id": "espn~wta~186910",
@@ -41540,7 +41605,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.355Z"
+  "snapAt": "2026-12-03T05:53:17.355Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": "home"
+  }
  },
  "espn~wta~186908": {
   "id": "espn~wta~186908",
@@ -41562,7 +41632,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.356Z"
+  "snapAt": "2026-12-03T05:53:17.356Z",
+  "result": {
+   "hs": 1,
+   "as": 2,
+   "winner": "away"
+  }
  },
  "espn~wta~186909": {
   "id": "espn~wta~186909",
@@ -41584,7 +41659,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.357Z"
+  "snapAt": "2026-12-03T05:53:17.357Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": "home"
+  }
  },
  "espn~eng.1~401878749": {
   "id": "espn~eng.1~401878749",
@@ -41612,7 +41692,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.333Z"
+  "snapAt": "2026-12-03T05:53:17.333Z",
+  "result": {
+   "hs": 1,
+   "as": 1,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565588": {
   "id": "tsdb~euroleague~2565588",
@@ -41634,7 +41719,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.334Z"
+  "snapAt": "2026-12-03T05:53:17.334Z",
+  "result": {
+   "hs": 74,
+   "as": 83,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565589": {
   "id": "tsdb~euroleague~2565589",
@@ -41656,7 +41746,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.334Z"
+  "snapAt": "2026-12-03T05:53:17.334Z",
+  "result": {
+   "hs": 77,
+   "as": 87,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565590": {
   "id": "tsdb~euroleague~2565590",
@@ -41678,7 +41773,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.334Z"
+  "snapAt": "2026-12-03T05:53:17.334Z",
+  "result": {
+   "hs": 89,
+   "as": 77,
+   "winner": null
+  }
  },
  "espn~wta~186861": {
   "id": "espn~wta~186861",
@@ -41700,7 +41800,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.350Z"
+  "snapAt": "2026-12-03T05:53:17.350Z",
+  "result": {
+   "hs": 2,
+   "as": 1,
+   "winner": "home"
+  }
  },
  "espn~wta~186863": {
   "id": "espn~wta~186863",
@@ -41722,7 +41827,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:53:17.352Z"
+  "snapAt": "2026-12-03T05:53:17.352Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": "home"
+  }
  },
  "tsdb~isr.2~2493844": {
   "id": "tsdb~isr.2~2493844",
@@ -41733,20 +41843,20 @@
   "away": "Hapoel Akko",
   "threeWay": true,
   "model": {
-   "home": 0.7657087992614209,
-   "draw": 0.15003862282909441,
-   "away": 0.08425257790948427
+   "home": 0.7655449120628639,
+   "draw": 0.1501721001341087,
+   "away": 0.08428298780302743
   },
   "market": null,
   "fair": {
-   "home": 0.7657087992614209,
-   "draw": 0.15003862282909441,
-   "away": 0.08425257790948427
+   "home": 0.7655449120628639,
+   "draw": 0.1501721001341087,
+   "away": 0.08428298780302743
   },
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.645Z"
+  "snapAt": "2026-12-04T05:54:57.551Z"
  },
  "tsdb~isr.2~2493845": {
   "id": "tsdb~isr.2~2493845",
@@ -41757,20 +41867,20 @@
   "away": "Hapoel Rishon LeZion",
   "threeWay": true,
   "model": {
-   "home": 0.25260382785239116,
-   "draw": 0.2692166874918893,
-   "away": 0.47817948465572013
+   "home": 0.25278936890444126,
+   "draw": 0.2693420626165341,
+   "away": 0.477868568479024
   },
   "market": null,
   "fair": {
-   "home": 0.25260382785239116,
-   "draw": 0.2692166874918893,
-   "away": 0.47817948465572013
+   "home": 0.25278936890444126,
+   "draw": 0.2693420626165341,
+   "away": 0.477868568479024
   },
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.645Z"
+  "snapAt": "2026-12-04T05:54:57.552Z"
  },
  "tsdb~isr.2~2493846": {
   "id": "tsdb~isr.2~2493846",
@@ -41781,20 +41891,20 @@
   "away": "Maccabi Akhi Nazareth",
   "threeWay": true,
   "model": {
-   "home": 0.7088144894521321,
-   "draw": 0.17373694192753847,
-   "away": 0.11744856862032936
+   "home": 0.7086921613437798,
+   "draw": 0.17382389878060273,
+   "away": 0.11748393987561749
   },
   "market": null,
   "fair": {
-   "home": 0.7088144894521321,
-   "draw": 0.17373694192753847,
-   "away": 0.11744856862032936
+   "home": 0.7086921613437798,
+   "draw": 0.17382389878060273,
+   "away": 0.11748393987561749
   },
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.646Z"
+  "snapAt": "2026-12-04T05:54:57.552Z"
  },
  "tsdb~isr.2~2493848": {
   "id": "tsdb~isr.2~2493848",
@@ -41805,20 +41915,20 @@
   "away": "Hapoel Ra'anana",
   "threeWay": true,
   "model": {
-   "home": 0.23599502183049423,
-   "draw": 0.19419384167258025,
-   "away": 0.5698111364969249
+   "home": 0.23634283821904611,
+   "draw": 0.19440180832075732,
+   "away": 0.5692553534601968
   },
   "market": null,
   "fair": {
-   "home": 0.23599502183049423,
-   "draw": 0.19419384167258025,
-   "away": 0.5698111364969249
+   "home": 0.23634283821904611,
+   "draw": 0.19440180832075732,
+   "away": 0.5692553534601968
   },
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.646Z"
+  "snapAt": "2026-12-04T05:54:57.552Z"
  },
  "tsdb~isr.2~2493850": {
   "id": "tsdb~isr.2~2493850",
@@ -41829,20 +41939,20 @@
   "away": "Hapoel Afula",
   "threeWay": true,
   "model": {
-   "home": 0.5162592628128766,
-   "draw": 0.1919109743551981,
-   "away": 0.2918297628319252
+   "home": 0.5165049643684333,
+   "draw": 0.1919585468559269,
+   "away": 0.2915364887756396
   },
   "market": null,
   "fair": {
-   "home": 0.5162592628128766,
-   "draw": 0.1919109743551981,
-   "away": 0.2918297628319252
+   "home": 0.5165049643684333,
+   "draw": 0.1919585468559269,
+   "away": 0.2915364887756396
   },
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.646Z"
+  "snapAt": "2026-12-04T05:54:57.554Z"
  },
  "espn~ger.2~401885031": {
   "id": "espn~ger.2~401885031",
@@ -41853,24 +41963,24 @@
   "away": "Dynamo Dresden",
   "threeWay": true,
   "model": {
-   "home": 0.47666810260296133,
-   "draw": 0.22300916683089594,
-   "away": 0.300322730566143
+   "home": 0.47677434566568394,
+   "draw": 0.2230864833838985,
+   "away": 0.30013917095041803
   },
   "market": {
-   "home": 0.5220811930820236,
-   "draw": 0.23895940345898822,
-   "away": 0.23895940345898822
+   "home": 0.5343545713635462,
+   "draw": 0.23756597162950152,
+   "away": 0.22807945700695226
   },
   "fair": {
-   "home": 0.5186171019659898,
-   "draw": 0.2316662595111867,
-   "away": 0.24971663852282378
+   "home": 0.5355380201927964,
+   "draw": 0.2302831866356122,
+   "away": 0.23417879317159135
   },
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.646Z"
+  "snapAt": "2026-12-04T05:54:57.556Z"
  },
  "espn~ger.2~401885030": {
   "id": "espn~ger.2~401885030",
@@ -41881,24 +41991,24 @@
   "away": "VfL Osnabruck",
   "threeWay": true,
   "model": {
-   "home": 0.44054970242868025,
-   "draw": 0.25512415258372323,
-   "away": 0.30432614498759686
+   "home": 0.4406846715931927,
+   "draw": 0.255212150119182,
+   "away": 0.30410317828762534
   },
   "market": {
-   "home": 0.3697171023556941,
-   "draw": 0.2681186836862667,
-   "away": 0.3621642139580393
+   "home": 0.3710936518646225,
+   "draw": 0.2653656814217463,
+   "away": 0.3635406667136311
   },
   "fair": {
-   "home": 0.39169783900562566,
-   "draw": 0.24519274481297765,
-   "away": 0.3631094161813961
+   "home": 0.38649194887315075,
+   "draw": 0.2421106823245231,
+   "away": 0.3713973688023262
   },
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.647Z"
+  "snapAt": "2026-12-04T05:54:57.556Z"
  },
  "espn~tur.1~401888231": {
   "id": "espn~tur.1~401888231",
@@ -41909,24 +42019,24 @@
   "away": "Caykur Rizespor",
   "threeWay": true,
   "model": {
-   "home": 0.7427001563463672,
-   "draw": 0.14689209276214799,
-   "away": 0.11040775089148518
+   "home": 0.7426866735336547,
+   "draw": 0.1469453130027505,
+   "away": 0.11036801346359507
   },
   "market": {
-   "home": 0.713419327494486,
-   "draw": 0.1562855466976165,
-   "away": 0.13029512580789757
+   "home": 0.6689981550411468,
+   "draw": 0.17788514161754002,
+   "away": 0.15311670334131325
   },
   "fair": {
-   "home": 0.7174670815880626,
-   "draw": 0.15627773794228803,
-   "away": 0.12625518046964984
+   "home": 0.6738345107156255,
+   "draw": 0.17552581643977577,
+   "away": 0.15063967284459823
   },
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.647Z"
+  "snapAt": "2026-12-04T05:54:57.558Z"
  },
  "espn~ksa.1~401900863": {
   "id": "espn~ksa.1~401900863",
@@ -41937,24 +42047,24 @@
   "away": "Al Kholood",
   "threeWay": true,
   "model": {
-   "home": 0.6083648716929542,
-   "draw": 0.21718483377783074,
-   "away": 0.17445029452921565
+   "home": 0.6084972538944057,
+   "draw": 0.21694246084473762,
+   "away": 0.17456028526085626
   },
   "market": {
-   "home": 0.5840212480234753,
-   "draw": 0.2236613241536373,
-   "away": 0.1923174278228874
+   "home": 0.603506239650547,
+   "draw": 0.21661518433611682,
+   "away": 0.17987857601333623
   },
   "fair": {
-   "home": 0.589219158122723,
-   "draw": 0.21839935295590984,
-   "away": 0.19238148892136792
+   "home": 0.6054591005629701,
+   "draw": 0.2147262752563505,
+   "away": 0.17981462418067912
   },
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.647Z"
+  "snapAt": "2026-12-04T05:54:57.559Z"
  },
  "espn~ksa.1~401900866": {
   "id": "espn~ksa.1~401900866",
@@ -41965,24 +42075,24 @@
   "away": "Al Ittihad",
   "threeWay": true,
   "model": {
-   "home": 0.2461782048523081,
-   "draw": 0.2206348859161064,
-   "away": 0.5331869092315846
+   "home": 0.24715672237951267,
+   "draw": 0.22076017493407726,
+   "away": 0.5320831026864096
   },
   "market": {
-   "home": 0.21775456789207664,
-   "draw": 0.22364181416739032,
-   "away": 0.558603617940533
+   "home": 0.2051681369704078,
+   "draw": 0.21562969300547152,
+   "away": 0.5792021700241207
   },
   "fair": {
-   "home": 0.22572475854115423,
-   "draw": 0.2175589407396484,
-   "away": 0.5567163007191972
+   "home": 0.21017149469979024,
+   "draw": 0.2111162588314539,
+   "away": 0.5787122464687554
   },
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.648Z"
+  "snapAt": "2026-12-04T05:54:57.559Z"
  },
  "espn~ksa.1~401900869": {
   "id": "espn~ksa.1~401900869",
@@ -41993,24 +42103,24 @@
   "away": "Al Faisaly",
   "threeWay": true,
   "model": {
-   "home": 0.8340600405339995,
-   "draw": 0.10081083989870353,
-   "away": 0.0651291195672965
+   "home": 0.8353909818387087,
+   "draw": 0.10016729044085909,
+   "away": 0.06444172772043168
   },
   "market": {
-   "home": 0.7744601764312882,
-   "draw": 0.13448608920117583,
-   "away": 0.09105373436753603
+   "home": 0.7914035993269865,
+   "draw": 0.12589168935388467,
+   "away": 0.08270471131912883
   },
   "fair": {
-   "home": 0.7834242798623907,
-   "draw": 0.13454481021824422,
-   "away": 0.0820309099193655
+   "home": 0.7933539862433413,
+   "draw": 0.13303339305731107,
+   "away": 0.07361262069934837
   },
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.648Z"
+  "snapAt": "2026-12-04T05:54:57.559Z"
  },
  "espn~ksa.1~401900441": {
   "id": "espn~ksa.1~401900441",
@@ -42021,24 +42131,24 @@
   "away": "Al Qadsiah",
   "threeWay": true,
   "model": {
-   "home": 0.4456085918869594,
-   "draw": 0.2212195500699763,
-   "away": 0.33317185804306443
+   "home": 0.4452260377170386,
+   "draw": 0.22125187052202389,
+   "away": 0.3335220917609374
   },
   "market": {
-   "home": 0.4091356545854366,
-   "draw": 0.23216128279795442,
-   "away": 0.3587030626166089
+   "home": 0.4065415304159815,
+   "draw": 0.2352474966671179,
+   "away": 0.35821097291690057
   },
   "fair": {
-   "home": 0.41873428488112285,
-   "draw": 0.2218549792363314,
-   "away": 0.35941073588254574
+   "home": 0.41250350042218403,
+   "draw": 0.22478416625664102,
+   "away": 0.3627123333211752
   },
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.648Z"
+  "snapAt": "2026-12-04T05:54:57.560Z"
  },
  "espn~mex.1~401931999": {
   "id": "espn~mex.1~401931999",
@@ -42066,7 +42176,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.648Z"
+  "snapAt": "2026-12-03T05:54:10.648Z",
+  "result": {
+   "hs": 0,
+   "as": 0,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565591": {
   "id": "tsdb~euroleague~2565591",
@@ -42077,18 +42192,18 @@
   "away": "Panathinaikos BC",
   "threeWay": false,
   "model": {
-   "home": 0.34033155514447716,
-   "away": 0.6596684448521168
+   "home": 0.33550053366706933,
+   "away": 0.6644994663300938
   },
   "market": null,
   "fair": {
-   "home": 0.34033155514447716,
-   "away": 0.6596684448521168
+   "home": 0.33550053366706933,
+   "away": 0.6644994663300938
   },
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.649Z"
+  "snapAt": "2026-12-04T05:54:57.560Z"
  },
  "espn~nba~401910086": {
   "id": "espn~nba~401910086",
@@ -42113,7 +42228,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.651Z"
+  "snapAt": "2026-12-03T05:54:10.651Z",
+  "result": {
+   "hs": 125,
+   "as": 121,
+   "winner": null
+  }
  },
  "espn~nba~401910087": {
   "id": "espn~nba~401910087",
@@ -42138,7 +42258,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.653Z"
+  "snapAt": "2026-12-03T05:54:10.653Z",
+  "result": {
+   "hs": 104,
+   "as": 116,
+   "winner": null
+  }
  },
  "espn~nba~401910089": {
   "id": "espn~nba~401910089",
@@ -42163,7 +42288,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.655Z"
+  "snapAt": "2026-12-03T05:54:10.655Z",
+  "result": {
+   "hs": 118,
+   "as": 109,
+   "winner": null
+  }
  },
  "espn~ncaab~401916292": {
   "id": "espn~ncaab~401916292",
@@ -42185,7 +42315,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.655Z"
+  "snapAt": "2026-12-03T05:54:10.655Z",
+  "result": {
+   "hs": 88,
+   "as": 57,
+   "winner": null
+  }
  },
  "espn~ncaab~401920696": {
   "id": "espn~ncaab~401920696",
@@ -42220,7 +42355,12 @@
     "suspicious": true
    }
   ],
-  "snapAt": "2026-12-03T05:54:10.656Z"
+  "snapAt": "2026-12-03T05:54:10.656Z",
+  "result": {
+   "hs": 73,
+   "as": 78,
+   "winner": null
+  }
  },
  "espn~ncaab~401925752": {
   "id": "espn~ncaab~401925752",
@@ -42242,7 +42382,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.656Z"
+  "snapAt": "2026-12-03T05:54:10.656Z",
+  "result": {
+   "hs": 91,
+   "as": 47,
+   "winner": null
+  }
  },
  "espn~ncaab~401922225": {
   "id": "espn~ncaab~401922225",
@@ -42267,7 +42412,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.658Z"
+  "snapAt": "2026-12-03T05:54:10.658Z",
+  "result": {
+   "hs": 67,
+   "as": 78,
+   "winner": null
+  }
  },
  "espn~ncaab~401922056": {
   "id": "espn~ncaab~401922056",
@@ -42289,7 +42439,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.658Z"
+  "snapAt": "2026-12-03T05:54:10.658Z",
+  "result": {
+   "hs": 147,
+   "as": 59,
+   "winner": null
+  }
  },
  "espn~ncaab~401921143": {
   "id": "espn~ncaab~401921143",
@@ -42314,7 +42469,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.660Z"
+  "snapAt": "2026-12-03T05:54:10.660Z",
+  "result": {
+   "hs": 78,
+   "as": 70,
+   "winner": null
+  }
  },
  "espn~ncaab~401920203": {
   "id": "espn~ncaab~401920203",
@@ -42336,7 +42496,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.660Z"
+  "snapAt": "2026-12-03T05:54:10.660Z",
+  "result": {
+   "hs": 93,
+   "as": 55,
+   "winner": null
+  }
  },
  "espn~ncaab~401911281": {
   "id": "espn~ncaab~401911281",
@@ -42361,7 +42526,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.662Z"
+  "snapAt": "2026-12-03T05:54:10.662Z",
+  "result": {
+   "hs": 59,
+   "as": 60,
+   "winner": null
+  }
  },
  "espn~ncaab~401911204": {
   "id": "espn~ncaab~401911204",
@@ -42383,7 +42553,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.662Z"
+  "snapAt": "2026-12-03T05:54:10.662Z",
+  "result": {
+   "hs": 92,
+   "as": 43,
+   "winner": null
+  }
  },
  "espn~ncaab~401926155": {
   "id": "espn~ncaab~401926155",
@@ -42405,7 +42580,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.662Z"
+  "snapAt": "2026-12-03T05:54:10.662Z",
+  "result": {
+   "hs": 97,
+   "as": 70,
+   "winner": null
+  }
  },
  "espn~ncaab~401919206": {
   "id": "espn~ncaab~401919206",
@@ -42427,7 +42607,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.662Z"
+  "snapAt": "2026-12-03T05:54:10.662Z",
+  "result": {
+   "hs": 71,
+   "as": 74,
+   "winner": null
+  }
  },
  "espn~ncaab~401928626": {
   "id": "espn~ncaab~401928626",
@@ -42452,7 +42637,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.664Z"
+  "snapAt": "2026-12-03T05:54:10.664Z",
+  "result": {
+   "hs": 89,
+   "as": 69,
+   "winner": null
+  }
  },
  "espn~ncaab~401928391": {
   "id": "espn~ncaab~401928391",
@@ -42477,7 +42667,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.665Z"
+  "snapAt": "2026-12-03T05:54:10.665Z",
+  "result": {
+   "hs": 81,
+   "as": 71,
+   "winner": null
+  }
  },
  "espn~ncaab~401925068": {
   "id": "espn~ncaab~401925068",
@@ -42502,7 +42697,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.666Z"
+  "snapAt": "2026-12-03T05:54:10.666Z",
+  "result": {
+   "hs": 72,
+   "as": 77,
+   "winner": null
+  }
  },
  "espn~ncaab~401920955": {
   "id": "espn~ncaab~401920955",
@@ -42527,7 +42727,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.668Z"
+  "snapAt": "2026-12-03T05:54:10.668Z",
+  "result": {
+   "hs": 84,
+   "as": 69,
+   "winner": null
+  }
  },
  "espn~ncaab~401920850": {
   "id": "espn~ncaab~401920850",
@@ -42549,7 +42754,12 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.668Z"
+  "snapAt": "2026-12-03T05:54:10.668Z",
+  "result": {
+   "hs": 106,
+   "as": 44,
+   "winner": null
+  }
  },
  "espn~ncaab~401919207": {
   "id": "espn~ncaab~401919207",
@@ -42574,7 +42784,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.669Z"
+  "snapAt": "2026-12-03T05:54:10.669Z",
+  "result": {
+   "hs": 67,
+   "as": 86,
+   "winner": null
+  }
  },
  "espn~ncaab~401913419": {
   "id": "espn~ncaab~401913419",
@@ -42609,7 +42824,12 @@
     "suspicious": true
    }
   ],
-  "snapAt": "2026-12-03T05:54:10.671Z"
+  "snapAt": "2026-12-03T05:54:10.671Z",
+  "result": {
+   "hs": 62,
+   "as": 80,
+   "winner": null
+  }
  },
  "espn~ncaab~401913417": {
   "id": "espn~ncaab~401913417",
@@ -42634,7 +42854,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.672Z"
+  "snapAt": "2026-12-03T05:54:10.672Z",
+  "result": {
+   "hs": 76,
+   "as": 74,
+   "winner": null
+  }
  },
  "espn~ncaab~401911526": {
   "id": "espn~ncaab~401911526",
@@ -42659,7 +42884,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.673Z"
+  "snapAt": "2026-12-03T05:54:10.673Z",
+  "result": {
+   "hs": 95,
+   "as": 98,
+   "winner": null
+  }
  },
  "espn~ncaab~401913418": {
   "id": "espn~ncaab~401913418",
@@ -42684,7 +42914,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.675Z"
+  "snapAt": "2026-12-03T05:54:10.675Z",
+  "result": {
+   "hs": 70,
+   "as": 86,
+   "winner": null
+  }
  },
  "espn~ncaab~401913420": {
   "id": "espn~ncaab~401913420",
@@ -42719,7 +42954,12 @@
     "suspicious": true
    }
   ],
-  "snapAt": "2026-12-03T05:54:10.676Z"
+  "snapAt": "2026-12-03T05:54:10.676Z",
+  "result": {
+   "hs": 82,
+   "as": 77,
+   "winner": null
+  }
  },
  "espn~ncaab~401917378": {
   "id": "espn~ncaab~401917378",
@@ -42744,7 +42984,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.678Z"
+  "snapAt": "2026-12-03T05:54:10.678Z",
+  "result": {
+   "hs": 72,
+   "as": 67,
+   "winner": null
+  }
  },
  "espn~ncaab~401917379": {
   "id": "espn~ncaab~401917379",
@@ -42769,7 +43014,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.679Z"
+  "snapAt": "2026-12-03T05:54:10.679Z",
+  "result": {
+   "hs": 96,
+   "as": 92,
+   "winner": null
+  }
  },
  "espn~ncaab~401917376": {
   "id": "espn~ncaab~401917376",
@@ -42794,7 +43044,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.681Z"
+  "snapAt": "2026-12-03T05:54:10.681Z",
+  "result": {
+   "hs": 87,
+   "as": 78,
+   "winner": null
+  }
  },
  "espn~ncaab~401917375": {
   "id": "espn~ncaab~401917375",
@@ -42819,7 +43074,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.682Z"
+  "snapAt": "2026-12-03T05:54:10.682Z",
+  "result": {
+   "hs": 80,
+   "as": 68,
+   "winner": null
+  }
  },
  "espn~ncaab~401917374": {
   "id": "espn~ncaab~401917374",
@@ -42844,7 +43104,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.684Z"
+  "snapAt": "2026-12-03T05:54:10.684Z",
+  "result": {
+   "hs": 94,
+   "as": 84,
+   "winner": null
+  }
  },
  "espn~ncaab~401913416": {
   "id": "espn~ncaab~401913416",
@@ -42869,7 +43134,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.685Z"
+  "snapAt": "2026-12-03T05:54:10.685Z",
+  "result": {
+   "hs": 86,
+   "as": 71,
+   "winner": null
+  }
  },
  "espn~ncaab~401917377": {
   "id": "espn~ncaab~401917377",
@@ -42894,7 +43164,12 @@
   "confidence": "medium",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.687Z"
+  "snapAt": "2026-12-03T05:54:10.687Z",
+  "result": {
+   "hs": 77,
+   "as": 83,
+   "winner": null
+  }
  },
  "espn~nfl~401873096": {
   "id": "espn~nfl~401873096",
@@ -42926,7 +43201,12 @@
    }
   ],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.688Z"
+  "snapAt": "2026-12-03T05:54:10.688Z",
+  "result": {
+   "hs": 10,
+   "as": 17,
+   "winner": null
+  }
  },
  "espn~nhl~401892843": {
   "id": "espn~nhl~401892843",
@@ -42952,7 +43232,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 1,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~nhl~401892844": {
   "id": "espn~nhl~401892844",
@@ -42978,7 +43263,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 1,
+   "as": 5,
+   "winner": null
+  }
  },
  "espn~nhl~401892845": {
   "id": "espn~nhl~401892845",
@@ -43004,7 +43294,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 0,
+   "as": 4,
+   "winner": null
+  }
  },
  "espn~nhl~401892846": {
   "id": "espn~nhl~401892846",
@@ -43030,7 +43325,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 10,
+   "as": 3,
+   "winner": null
+  }
  },
  "espn~nhl~401892848": {
   "id": "espn~nhl~401892848",
@@ -43056,7 +43356,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 2,
+   "as": 3,
+   "winner": null
+  }
  },
  "espn~nhl~401892847": {
   "id": "espn~nhl~401892847",
@@ -43082,7 +43387,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 2,
+   "as": 3,
+   "winner": null
+  }
  },
  "espn~nhl~401892849": {
   "id": "espn~nhl~401892849",
@@ -43108,7 +43418,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 6,
+   "as": 0,
+   "winner": null
+  }
  },
  "espn~nhl~401892850": {
   "id": "espn~nhl~401892850",
@@ -43134,7 +43449,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.689Z"
+  "snapAt": "2026-12-03T05:54:10.689Z",
+  "result": {
+   "hs": 0,
+   "as": 4,
+   "winner": null
+  }
  },
  "espn~nhl~401892851": {
   "id": "espn~nhl~401892851",
@@ -43160,7 +43480,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.690Z"
+  "snapAt": "2026-12-03T05:54:10.690Z",
+  "result": {
+   "hs": 4,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~nhl~401892852": {
   "id": "espn~nhl~401892852",
@@ -43186,7 +43511,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.690Z"
+  "snapAt": "2026-12-03T05:54:10.690Z",
+  "result": {
+   "hs": 4,
+   "as": 3,
+   "winner": null
+  }
  },
  "espn~nhl~401892853": {
   "id": "espn~nhl~401892853",
@@ -43212,7 +43542,12 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.690Z"
+  "snapAt": "2026-12-03T05:54:10.690Z",
+  "result": {
+   "hs": 6,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~nhl~401892854": {
   "id": "espn~nhl~401892854",
@@ -43238,13 +43573,18 @@
   "confidence": "high",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.690Z"
+  "snapAt": "2026-12-03T05:54:10.690Z",
+  "result": {
+   "hs": 3,
+   "as": 5,
+   "winner": null
+  }
  },
  "espn~wta~186916": {
   "id": "espn~wta~186916",
   "league": "wta",
   "sport": "tennis",
-  "start": "2026-12-04T05:00Z",
+  "start": "2026-12-04T16:30Z",
   "home": "Ipek Oz",
   "away": "Julia Riera",
   "threeWay": false,
@@ -43260,6 +43600,3301 @@
   "confidence": "low",
   "value": [],
   "valueOther": [],
-  "snapAt": "2026-12-03T05:54:10.691Z"
+  "snapAt": "2026-12-04T05:54:57.596Z"
+ },
+ "espn~esp.1~401882786": {
+  "id": "espn~esp.1~401882786",
+  "league": "esp.1",
+  "sport": "soccer",
+  "start": "2026-12-04T20:00Z",
+  "home": "Alavés",
+  "away": "Espanyol",
+  "threeWay": true,
+  "model": {
+   "home": 0.44550450932825736,
+   "draw": 0.2860532355427097,
+   "away": 0.2684422551290328
+  },
+  "market": {
+   "home": 0.49558079866364085,
+   "draw": 0.2769020965423759,
+   "away": 0.22751710479398318
+  },
+  "fair": {
+   "home": 0.4980485519454066,
+   "draw": 0.2620206330250952,
+   "away": 0.23993081502949812
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.554Z"
+ },
+ "espn~ita.1~401874984": {
+  "id": "espn~ita.1~401874984",
+  "league": "ita.1",
+  "sport": "soccer",
+  "start": "2026-12-04T19:45Z",
+  "home": "Bologna",
+  "away": "AS Roma",
+  "threeWay": true,
+  "model": {
+   "home": 0.23890174134398112,
+   "draw": 0.23270713838834814,
+   "away": 0.5283911202676698
+  },
+  "market": {
+   "home": 0.19558185115210092,
+   "draw": 0.23835948071359944,
+   "away": 0.5660586681342997
+  },
+  "fair": {
+   "home": 0.2027117725388334,
+   "draw": 0.2295480881315367,
+   "away": 0.5677401393296301
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.554Z"
+ },
+ "espn~ger.1~401884718": {
+  "id": "espn~ger.1~401884718",
+  "league": "ger.1",
+  "sport": "soccer",
+  "start": "2026-12-04T19:30Z",
+  "home": "Bayern Munich",
+  "away": "SC Paderborn 07",
+  "threeWay": true,
+  "model": {
+   "home": 0.8931922450957189,
+   "draw": 0.06836518834536771,
+   "away": 0.03844256655891329
+  },
+  "market": {
+   "home": 0.8650074574225362,
+   "draw": 0.08378223959695393,
+   "away": 0.05121030298050984
+  },
+  "fair": {
+   "home": 0.8665902536028256,
+   "draw": 0.08649673482568292,
+   "away": 0.046913011571490804
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.555Z"
+ },
+ "espn~fra.1~401876378": {
+  "id": "espn~fra.1~401876378",
+  "league": "fra.1",
+  "sport": "soccer",
+  "start": "2026-12-04T19:45Z",
+  "home": "Toulouse",
+  "away": "Paris Saint-Germain",
+  "threeWay": true,
+  "model": {
+   "home": 0.14889364065679025,
+   "draw": 0.17786826049360543,
+   "away": 0.6732380988496055
+  },
+  "market": {
+   "home": 0.14012608207013624,
+   "draw": 0.1753484110889352,
+   "away": 0.6845255068409286
+  },
+  "fair": {
+   "home": 0.14312652558276617,
+   "draw": 0.17262812568867264,
+   "away": 0.6842453487285606
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.555Z"
+ },
+ "espn~eng.2~401880116": {
+  "id": "espn~eng.2~401880116",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-04T20:00Z",
+  "home": "Sheffield United",
+  "away": "West Ham United",
+  "threeWay": true,
+  "model": {
+   "home": 0.3313522974921163,
+   "draw": 0.23042956940411935,
+   "away": 0.43821813310376395
+  },
+  "market": {
+   "home": 0.3236856322911725,
+   "draw": 0.27493109246852887,
+   "away": 0.40138327524029876
+  },
+  "fair": {
+   "home": 0.33252092701059555,
+   "draw": 0.2592916521337954,
+   "away": 0.40818742085560844
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.555Z"
+ },
+ "espn~ita.2~401899511": {
+  "id": "espn~ita.2~401899511",
+  "league": "ita.2",
+  "sport": "soccer",
+  "start": "2026-12-04T19:30Z",
+  "home": "Pisa",
+  "away": "Sampdoria",
+  "threeWay": true,
+  "model": {
+   "home": 0.5200786783712887,
+   "draw": 0.2504426976627791,
+   "away": 0.229478623965932
+  },
+  "market": {
+   "home": 0.527211439938515,
+   "draw": 0.2585094778810453,
+   "away": 0.21427908218043956
+  },
+  "fair": {
+   "home": 0.5313248196418766,
+   "draw": 0.24629096557324107,
+   "away": 0.22238421478488252
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.556Z"
+ },
+ "espn~fra.2~401876682": {
+  "id": "espn~fra.2~401876682",
+  "league": "fra.2",
+  "sport": "soccer",
+  "start": "2026-12-04T19:00Z",
+  "home": "Annecy",
+  "away": "Stade Laval",
+  "threeWay": true,
+  "model": {
+   "home": 0.5769613696793309,
+   "draw": 0.22111916327885522,
+   "away": 0.20191946704181446
+  },
+  "market": {
+   "home": 0.43388556035095094,
+   "draw": 0.26943304549155717,
+   "away": 0.2966813941574919
+  },
+  "fair": {
+   "home": 0.44666132594803115,
+   "draw": 0.2515524398107607,
+   "away": 0.301786234241208
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.556Z"
+ },
+ "espn~fra.2~401876681": {
+  "id": "espn~fra.2~401876681",
+  "league": "fra.2",
+  "sport": "soccer",
+  "start": "2026-12-04T19:00Z",
+  "home": "Boulogne",
+  "away": "Pau",
+  "threeWay": true,
+  "model": {
+   "home": 0.4263322992262846,
+   "draw": 0.27186311271558816,
+   "away": 0.3018045880581272
+  },
+  "market": {
+   "home": 0.4163829613655925,
+   "draw": 0.2941880324596311,
+   "away": 0.2894290061747765
+  },
+  "fair": {
+   "home": 0.4212260990040142,
+   "draw": 0.2831283255119421,
+   "away": 0.2956455754840435
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.556Z"
+ },
+ "espn~fra.2~401876680": {
+  "id": "espn~fra.2~401876680",
+  "league": "fra.2",
+  "sport": "soccer",
+  "start": "2026-12-04T19:00Z",
+  "home": "Clermont Foot",
+  "away": "Metz",
+  "threeWay": true,
+  "model": {
+   "home": 0.3215709084120444,
+   "draw": 0.24306968607118934,
+   "away": 0.43535940551676644
+  },
+  "market": {
+   "home": 0.30347233448972094,
+   "draw": 0.27111550759135694,
+   "away": 0.4254121579189222
+  },
+  "fair": {
+   "home": 0.3130181231702666,
+   "draw": 0.2539976455229486,
+   "away": 0.4329842313067845
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.557Z"
+ },
+ "espn~fra.2~401876679": {
+  "id": "espn~fra.2~401876679",
+  "league": "fra.2",
+  "sport": "soccer",
+  "start": "2026-12-04T19:00Z",
+  "home": "Dijon FCO",
+  "away": "Sochaux",
+  "threeWay": true,
+  "model": {
+   "home": 0.6277879385638642,
+   "draw": 0.21116616342706296,
+   "away": 0.16104589800907243
+  },
+  "market": {
+   "home": 0.5061100647312476,
+   "draw": 0.2521118922778155,
+   "away": 0.2417780429909369
+  },
+  "fair": {
+   "home": 0.5157091087408439,
+   "draw": 0.23928099097905284,
+   "away": 0.24500990028010383
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.557Z"
+ },
+ "espn~fra.2~401876677": {
+  "id": "espn~fra.2~401876677",
+  "league": "fra.2",
+  "sport": "soccer",
+  "start": "2026-12-04T19:00Z",
+  "home": "Grenoble",
+  "away": "Guingamp",
+  "threeWay": true,
+  "model": {
+   "home": 0.3895610459193418,
+   "draw": 0.26757327754113835,
+   "away": 0.3428656765395196
+  },
+  "market": {
+   "home": 0.2720877803502397,
+   "draw": 0.2806311254882847,
+   "away": 0.4472810941614756
+  },
+  "fair": {
+   "home": 0.2862421513458323,
+   "draw": 0.2650648834935963,
+   "away": 0.4486929651605714
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.557Z"
+ },
+ "espn~fra.2~401876676": {
+  "id": "espn~fra.2~401876676",
+  "league": "fra.2",
+  "sport": "soccer",
+  "start": "2026-12-04T19:00Z",
+  "home": "Montpellier",
+  "away": "Nantes",
+  "threeWay": true,
+  "model": {
+   "home": 0.4428686457848571,
+   "draw": 0.304975083720061,
+   "away": 0.25215627049508177
+  },
+  "market": {
+   "home": 0.3635848268849556,
+   "draw": 0.28707319919350793,
+   "away": 0.34934197392153654
+  },
+  "fair": {
+   "home": 0.37708791354353455,
+   "draw": 0.2695574441808315,
+   "away": 0.353354642275634
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.557Z"
+ },
+ "espn~ned.1~401875522": {
+  "id": "espn~ned.1~401875522",
+  "league": "ned.1",
+  "sport": "soccer",
+  "start": "2026-12-04T19:00Z",
+  "home": "Telstar",
+  "away": "FC Groningen",
+  "threeWay": true,
+  "model": {
+   "home": 0.40045428395456945,
+   "draw": 0.2217408583221752,
+   "away": 0.37780485772325545
+  },
+  "market": {
+   "home": 0.3136023836492226,
+   "draw": 0.25132764508564925,
+   "away": 0.4350699712651282
+  },
+  "fair": {
+   "home": 0.32573599303616335,
+   "draw": 0.23422091826354038,
+   "away": 0.44004308870029607
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.558Z"
+ },
+ "espn~por.1~401885376": {
+  "id": "espn~por.1~401885376",
+  "league": "por.1",
+  "sport": "soccer",
+  "start": "2026-12-04T20:15Z",
+  "home": "Sporting CP",
+  "away": "Maritimo",
+  "threeWay": true,
+  "model": {
+   "home": 0.9205255642387011,
+   "draw": 0.05572906867621852,
+   "away": 0.0237453670850805
+  },
+  "market": {
+   "home": 0.8602273418436411,
+   "draw": 0.09588551318155428,
+   "away": 0.04388714497480456
+  },
+  "fair": {
+   "home": 0.863503793539065,
+   "draw": 0.10071978595539072,
+   "away": 0.03577642050554484
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.558Z"
+ },
+ "espn~aut.1~401881732": {
+  "id": "espn~aut.1~401881732",
+  "league": "aut.1",
+  "sport": "soccer",
+  "start": "2026-12-04T18:30Z",
+  "home": "SC Rheindorf Altach",
+  "away": "RB Salzburg",
+  "threeWay": true,
+  "model": {
+   "home": 0.1868617362300952,
+   "draw": 0.22598537756034762,
+   "away": 0.5871528862095569
+  },
+  "market": {
+   "home": 0.21706102667440208,
+   "draw": 0.22863189563989444,
+   "away": 0.5543070776857034
+  },
+  "fair": {
+   "home": 0.22361736183080988,
+   "draw": 0.21626995066015614,
+   "away": 0.5601126875090339
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.558Z"
+ },
+ "tsdb~euroleague~2565592": {
+  "id": "tsdb~euroleague~2565592",
+  "league": "euroleague",
+  "sport": "basketball",
+  "start": "2026-12-04T18:00:00.000Z",
+  "home": "BC Žalgiris",
+  "away": "Dubai Basketball",
+  "threeWay": false,
+  "model": {
+   "home": 0.5989686443800026,
+   "away": 0.4010313556171684
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5989686443800026,
+   "away": 0.4010313556171684
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.560Z"
+ },
+ "tsdb~euroleague~2565593": {
+  "id": "tsdb~euroleague~2565593",
+  "league": "euroleague",
+  "sport": "basketball",
+  "start": "2026-12-04T19:15:00.000Z",
+  "home": "Olympiacos BC",
+  "away": "Lyon-Villeurbanne",
+  "threeWay": false,
+  "model": {
+   "home": 0.9372984002693463,
+   "away": 0.06270159972779904
+  },
+  "market": null,
+  "fair": {
+   "home": 0.9372984002693463,
+   "away": 0.06270159972779904
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.561Z"
+ },
+ "tsdb~euroleague~2565594": {
+  "id": "tsdb~euroleague~2565594",
+  "league": "euroleague",
+  "sport": "basketball",
+  "start": "2026-12-04T19:30:00.000Z",
+  "home": "Baskonia",
+  "away": "Maccabi Tel Aviv BC",
+  "threeWay": false,
+  "model": {
+   "home": 0.35187985895563845,
+   "away": 0.6481201410415048
+  },
+  "market": null,
+  "fair": {
+   "home": 0.35187985895563845,
+   "away": 0.6481201410415048
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.561Z"
+ },
+ "tsdb~euroleague~2565595": {
+  "id": "tsdb~euroleague~2565595",
+  "league": "euroleague",
+  "sport": "basketball",
+  "start": "2026-12-04T19:30:00.000Z",
+  "home": "Virtus Pallacanestro Bologna",
+  "away": "KK Partizan",
+  "threeWay": false,
+  "model": {
+   "home": 0.5279302112322192,
+   "away": 0.4720697887649444
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5279302112322192,
+   "away": 0.4720697887649444
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.561Z"
+ },
+ "espn~ncaab~401926079": {
+  "id": "espn~ncaab~401926079",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-04T21:00Z",
+  "home": "Prairie View A&M Panthers",
+  "away": "Jarvis Christian Bulldogs",
+  "threeWay": false,
+  "model": {
+   "home": 0.8270044305948786,
+   "away": 0.1729955662241386
+  },
+  "market": null,
+  "fair": {
+   "home": 0.8270044305948786,
+   "away": 0.1729955662241386
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.567Z"
+ },
+ "espn~wta~186877": {
+  "id": "espn~wta~186877",
+  "league": "wta",
+  "sport": "tennis",
+  "start": "2026-12-04T12:30Z",
+  "home": "Zhang Shuai",
+  "away": "Mina Hodzic",
+  "threeWay": false,
+  "model": {
+   "home": 0.6236059521309768,
+   "away": 0.3763940478690232
+  },
+  "market": null,
+  "fair": {
+   "home": 0.6236059521309768,
+   "away": 0.3763940478690232
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.583Z"
+ },
+ "espn~wta~186878": {
+  "id": "espn~wta~186878",
+  "league": "wta",
+  "sport": "tennis",
+  "start": "2026-12-04T15:00Z",
+  "home": "Elena Pridankina",
+  "away": "Aliona Falei",
+  "threeWay": false,
+  "model": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.585Z"
+ },
+ "espn~wta~186880": {
+  "id": "espn~wta~186880",
+  "league": "wta",
+  "sport": "tennis",
+  "start": "2026-12-04T17:30Z",
+  "home": "Clara Burel",
+  "away": "Sonay Kartal",
+  "threeWay": false,
+  "model": {
+   "home": 0.2905066499283713,
+   "away": 0.7094933500716287
+  },
+  "market": null,
+  "fair": {
+   "home": 0.2905066499283713,
+   "away": 0.7094933500716287
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.588Z"
+ },
+ "espn~wta~186879": {
+  "id": "espn~wta~186879",
+  "league": "wta",
+  "sport": "tennis",
+  "start": "2026-12-04T19:00Z",
+  "home": "Teodora Kostovic",
+  "away": "Weronika Falkowska",
+  "threeWay": false,
+  "model": {
+   "home": 0.5729885403332384,
+   "away": 0.4270114596667616
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5729885403332384,
+   "away": 0.4270114596667616
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.589Z"
+ },
+ "espn~wta~186901": {
+  "id": "espn~wta~186901",
+  "league": "wta",
+  "sport": "tennis",
+  "start": "2026-12-04T15:00Z",
+  "home": "Anastasia Zolotareva",
+  "away": "Valeriya Strakhova",
+  "threeWay": false,
+  "model": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.591Z"
+ },
+ "espn~wta~186917": {
+  "id": "espn~wta~186917",
+  "league": "wta",
+  "sport": "tennis",
+  "start": "2026-12-04T15:00Z",
+  "home": "Marie Vogt",
+  "away": "Laura Pigossi",
+  "threeWay": false,
+  "model": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.592Z"
+ },
+ "espn~wta~186915": {
+  "id": "espn~wta~186915",
+  "league": "wta",
+  "sport": "tennis",
+  "start": "2026-12-04T15:00Z",
+  "home": "Darja Semenistaja",
+  "away": "Diletta Cherubini",
+  "threeWay": false,
+  "model": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5,
+   "away": 0.5
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.593Z"
+ },
+ "tsdb~isr.1~2493632": {
+  "id": "tsdb~isr.1~2493632",
+  "league": "isr.1",
+  "sport": "soccer",
+  "start": "2026-12-05T13:00:00.000Z",
+  "home": "Maccabi Tel Aviv",
+  "away": "Ironi Tiberias",
+  "threeWay": true,
+  "model": {
+   "home": 0.7874375012081042,
+   "draw": 0.1344998108621551,
+   "away": 0.07806268792974058
+  },
+  "market": null,
+  "fair": {
+   "home": 0.7874375012081042,
+   "draw": 0.1344998108621551,
+   "away": 0.07806268792974058
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.848Z"
+ },
+ "tsdb~isr.1~2493634": {
+  "id": "tsdb~isr.1~2493634",
+  "league": "isr.1",
+  "sport": "soccer",
+  "start": "2026-12-05T17:30:00.000Z",
+  "home": "Hapoel Haifa",
+  "away": "Maccabi Haifa",
+  "threeWay": true,
+  "model": {
+   "home": 0.39239694911722695,
+   "draw": 0.21438616838689767,
+   "away": 0.3932168824958751
+  },
+  "market": null,
+  "fair": {
+   "home": 0.39239694911722695,
+   "draw": 0.21438616838689767,
+   "away": 0.3932168824958751
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.848Z"
+ },
+ "tsdb~isr.1~2493636": {
+  "id": "tsdb~isr.1~2493636",
+  "league": "isr.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:30:00.000Z",
+  "home": "Hapoel Petah Tikva",
+  "away": "Hapoel Ironi Kiryat Shmona",
+  "threeWay": true,
+  "model": {
+   "home": 0.33363779409676897,
+   "draw": 0.33183497343752305,
+   "away": 0.33452723246570815
+  },
+  "market": null,
+  "fair": {
+   "home": 0.33363779409676897,
+   "draw": 0.33183497343752305,
+   "away": 0.33452723246570815
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.848Z"
+ },
+ "tsdb~isr.1~2493637": {
+  "id": "tsdb~isr.1~2493637",
+  "league": "isr.1",
+  "sport": "soccer",
+  "start": "2026-12-05T16:00:00.000Z",
+  "home": "Hapoel Ramat Gan",
+  "away": "Hapoel Jerusalem",
+  "threeWay": true,
+  "model": {
+   "home": 0.3048059014944916,
+   "draw": 0.24293752858298182,
+   "away": 0.4522565699225266
+  },
+  "market": null,
+  "fair": {
+   "home": 0.3048059014944916,
+   "draw": 0.24293752858298182,
+   "away": 0.4522565699225266
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.848Z"
+ },
+ "espn~eng.1~401879213": {
+  "id": "espn~eng.1~401879213",
+  "league": "eng.1",
+  "sport": "soccer",
+  "start": "2026-12-05T12:30Z",
+  "home": "Chelsea",
+  "away": "Liverpool",
+  "threeWay": true,
+  "model": {
+   "home": 0.3334070818885661,
+   "draw": 0.21789971872849415,
+   "away": 0.4486931993829404
+  },
+  "market": {
+   "home": 0.2828866798230956,
+   "draw": 0.24463048473978913,
+   "away": 0.4724828354371152
+  },
+  "fair": {
+   "home": 0.2955491307181175,
+   "draw": 0.22414312208023943,
+   "away": 0.48030774720164343
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.849Z"
+ },
+ "espn~eng.1~401879216": {
+  "id": "espn~eng.1~401879216",
+  "league": "eng.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "AFC Bournemouth",
+  "away": "Hull City",
+  "threeWay": true,
+  "model": {
+   "home": 0.6448540878279683,
+   "draw": 0.20848728156142396,
+   "away": 0.1466586306106077
+  },
+  "market": {
+   "home": 0.7029879690646361,
+   "draw": 0.18008569124235016,
+   "away": 0.11692633969301376
+  },
+  "fair": {
+   "home": 0.7003394809321898,
+   "draw": 0.17899126477096056,
+   "away": 0.1206692542968505
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.849Z"
+ },
+ "espn~eng.1~401879215": {
+  "id": "espn~eng.1~401879215",
+  "league": "eng.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Aston Villa",
+  "away": "Crystal Palace",
+  "threeWay": true,
+  "model": {
+   "home": 0.6579895199918572,
+   "draw": 0.18634994403959956,
+   "away": 0.15566053596854235
+  },
+  "market": {
+   "home": 0.5781320907692784,
+   "draw": 0.22331228937817185,
+   "away": 0.19855561985254966
+  },
+  "fair": {
+   "home": 0.5855223524221593,
+   "draw": 0.2111705820050528,
+   "away": 0.20330706557278735
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.849Z"
+ },
+ "espn~eng.1~401879211": {
+  "id": "espn~eng.1~401879211",
+  "league": "eng.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Leeds United",
+  "away": "Ipswich Town",
+  "threeWay": true,
+  "model": {
+   "home": 0.6502527682603385,
+   "draw": 0.1999206062104114,
+   "away": 0.1498266255292503
+  },
+  "market": {
+   "home": 0.6661526844008556,
+   "draw": 0.1972750472940111,
+   "away": 0.13657226830513336
+  },
+  "fair": {
+   "home": 0.6665651817270526,
+   "draw": 0.19485390234885902,
+   "away": 0.13858091592408778
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.849Z"
+ },
+ "espn~eng.1~401879210": {
+  "id": "espn~eng.1~401879210",
+  "league": "eng.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Manchester United",
+  "away": "Coventry City",
+  "threeWay": true,
+  "model": {
+   "home": 0.5457749890215292,
+   "draw": 0.20191210580047148,
+   "away": 0.25231290517799876
+  },
+  "market": {
+   "home": 0.6340955470313838,
+   "draw": 0.2001334584589914,
+   "away": 0.16577099450962487
+  },
+  "fair": {
+   "home": 0.6317931855667946,
+   "draw": 0.19316675924244284,
+   "away": 0.17504005519076196
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.849Z"
+ },
+ "espn~eng.1~401878747": {
+  "id": "espn~eng.1~401878747",
+  "league": "eng.1",
+  "sport": "soccer",
+  "start": "2026-12-05T17:30Z",
+  "home": "Nottingham Forest",
+  "away": "Brighton & Hove Albion",
+  "threeWay": true,
+  "model": {
+   "home": 0.2674885918393096,
+   "draw": 0.27494610096614364,
+   "away": 0.45756530719454674
+  },
+  "market": {
+   "home": 0.32900268461279397,
+   "draw": 0.27865730930830135,
+   "away": 0.39234000607890473
+  },
+  "fair": {
+   "home": 0.3374972390184026,
+   "draw": 0.2575551190674142,
+   "away": 0.40494764191418253
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.850Z"
+ },
+ "espn~esp.1~401882780": {
+  "id": "espn~esp.1~401882780",
+  "league": "esp.1",
+  "sport": "soccer",
+  "start": "2026-12-05T13:00Z",
+  "home": "Racing Santander",
+  "away": "Deportivo",
+  "threeWay": true,
+  "model": {
+   "home": 0.47454225937957417,
+   "draw": 0.2170944408700935,
+   "away": 0.3083632997503323
+  },
+  "market": {
+   "home": 0.40769719598441945,
+   "draw": 0.2531193678872662,
+   "away": 0.3391834361283145
+  },
+  "fair": {
+   "home": 0.4207901743921016,
+   "draw": 0.23071717089357938,
+   "away": 0.3484926547143188
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.850Z"
+ },
+ "espn~esp.1~401882779": {
+  "id": "espn~esp.1~401882779",
+  "league": "esp.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:15Z",
+  "home": "Rayo Vallecano",
+  "away": "Levante",
+  "threeWay": true,
+  "model": {
+   "home": 0.48240038067623325,
+   "draw": 0.2560295370349319,
+   "away": 0.2615700822888346
+  },
+  "market": {
+   "home": 0.541048525061136,
+   "draw": 0.24117272467103196,
+   "away": 0.217778750267832
+  },
+  "fair": {
+   "home": 0.541768916858486,
+   "draw": 0.232504809843581,
+   "away": 0.2257262732979328
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.850Z"
+ },
+ "espn~esp.1~401882777": {
+  "id": "espn~esp.1~401882777",
+  "league": "esp.1",
+  "sport": "soccer",
+  "start": "2026-12-05T17:30Z",
+  "home": "Villarreal",
+  "away": "Real Sociedad",
+  "threeWay": true,
+  "model": {
+   "home": 0.5681843939484634,
+   "draw": 0.18984536410661262,
+   "away": 0.24197024194492434
+  },
+  "market": {
+   "home": 0.5503994617548661,
+   "draw": 0.21212234838076796,
+   "away": 0.23747818986436597
+  },
+  "fair": {
+   "home": 0.5532646739795449,
+   "draw": 0.20466180505870105,
+   "away": 0.24207352096175527
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.850Z"
+ },
+ "espn~ita.1~401874975": {
+  "id": "espn~ita.1~401874975",
+  "league": "ita.1",
+  "sport": "soccer",
+  "start": "2026-12-05T14:00Z",
+  "home": "Monza",
+  "away": "Como",
+  "threeWay": true,
+  "model": {
+   "home": 0.10411568228022712,
+   "draw": 0.16164405127115142,
+   "away": 0.7342402664486213
+  },
+  "market": {
+   "home": 0.11645735273980024,
+   "draw": 0.18975811776770446,
+   "away": 0.6937845294924952
+  },
+  "fair": {
+   "home": 0.1264904730218245,
+   "draw": 0.17452893851419318,
+   "away": 0.6989805884639815
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.850Z"
+ },
+ "espn~ita.1~401875023": {
+  "id": "espn~ita.1~401875023",
+  "league": "ita.1",
+  "sport": "soccer",
+  "start": "2026-12-05T17:00Z",
+  "home": "Frosinone",
+  "away": "Internazionale",
+  "threeWay": true,
+  "model": {
+   "home": 0.1923767698815231,
+   "draw": 0.17902043736696582,
+   "away": 0.6286027927515113
+  },
+  "market": {
+   "home": 0.1711264120722643,
+   "draw": 0.1711264120722643,
+   "away": 0.6577471758554715
+  },
+  "fair": {
+   "home": 0.17347957736519176,
+   "draw": 0.16842971019006667,
+   "away": 0.6580907124447417
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.850Z"
+ },
+ "espn~ger.1~401884712": {
+  "id": "espn~ger.1~401884712",
+  "league": "ger.1",
+  "sport": "soccer",
+  "start": "2026-12-05T14:30Z",
+  "home": "1. FC Union Berlin",
+  "away": "Hamburg SV",
+  "threeWay": true,
+  "model": {
+   "home": 0.3892347216662229,
+   "draw": 0.2590392940374359,
+   "away": 0.3517259842963409
+  },
+  "market": {
+   "home": 0.39090743929780636,
+   "draw": 0.2777729223704206,
+   "away": 0.331319638331773
+  },
+  "fair": {
+   "home": 0.40202466976947643,
+   "draw": 0.2547166739308116,
+   "away": 0.3432586562997121
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.851Z"
+ },
+ "espn~ger.1~401884716": {
+  "id": "espn~ger.1~401884716",
+  "league": "ger.1",
+  "sport": "soccer",
+  "start": "2026-12-05T14:30Z",
+  "home": "Bayer Leverkusen",
+  "away": "Borussia Mönchengladbach",
+  "threeWay": true,
+  "model": {
+   "home": 0.73791342284884,
+   "draw": 0.15098855496070307,
+   "away": 0.11109802219045653
+  },
+  "market": {
+   "home": 0.7602031475628114,
+   "draw": 0.13478372933909094,
+   "away": 0.10501312309809752
+  },
+  "fair": {
+   "home": 0.7586775877134794,
+   "draw": 0.13977915267127897,
+   "away": 0.10154325961524133
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.851Z"
+ },
+ "espn~ger.1~401884713": {
+  "id": "espn~ger.1~401884713",
+  "league": "ger.1",
+  "sport": "soccer",
+  "start": "2026-12-05T14:30Z",
+  "home": "FC Augsburg",
+  "away": "FC Cologne",
+  "threeWay": true,
+  "model": {
+   "home": 0.5171571879057961,
+   "draw": 0.2194845196373026,
+   "away": 0.2633582924569015
+  },
+  "market": {
+   "home": 0.4744299774456062,
+   "draw": 0.23453119572920586,
+   "away": 0.29103882682518795
+  },
+  "fair": {
+   "home": 0.4824962128794779,
+   "draw": 0.21969879694125194,
+   "away": 0.2978049901792702
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.851Z"
+ },
+ "espn~ger.1~401884717": {
+  "id": "espn~ger.1~401884717",
+  "league": "ger.1",
+  "sport": "soccer",
+  "start": "2026-12-05T14:30Z",
+  "home": "RB Leipzig",
+  "away": "Mainz",
+  "threeWay": true,
+  "model": {
+   "home": 0.6760018438032753,
+   "draw": 0.1666922942621975,
+   "away": 0.15730586193452623
+  },
+  "market": {
+   "home": 0.6424896495619076,
+   "draw": 0.18478698836879137,
+   "away": 0.17272336206930106
+  },
+  "fair": {
+   "home": 0.6457176564358168,
+   "draw": 0.17653323706363866,
+   "away": 0.17774910650054393
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.851Z"
+ },
+ "espn~ger.1~401884715": {
+  "id": "espn~ger.1~401884715",
+  "league": "ger.1",
+  "sport": "soccer",
+  "start": "2026-12-05T14:30Z",
+  "home": "SC Freiburg",
+  "away": "TSG Hoffenheim",
+  "threeWay": true,
+  "model": {
+   "home": 0.5764421074758851,
+   "draw": 0.20333123135015269,
+   "away": 0.22022666117396233
+  },
+  "market": {
+   "home": 0.5205741438340656,
+   "draw": 0.22774584683490984,
+   "away": 0.25168000933102463
+  },
+  "fair": {
+   "home": 0.525630504620624,
+   "draw": 0.21986110142118998,
+   "away": 0.25450839395818553
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.851Z"
+ },
+ "espn~ger.1~401884714": {
+  "id": "espn~ger.1~401884714",
+  "league": "ger.1",
+  "sport": "soccer",
+  "start": "2026-12-05T17:30Z",
+  "home": "Eintracht Frankfurt",
+  "away": "Werder Bremen",
+  "threeWay": true,
+  "model": {
+   "home": 0.46353875224234165,
+   "draw": 0.2188340662795984,
+   "away": 0.3176271814780603
+  },
+  "market": {
+   "home": 0.4727329145073035,
+   "draw": 0.23290235036811224,
+   "away": 0.29436473512458416
+  },
+  "fair": {
+   "home": 0.47820359917975824,
+   "draw": 0.21772197914437957,
+   "away": 0.3040744216758624
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.851Z"
+ },
+ "espn~fra.1~401876384": {
+  "id": "espn~fra.1~401876384",
+  "league": "fra.1",
+  "sport": "soccer",
+  "start": "2026-12-05T16:15Z",
+  "home": "Lille",
+  "away": "AJ Auxerre",
+  "threeWay": true,
+  "model": {
+   "home": 0.6061739521733523,
+   "draw": 0.23507621487164124,
+   "away": 0.15874983295500655
+  },
+  "market": {
+   "home": 0.6610427125568844,
+   "draw": 0.20218215190919514,
+   "away": 0.1367751355339204
+  },
+  "fair": {
+   "home": 0.6592230373514404,
+   "draw": 0.20573164414249023,
+   "away": 0.13504531850606924
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.851Z"
+ },
+ "espn~eng.2~401880124": {
+  "id": "espn~eng.2~401880124",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T12:30Z",
+  "home": "Bolton Wanderers",
+  "away": "Blackburn Rovers",
+  "threeWay": true,
+  "model": {
+   "home": 0.4022635112689008,
+   "draw": 0.23625008393407335,
+   "away": 0.3614864047970253
+  },
+  "market": {
+   "home": 0.411313604850902,
+   "draw": 0.26397986897399855,
+   "away": 0.32470652617509943
+  },
+  "fair": {
+   "home": 0.41755455953114523,
+   "draw": 0.24661519586755312,
+   "away": 0.33583024460130134
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.852Z"
+ },
+ "espn~eng.2~401880123": {
+  "id": "espn~eng.2~401880123",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T12:30Z",
+  "home": "Bristol City",
+  "away": "Swansea City",
+  "threeWay": true,
+  "model": {
+   "home": 0.3246566187967776,
+   "draw": 0.26321816890328226,
+   "away": 0.4121252122999403
+  },
+  "market": {
+   "home": 0.3566571806613657,
+   "draw": 0.2724367201264597,
+   "away": 0.37090609921217466
+  },
+  "fair": {
+   "home": 0.3616112401213925,
+   "draw": 0.2599575863698248,
+   "away": 0.37843117350878364
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.852Z"
+ },
+ "espn~eng.2~401880119": {
+  "id": "espn~eng.2~401880119",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T12:30Z",
+  "home": "Middlesbrough",
+  "away": "Derby County",
+  "threeWay": true,
+  "model": {
+   "home": 0.658089309811443,
+   "draw": 0.1977914364259405,
+   "away": 0.1441192537626167
+  },
+  "market": {
+   "home": 0.7866487006274179,
+   "draw": 0.13359032467124593,
+   "away": 0.07976097470133607
+  },
+  "fair": {
+   "home": 0.7813076045988719,
+   "draw": 0.14032393415657907,
+   "away": 0.07836846124454877
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.852Z"
+ },
+ "espn~eng.2~401880114": {
+  "id": "espn~eng.2~401880114",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T12:30Z",
+  "home": "Watford",
+  "away": "Millwall",
+  "threeWay": true,
+  "model": {
+   "home": 0.285368992380729,
+   "draw": 0.2732114638838456,
+   "away": 0.4414195437354249
+  },
+  "market": {
+   "home": 0.3169592311394183,
+   "draw": 0.27385624782406764,
+   "away": 0.40918452103651404
+  },
+  "fair": {
+   "home": 0.3256669804296045,
+   "draw": 0.2551420014664687,
+   "away": 0.41919101810392656
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.852Z"
+ },
+ "espn~eng.2~401880121": {
+  "id": "espn~eng.2~401880121",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Cardiff City",
+  "away": "Lincoln City",
+  "threeWay": true,
+  "model": {
+   "home": 0.6062023366593239,
+   "draw": 0.20172590833468107,
+   "away": 0.19207175500599522
+  },
+  "market": {
+   "home": 0.5692767037805111,
+   "draw": 0.20759959532784383,
+   "away": 0.22312370089164518
+  },
+  "fair": {
+   "home": 0.5718622524297999,
+   "draw": 0.20921130634764232,
+   "away": 0.218926441222558
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.852Z"
+ },
+ "espn~eng.2~401880120": {
+  "id": "espn~eng.2~401880120",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Charlton Athletic",
+  "away": "Birmingham City",
+  "threeWay": true,
+  "model": {
+   "home": 0.25496377155468375,
+   "draw": 0.2717074740871664,
+   "away": 0.4733287543581501
+  },
+  "market": {
+   "home": 0.23417841472355483,
+   "draw": 0.25774449968804475,
+   "away": 0.5080770855884004
+  },
+  "fair": {
+   "home": 0.24091218896623992,
+   "draw": 0.24977183402293396,
+   "away": 0.5093159770108265
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~eng.2~401880118": {
+  "id": "espn~eng.2~401880118",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Norwich City",
+  "away": "Wrexham",
+  "threeWay": true,
+  "model": {
+   "home": 0.511510298145344,
+   "draw": 0.2279210712455853,
+   "away": 0.26056863060907015
+  },
+  "market": {
+   "home": 0.55097352921624,
+   "draw": 0.24126469576756282,
+   "away": 0.20776177501619714
+  },
+  "fair": {
+   "home": 0.5523663289352014,
+   "draw": 0.2338439039178289,
+   "away": 0.2137897671469698
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~eng.2~401880117": {
+  "id": "espn~eng.2~401880117",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Portsmouth",
+  "away": "West Bromwich Albion",
+  "threeWay": true,
+  "model": {
+   "home": 0.35055356054368314,
+   "draw": 0.2874039783461512,
+   "away": 0.36204246111016497
+  },
+  "market": {
+   "home": 0.29254003379484306,
+   "draw": 0.2879192121097829,
+   "away": 0.41954075409537406
+  },
+  "fair": {
+   "home": 0.3046295114447014,
+   "draw": 0.27097171111385765,
+   "away": 0.42439877744144094
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~eng.2~401880115": {
+  "id": "espn~eng.2~401880115",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Stoke City",
+  "away": "Queens Park Rangers",
+  "threeWay": true,
+  "model": {
+   "home": 0.4378848290779814,
+   "draw": 0.2612442516100849,
+   "away": 0.3008709193119337
+  },
+  "market": {
+   "home": 0.38462914927500536,
+   "draw": 0.29733594839882593,
+   "away": 0.31803490232616877
+  },
+  "fair": {
+   "home": 0.4008514622842062,
+   "draw": 0.2686953496776655,
+   "away": 0.3304531880381282
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~eng.2~401880113": {
+  "id": "espn~eng.2~401880113",
+  "league": "eng.2",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Wolverhampton Wanderers",
+  "away": "Southampton",
+  "threeWay": true,
+  "model": {
+   "home": 0.369246442294653,
+   "draw": 0.26262256964022507,
+   "away": 0.3681309880651219
+  },
+  "market": {
+   "home": 0.5213305439892371,
+   "draw": 0.24248853312830326,
+   "away": 0.23618092288245962
+  },
+  "fair": {
+   "home": 0.5169858663809836,
+   "draw": 0.23606844571792182,
+   "away": 0.24694568790109475
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~ger.2~401885033": {
+  "id": "espn~ger.2~401885033",
+  "league": "ger.2",
+  "sport": "soccer",
+  "start": "2026-12-05T12:00Z",
+  "home": "1. FC Nürnberg",
+  "away": "VfL Bochum",
+  "threeWay": true,
+  "model": {
+   "home": 0.5249195585556861,
+   "draw": 0.23462721425063868,
+   "away": 0.24045322719367476
+  },
+  "market": {
+   "home": 0.452783693202542,
+   "draw": 0.25845917409089364,
+   "away": 0.2887571327065643
+  },
+  "fair": {
+   "home": 0.4661825228061539,
+   "draw": 0.237585529027407,
+   "away": 0.2962319481664395
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~ger.2~401885034": {
+  "id": "espn~ger.2~401885034",
+  "league": "ger.2",
+  "sport": "soccer",
+  "start": "2026-12-05T12:00Z",
+  "home": "Kaiserslautern",
+  "away": "SpVgg Greuther Fürth",
+  "threeWay": true,
+  "model": {
+   "home": 0.5245227111405034,
+   "draw": 0.24929807462338976,
+   "away": 0.2261792142361071
+  },
+  "market": {
+   "home": 0.5102356217059593,
+   "draw": 0.24488218914702042,
+   "away": 0.24488218914702042
+  },
+  "fair": {
+   "home": 0.5149150551713306,
+   "draw": 0.23524979043215957,
+   "away": 0.24983515439651013
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~ger.2~401885032": {
+  "id": "espn~ger.2~401885032",
+  "league": "ger.2",
+  "sport": "soccer",
+  "start": "2026-12-05T12:00Z",
+  "home": "Karlsruher SC",
+  "away": "Holstein Kiel",
+  "threeWay": true,
+  "model": {
+   "home": 0.3591990657978267,
+   "draw": 0.23945330521825114,
+   "away": 0.40134762898392246
+  },
+  "market": {
+   "home": 0.35943909210145614,
+   "draw": 0.2575059861655193,
+   "away": 0.38305492173302463
+  },
+  "fair": {
+   "home": 0.366712858302938,
+   "draw": 0.24110171241953152,
+   "away": 0.3921854292775306
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~esp.2~401883096": {
+  "id": "espn~esp.2~401883096",
+  "league": "esp.2",
+  "sport": "soccer",
+  "start": "2026-12-05T13:00Z",
+  "home": "Real Sociedad II",
+  "away": "Leganés",
+  "threeWay": true,
+  "model": {
+   "home": 0.38815096153922823,
+   "draw": 0.2615239081822395,
+   "away": 0.3503251302785326
+  },
+  "market": {
+   "home": 0.42040719149085537,
+   "draw": 0.27044583959294943,
+   "away": 0.3091469689161953
+  },
+  "fair": {
+   "home": 0.42784495248408133,
+   "draw": 0.2506645440162377,
+   "away": 0.32149050349968156
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.853Z"
+ },
+ "espn~esp.2~401882291": {
+  "id": "espn~esp.2~401882291",
+  "league": "esp.2",
+  "sport": "soccer",
+  "start": "2026-12-05T15:15Z",
+  "home": "CD Sabadell",
+  "away": "Eibar",
+  "threeWay": true,
+  "model": {
+   "home": 0.263461033403264,
+   "draw": 0.3463070764974656,
+   "away": 0.39023189009927073
+  },
+  "market": {
+   "home": 0.353176406067362,
+   "draw": 0.29364718786527605,
+   "away": 0.353176406067362
+  },
+  "fair": {
+   "home": 0.35424586367392163,
+   "draw": 0.28365474251102246,
+   "away": 0.36209939381505585
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.854Z"
+ },
+ "espn~esp.2~401882294": {
+  "id": "espn~esp.2~401882294",
+  "league": "esp.2",
+  "sport": "soccer",
+  "start": "2026-12-05T17:30Z",
+  "home": "FC Andorra",
+  "away": "Real Oviedo",
+  "threeWay": true,
+  "model": {
+   "home": 0.40685176693207525,
+   "draw": 0.26099833089877805,
+   "away": 0.3321499021691469
+  },
+  "market": {
+   "home": 0.43266863038145004,
+   "draw": 0.27676328098421016,
+   "away": 0.29056808863433975
+  },
+  "fair": {
+   "home": 0.4379749467758688,
+   "draw": 0.2611505282126372,
+   "away": 0.3008745250114938
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.854Z"
+ },
+ "espn~ita.2~401899518": {
+  "id": "espn~ita.2~401899518",
+  "league": "ita.2",
+  "sport": "soccer",
+  "start": "2026-12-05T14:00Z",
+  "home": "Cesena",
+  "away": "Carrarese",
+  "threeWay": true,
+  "model": {
+   "home": 0.44852365353358503,
+   "draw": 0.27120587382683786,
+   "away": 0.28027047263957716
+  },
+  "market": {
+   "home": 0.3776176246970703,
+   "draw": 0.3056787976778505,
+   "away": 0.3167035776250794
+  },
+  "fair": {
+   "home": 0.3956447794415997,
+   "draw": 0.27290832995914394,
+   "away": 0.3314468905992563
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.854Z"
+ },
+ "espn~ita.2~401899514": {
+  "id": "espn~ita.2~401899514",
+  "league": "ita.2",
+  "sport": "soccer",
+  "start": "2026-12-05T14:00Z",
+  "home": "Mantova",
+  "away": "Ascoli",
+  "threeWay": true,
+  "model": {
+   "home": 0.3799273411008051,
+   "draw": 0.2545543036170667,
+   "away": 0.3655183552821276
+  },
+  "market": {
+   "home": 0.46751341757984266,
+   "draw": 0.25013104852737167,
+   "away": 0.2823555338927857
+  },
+  "fair": {
+   "home": 0.4685479467667756,
+   "draw": 0.2387476744545132,
+   "away": 0.29270437877871097
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.854Z"
+ },
+ "espn~ita.2~401899513": {
+  "id": "espn~ita.2~401899513",
+  "league": "ita.2",
+  "sport": "soccer",
+  "start": "2026-12-05T14:00Z",
+  "home": "Modena",
+  "away": "Arezzo",
+  "threeWay": true,
+  "model": {
+   "home": 0.7420882165773178,
+   "draw": 0.17421420031680943,
+   "away": 0.08369758310587236
+  },
+  "market": {
+   "home": 0.6922442576744142,
+   "draw": 0.18858309413924293,
+   "away": 0.11917264818634278
+  },
+  "fair": {
+   "home": 0.6952578847762066,
+   "draw": 0.18855676369759936,
+   "away": 0.11618535152619414
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.854Z"
+ },
+ "espn~ita.2~401899512": {
+  "id": "espn~ita.2~401899512",
+  "league": "ita.2",
+  "sport": "soccer",
+  "start": "2026-12-05T16:15Z",
+  "home": "Padova",
+  "away": "Vicenza",
+  "threeWay": true,
+  "model": {
+   "home": 0.4929124028079572,
+   "draw": 0.23930268680488984,
+   "away": 0.2677849103871534
+  },
+  "market": {
+   "home": 0.4000037976482669,
+   "draw": 0.29215150164296366,
+   "away": 0.3078447007087695
+  },
+  "fair": {
+   "home": 0.41447978631721566,
+   "draw": 0.26653028176590826,
+   "away": 0.3189899319168768
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.854Z"
+ },
+ "espn~fra.2~401876678": {
+  "id": "espn~fra.2~401876678",
+  "league": "fra.2",
+  "sport": "soccer",
+  "start": "2026-12-05T13:00Z",
+  "home": "Dunkerque",
+  "away": "Red Star FC 93",
+  "threeWay": true,
+  "model": {
+   "home": 0.473190158205412,
+   "draw": 0.24014548804781344,
+   "away": 0.28666435374677507
+  },
+  "market": {
+   "home": 0.33855881330324417,
+   "draw": 0.26976087374765656,
+   "away": 0.39168031294909933
+  },
+  "fair": {
+   "home": 0.35554918930495233,
+   "draw": 0.2467635157772901,
+   "away": 0.39768729491775745
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.854Z"
+ },
+ "espn~ned.1~401875521": {
+  "id": "espn~ned.1~401875521",
+  "league": "ned.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:30Z",
+  "home": "Willem II",
+  "away": "Feyenoord Rotterdam",
+  "threeWay": true,
+  "model": {
+   "home": 0.0790638944198844,
+   "draw": 0.12083366922029552,
+   "away": 0.800102436359819
+  },
+  "market": {
+   "home": 0.061181893978391175,
+   "draw": 0.10378274495648883,
+   "away": 0.8350353610651201
+  },
+  "fair": {
+   "home": 0.05793447028040182,
+   "draw": 0.10895165982704982,
+   "away": 0.8331138698925482
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.855Z"
+ },
+ "espn~ned.1~401875523": {
+  "id": "espn~ned.1~401875523",
+  "league": "ned.1",
+  "sport": "soccer",
+  "start": "2026-12-05T17:45Z",
+  "home": "Sparta Rotterdam",
+  "away": "NEC Nijmegen",
+  "threeWay": true,
+  "model": {
+   "home": 0.2938754008713026,
+   "draw": 0.20653221237822475,
+   "away": 0.49959238675047296
+  },
+  "market": {
+   "home": 0.295271138287142,
+   "draw": 0.2385433231407728,
+   "away": 0.4661855385720851
+  },
+  "fair": {
+   "home": 0.30532058635998993,
+   "draw": 0.218696170498382,
+   "away": 0.4759832431416279
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.855Z"
+ },
+ "espn~por.1~401885379": {
+  "id": "espn~por.1~401885379",
+  "league": "por.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:30Z",
+  "home": "C.D. Nacional",
+  "away": "Benfica",
+  "threeWay": true,
+  "model": {
+   "home": 0.11862921123967568,
+   "draw": 0.17034759409910774,
+   "away": 0.7110231946612166
+  },
+  "market": {
+   "home": 0.04889452823767025,
+   "draw": 0.09272662444767107,
+   "away": 0.8583788473146586
+  },
+  "fair": {
+   "home": 0.044661594534155614,
+   "draw": 0.10271446812598135,
+   "away": 0.8526239373398634
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.855Z"
+ },
+ "espn~tur.1~401888232": {
+  "id": "espn~tur.1~401888232",
+  "league": "tur.1",
+  "sport": "soccer",
+  "start": "2026-12-05T10:30Z",
+  "home": "Konyaspor",
+  "away": "Gaziantep FK",
+  "threeWay": true,
+  "model": {
+   "home": 0.5030946672997391,
+   "draw": 0.2650046230368636,
+   "away": 0.2319007096633971
+  },
+  "market": {
+   "home": 0.5120616888137753,
+   "draw": 0.25788569997140703,
+   "away": 0.23005261121481757
+  },
+  "fair": {
+   "home": 0.5176105058244554,
+   "draw": 0.24420241916769325,
+   "away": 0.23818707500785163
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.855Z"
+ },
+ "espn~tur.1~401888365": {
+  "id": "espn~tur.1~401888365",
+  "league": "tur.1",
+  "sport": "soccer",
+  "start": "2026-12-05T13:00Z",
+  "home": "Amed SFK",
+  "away": "Alanyaspor",
+  "threeWay": true,
+  "model": {
+   "home": 0.7332431862005389,
+   "draw": 0.1507299215613152,
+   "away": 0.11602689223814619
+  },
+  "market": {
+   "home": 0.6343851429811433,
+   "draw": 0.21341695573813846,
+   "away": 0.1521979012807182
+  },
+  "fair": {
+   "home": 0.6400054911817387,
+   "draw": 0.20758845124489145,
+   "away": 0.15240605757336972
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.855Z"
+ },
+ "espn~tur.1~401888234": {
+  "id": "espn~tur.1~401888234",
+  "league": "tur.1",
+  "sport": "soccer",
+  "start": "2026-12-05T16:00Z",
+  "home": "Istanbul Basaksehir",
+  "away": "Fenerbahce",
+  "threeWay": true,
+  "model": {
+   "home": 0.3708473405469866,
+   "draw": 0.21451613682741674,
+   "away": 0.414636522625596
+  },
+  "market": {
+   "home": 0.27569895896146007,
+   "draw": 0.22229388001860245,
+   "away": 0.5020071610199375
+  },
+  "fair": {
+   "home": 0.27999047719743664,
+   "draw": 0.2216848860000725,
+   "away": 0.49832463680249073
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.855Z"
+ },
+ "espn~sco.1~401878320": {
+  "id": "espn~sco.1~401878320",
+  "league": "sco.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Aberdeen",
+  "away": "Dundee United",
+  "threeWay": true,
+  "model": {
+   "home": 0.4149172533341584,
+   "draw": 0.24747671911814087,
+   "away": 0.33760602754770025
+  },
+  "market": {
+   "home": 0.4299912541630046,
+   "draw": 0.2500940874939394,
+   "away": 0.3199146583430558
+  },
+  "fair": {
+   "home": 0.4365650533527097,
+   "draw": 0.23320392633046838,
+   "away": 0.33023102031682244
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.856Z"
+ },
+ "espn~sco.1~401878319": {
+  "id": "espn~sco.1~401878319",
+  "league": "sco.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Celtic",
+  "away": "St Johnstone",
+  "threeWay": true,
+  "model": {
+   "home": 0.7698687090897651,
+   "draw": 0.13214706311891172,
+   "away": 0.09798422779132297
+  },
+  "market": {
+   "home": 0.8287550161203028,
+   "draw": 0.1037783900082266,
+   "away": 0.06746659387147058
+  },
+  "fair": {
+   "home": 0.8263826698210708,
+   "draw": 0.11145137544497719,
+   "away": 0.062165954733952665
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.856Z"
+ },
+ "espn~sco.1~401878318": {
+  "id": "espn~sco.1~401878318",
+  "league": "sco.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Dundee",
+  "away": "Falkirk",
+  "threeWay": true,
+  "model": {
+   "home": 0.2933657384062154,
+   "draw": 0.24256476489348888,
+   "away": 0.46406949670029585
+  },
+  "market": {
+   "home": 0.33855881330324417,
+   "draw": 0.26976087374765656,
+   "away": 0.39168031294909933
+  },
+  "fair": {
+   "home": 0.3463900508021783,
+   "draw": 0.250483946328269,
+   "away": 0.40312600286955286
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.856Z"
+ },
+ "espn~sco.1~401878316": {
+  "id": "espn~sco.1~401878316",
+  "league": "sco.1",
+  "sport": "soccer",
+  "start": "2026-12-05T15:00Z",
+  "home": "Motherwell",
+  "away": "Kilmarnock",
+  "threeWay": true,
+  "model": {
+   "home": 0.6127162132933796,
+   "draw": 0.20545184454546048,
+   "away": 0.1818319421611596
+  },
+  "market": {
+   "home": 0.532122939215443,
+   "draw": 0.22583928247532103,
+   "away": 0.24203777830923592
+  },
+  "fair": {
+   "home": 0.5375941066807145,
+   "draw": 0.2206255495500676,
+   "away": 0.241780343769218
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.856Z"
+ },
+ "espn~sco.1~401878315": {
+  "id": "espn~sco.1~401878315",
+  "league": "sco.1",
+  "sport": "soccer",
+  "start": "2026-12-05T17:30Z",
+  "home": "St Mirren",
+  "away": "Heart of Midlothian",
+  "threeWay": true,
+  "model": {
+   "home": 0.15895566823308802,
+   "draw": 0.19286778715149594,
+   "away": 0.6481765446154166
+  },
+  "market": {
+   "home": 0.2085578383495671,
+   "draw": 0.21389902777731906,
+   "away": 0.5775431338731138
+  },
+  "fair": {
+   "home": 0.20774925969978927,
+   "draw": 0.20810493295517013,
+   "away": 0.5841458073450407
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.856Z"
+ },
+ "espn~aut.1~401881735": {
+  "id": "espn~aut.1~401881735",
+  "league": "aut.1",
+  "sport": "soccer",
+  "start": "2026-12-05T16:00Z",
+  "home": "TSV Hartberg",
+  "away": "Grazer AK",
+  "threeWay": true,
+  "model": {
+   "home": 0.670754639299957,
+   "draw": 0.19071860715199168,
+   "away": 0.13852675354805039
+  },
+  "market": {
+   "home": 0.5125405909914795,
+   "draw": 0.2402583916561731,
+   "away": 0.24720101735234748
+  },
+  "fair": {
+   "home": 0.5245914741655799,
+   "draw": 0.2315410778370224,
+   "away": 0.243867447997398
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.856Z"
+ },
+ "espn~den.1~401874722": {
+  "id": "espn~den.1~401874722",
+  "league": "den.1",
+  "sport": "soccer",
+  "start": "2026-12-05T16:00Z",
+  "home": "AGF",
+  "away": "Randers FC",
+  "threeWay": true,
+  "model": {
+   "home": 0.6871460010426996,
+   "draw": 0.19324050307195928,
+   "away": 0.11961349588534048
+  },
+  "market": {
+   "home": 0.6394864337565876,
+   "draw": 0.20187256931354425,
+   "away": 0.15864099692986822
+  },
+  "fair": {
+   "home": 0.6436475349469408,
+   "draw": 0.1962897279260267,
+   "away": 0.16006273712703215
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.856Z"
+ },
+ "espn~ksa.1~401900868": {
+  "id": "espn~ksa.1~401900868",
+  "league": "ksa.1",
+  "sport": "soccer",
+  "start": "2026-12-05T12:15Z",
+  "home": "Al Fayha",
+  "away": "Al Fateh",
+  "threeWay": true,
+  "model": {
+   "home": 0.4760294523248566,
+   "draw": 0.25496840381088837,
+   "away": 0.26900214386425503
+  },
+  "market": {
+   "home": 0.4017112022012346,
+   "draw": 0.25862712111323655,
+   "away": 0.3396616766855289
+  },
+  "fair": {
+   "home": 0.4127797298083625,
+   "draw": 0.24440376243142625,
+   "away": 0.3428165077602109
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.857Z"
+ },
+ "espn~ksa.1~401900865": {
+  "id": "espn~ksa.1~401900865",
+  "league": "ksa.1",
+  "sport": "soccer",
+  "start": "2026-12-05T14:40Z",
+  "home": "Al Riyadh",
+  "away": "Al Hazem",
+  "threeWay": true,
+  "model": {
+   "home": 0.3458271065233179,
+   "draw": 0.26492883688913116,
+   "away": 0.3892440565875518
+  },
+  "market": {
+   "home": 0.47503645678192236,
+   "draw": 0.2645096548250412,
+   "away": 0.2604538883930365
+  },
+  "fair": {
+   "home": 0.4754017021256909,
+   "draw": 0.247850129830043,
+   "away": 0.27674816804426605
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.857Z"
+ },
+ "tsdb~isr.basket~2597445": {
+  "id": "tsdb~isr.basket~2597445",
+  "league": "isr.basket",
+  "sport": "basketball",
+  "start": "2026-12-05T17:15:00.000Z",
+  "home": "Ironi Ness Ziona BC",
+  "away": "Hapoel Tel Aviv BC",
+  "threeWay": false,
+  "model": {
+   "home": 0.5348382232587137,
+   "away": 0.46516177673847353
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5348382232587137,
+   "away": 0.46516177673847353
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.857Z"
+ },
+ "espn~nba~401909450": {
+  "id": "espn~nba~401909450",
+  "league": "nba",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Atlanta Hawks",
+  "away": "Philadelphia 76ers",
+  "threeWay": false,
+  "model": {
+   "home": 0.6012335203733489,
+   "away": 0.3987664790750608
+  },
+  "market": {
+   "home": 0.4812902710694915,
+   "away": 0.5187097289305085
+  },
+  "fair": {
+   "home": 0.49343504478045547,
+   "away": 0.506564954667385
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.859Z"
+ },
+ "espn~nba~401909451": {
+  "id": "espn~nba~401909451",
+  "league": "nba",
+  "sport": "basketball",
+  "start": "2026-12-05T02:30Z",
+  "home": "Dallas Mavericks",
+  "away": "San Antonio Spurs",
+  "threeWay": false,
+  "model": {
+   "home": 0.28832147731310054,
+   "away": 0.7116785221309706
+  },
+  "market": {
+   "home": 0.23991951311886045,
+   "away": 0.7600804868811395
+  },
+  "fair": {
+   "home": 0.24472200810676176,
+   "away": 0.7552779918893461
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.862Z"
+ },
+ "espn~ncaab~401924706": {
+  "id": "espn~ncaab~401924706",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-04T23:00Z",
+  "home": "New Haven Chargers",
+  "away": "Columbia Lions",
+  "threeWay": false,
+  "model": {
+   "home": 0.782516876768149,
+   "away": 0.21748312002000758
+  },
+  "market": {
+   "home": 0.21081808655900708,
+   "away": 0.789181913440993
+  },
+  "fair": {
+   "home": 0.2330252155108438,
+   "away": 0.7669747844858947
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.569Z"
+ },
+ "espn~ncaab~401911708": {
+  "id": "espn~ncaab~401911708",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-04T23:00Z",
+  "home": "Tennessee State Tigers",
+  "away": "Grambling Tigers",
+  "threeWay": false,
+  "model": {
+   "home": 0.5062734087827013,
+   "away": 0.49372658802329705
+  },
+  "market": {
+   "home": 0.7322794309894275,
+   "away": 0.2677205690105725
+  },
+  "fair": {
+   "home": 0.7225015703518807,
+   "away": 0.2774984296445158
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.571Z"
+ },
+ "espn~ncaab~401911314": {
+  "id": "espn~ncaab~401911314",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-04T23:00Z",
+  "home": "Bryant Bulldogs",
+  "away": "Brown Bears",
+  "threeWay": false,
+  "model": {
+   "home": 0.802273711446035,
+   "away": 0.1977262853241149
+  },
+  "market": {
+   "home": 0.5674365390167734,
+   "away": 0.4325634609832266
+  },
+  "fair": {
+   "home": 0.5810837920023181,
+   "away": 0.4189162070175466
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.574Z"
+ },
+ "espn~ncaab~401920925": {
+  "id": "espn~ncaab~401920925",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-04T23:30Z",
+  "home": "Niagara Purple Eagles",
+  "away": "Mount St. Mary's Mountaineers",
+  "threeWay": false,
+  "model": {
+   "home": 0.925857186789627,
+   "away": 0.07414280999163556
+  },
+  "market": {
+   "home": 0.5546704790892786,
+   "away": 0.44532952091072137
+  },
+  "fair": {
+   "home": 0.5826514773596273,
+   "away": 0.41734794255282714
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [
+   {
+    "market": "spread",
+    "sel": "home",
+    "line": -2.5,
+    "odds": 1.925925925925926,
+    "ev": 0.03433024050806166,
+    "book": "DraftKings",
+    "suspicious": true
+   }
+  ],
+  "snapAt": "2026-12-04T05:54:57.577Z"
+ },
+ "espn~ncaab~401913532": {
+  "id": "espn~ncaab~401913532",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Illinois Fighting Illini",
+  "away": "UConn Huskies",
+  "threeWay": false,
+  "model": {
+   "home": 0.8015294408632043,
+   "away": 0.198470555921477
+  },
+  "market": {
+   "home": 0.6865134322816593,
+   "away": 0.31348656771834066
+  },
+  "fair": {
+   "home": 0.6931284923102334,
+   "away": 0.3068715076866357
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.874Z"
+ },
+ "espn~ncaab~401909569": {
+  "id": "espn~ncaab~401909569",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Duke Blue Devils",
+  "away": "Harvard Crimson",
+  "threeWay": false,
+  "model": {
+   "home": 0.9505489548247708,
+   "away": 0.0494510419737169
+  },
+  "market": null,
+  "fair": {
+   "home": 0.9823635768012462,
+   "away": 0.017636419988752653
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.874Z"
+ },
+ "espn~ncaab~401924812": {
+  "id": "espn~ncaab~401924812",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Siena Saints",
+  "away": "Merrimack Warriors",
+  "threeWay": false,
+  "model": {
+   "home": 0.847533122073108,
+   "away": 0.1524668747450847
+  },
+  "market": {
+   "home": 0.639283677516706,
+   "away": 0.360716322483294
+  },
+  "fair": {
+   "home": 0.6522628491247692,
+   "away": 0.3477371508717327
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.876Z"
+ },
+ "espn~ncaab~401924797": {
+  "id": "espn~ncaab~401924797",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Marist Red Foxes",
+  "away": "Sacred Heart Pioneers",
+  "threeWay": false,
+  "model": {
+   "home": 0.8443879059774285,
+   "away": 0.15561209084353297
+  },
+  "market": {
+   "home": 0.6165932442896948,
+   "away": 0.3834067557103052
+  },
+  "fair": {
+   "home": 0.6308591987823476,
+   "away": 0.3691408012149938
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.879Z"
+ },
+ "espn~ncaab~401924765": {
+  "id": "espn~ncaab~401924765",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Fairfield Stags",
+  "away": "Manhattan Jaspers",
+  "threeWay": false,
+  "model": {
+   "home": 0.8655836262148403,
+   "away": 0.13441637058306874
+  },
+  "market": {
+   "home": 0.7671876637006567,
+   "away": 0.23281233629934323
+  },
+  "fair": {
+   "home": 0.7734259008548876,
+   "away": 0.22657409914283255
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.881Z"
+ },
+ "espn~ncaab~401921193": {
+  "id": "espn~ncaab~401921193",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Iona Gaels",
+  "away": "Quinnipiac Bobcats",
+  "threeWay": false,
+  "model": {
+   "home": 0.8177323278482521,
+   "away": 0.182267668951146
+  },
+  "market": {
+   "home": 0.6165932442896948,
+   "away": 0.3834067557103052
+  },
+  "fair": {
+   "home": 0.6286420218018107,
+   "away": 0.3713579781955286
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.883Z"
+ },
+ "espn~ncaab~401920416": {
+  "id": "espn~ncaab~401920416",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "High Point Panthers",
+  "away": "Wagner Seahawks",
+  "threeWay": false,
+  "model": {
+   "home": 0.8737374814575766,
+   "away": 0.12626251536322713
+  },
+  "market": {
+   "home": 0.9930983394328823,
+   "away": 0.0069016605671176085
+  },
+  "fair": {
+   "home": 0.9919995403738786,
+   "away": 0.008000459623096675
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.885Z"
+ },
+ "espn~ncaab~401920281": {
+  "id": "espn~ncaab~401920281",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Canisius Golden Griffins",
+  "away": "Rider Broncs",
+  "threeWay": false,
+  "model": {
+   "home": 0.8548226817888196,
+   "away": 0.14517731500137146
+  },
+  "market": null,
+  "fair": {
+   "home": 0.5825877160020059,
+   "away": 0.41741228079588244
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.885Z"
+ },
+ "espn~ncaab~401919763": {
+  "id": "espn~ncaab~401919763",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Fairleigh Dickinson Knights",
+  "away": "Lafayette Leopards",
+  "threeWay": false,
+  "model": {
+   "home": 0.8398616729871904,
+   "away": 0.1601383238083421
+  },
+  "market": null,
+  "fair": {
+   "home": 0.4825758505290875,
+   "away": 0.517424146286634
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.885Z"
+ },
+ "espn~ncaab~401909801": {
+  "id": "espn~ncaab~401909801",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T00:00Z",
+  "home": "Seton Hall Pirates",
+  "away": "Kansas State Wildcats",
+  "threeWay": false,
+  "model": {
+   "home": 0.9619157152038891,
+   "away": 0.038084281572889525
+  },
+  "market": null,
+  "fair": {
+   "home": 0.7316695634692567,
+   "away": 0.26833043335195106
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.886Z"
+ },
+ "espn~ncaab~401927393": {
+  "id": "espn~ncaab~401927393",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T01:00Z",
+  "home": "Loyola Chicago Ramblers",
+  "away": "Augustana (IL) Vikings",
+  "threeWay": false,
+  "model": {
+   "home": 0.9133465673005697,
+   "away": 0.0866534295028108
+  },
+  "market": null,
+  "fair": {
+   "home": 0.9133465673005697,
+   "away": 0.0866534295028108
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.886Z"
+ },
+ "espn~ncaab~401927390": {
+  "id": "espn~ncaab~401927390",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T01:00Z",
+  "home": "Northern Iowa Panthers",
+  "away": "Wartburg Knights",
+  "threeWay": false,
+  "model": {
+   "home": 0.8346518030826043,
+   "away": 0.16534819371119705
+  },
+  "market": null,
+  "fair": {
+   "home": 0.8346518030826043,
+   "away": 0.16534819371119705
+  },
+  "confidence": "low",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.886Z"
+ },
+ "espn~ncaab~401925832": {
+  "id": "espn~ncaab~401925832",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T01:00Z",
+  "home": "North Texas Mean Green",
+  "away": "Bradley Braves",
+  "threeWay": false,
+  "model": {
+   "home": 0.8503240968795618,
+   "away": 0.1496758999232067
+  },
+  "market": {
+   "home": 0.7949142857884267,
+   "away": 0.20508571421157334
+  },
+  "fair": {
+   "home": 0.7983232626805706,
+   "away": 0.20167673731667196
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.888Z"
+ },
+ "espn~ncaab~401921099": {
+  "id": "espn~ncaab~401921099",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T01:00Z",
+  "home": "Rice Owls",
+  "away": "Sam Houston Bearkats",
+  "threeWay": false,
+  "model": {
+   "home": 0.7834991510559294,
+   "away": 0.21650084570688705
+  },
+  "market": {
+   "home": 0.4767709538481188,
+   "away": 0.5232290461518811
+  },
+  "fair": {
+   "home": 0.49402618401491366,
+   "away": 0.5055643038691633
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.891Z"
+ },
+ "espn~ncaab~401925899": {
+  "id": "espn~ncaab~401925899",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T01:30Z",
+  "home": "Norfolk State Spartans",
+  "away": "Florida A&M Rattlers",
+  "threeWay": false,
+  "model": {
+   "home": 0.5689392556182247,
+   "away": 0.4310607411992666
+  },
+  "market": {
+   "home": 0.7185529562294632,
+   "away": 0.28144704377053686
+  },
+  "fair": {
+   "home": 0.7119197759293568,
+   "away": 0.28808022406657663
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.893Z"
+ },
+ "espn~ncaab~401917557": {
+  "id": "espn~ncaab~401917557",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T03:00Z",
+  "home": "Loyola Marymount Lions",
+  "away": "Hawai'i Rainbow Warriors",
+  "threeWay": false,
+  "model": {
+   "home": 0.8904119025550823,
+   "away": 0.10958809425212353
+  },
+  "market": {
+   "home": 0.6165932442896948,
+   "away": 0.3834067557103052
+  },
+  "fair": {
+   "home": 0.635270799973206,
+   "away": 0.36472919718281716
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.895Z"
+ },
+ "espn~ncaab~401909745": {
+  "id": "espn~ncaab~401909745",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T17:00Z",
+  "home": "St. John's Red Storm",
+  "away": "Arizona Wildcats",
+  "threeWay": false,
+  "model": {
+   "home": 0.8621563346387718,
+   "away": 0.13784366218201638
+  },
+  "market": {
+   "home": 0.6303940339016126,
+   "away": 0.3696059660983874
+  },
+  "fair": {
+   "home": 0.6455579319268789,
+   "away": 0.35444206806978995
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.898Z"
+ },
+ "espn~ncaab~401918951": {
+  "id": "espn~ncaab~401918951",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T17:00Z",
+  "home": "Michigan Wolverines",
+  "away": "Louisville Cardinals",
+  "threeWay": false,
+  "model": {
+   "home": 0.35714235969094793,
+   "away": 0.6428576371307234
+  },
+  "market": {
+   "home": 0.34595524896191454,
+   "away": 0.6540447510380855
+  },
+  "fair": {
+   "home": 0.3460475203878291,
+   "away": 0.653952479610292
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.900Z"
+ },
+ "espn~ncaab~401909754": {
+  "id": "espn~ncaab~401909754",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T17:00Z",
+  "home": "Baylor Bears",
+  "away": "Memphis Tigers",
+  "threeWay": false,
+  "model": {
+   "home": 0.883593078002745,
+   "away": 0.11640691879904747
+  },
+  "market": null,
+  "fair": {
+   "home": 0.883593078002745,
+   "away": 0.11640691879904747
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.900Z"
+ },
+ "espn~ncaab~401909700": {
+  "id": "espn~ncaab~401909700",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T17:00Z",
+  "home": "Florida State Seminoles",
+  "away": "Dayton Flyers",
+  "threeWay": false,
+  "model": {
+   "home": 0.9526469705184707,
+   "away": 0.047353026303977586
+  },
+  "market": null,
+  "fair": {
+   "home": 0.9526469705184707,
+   "away": 0.047353026303977586
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.900Z"
+ },
+ "espn~ncaab~401909538": {
+  "id": "espn~ncaab~401909538",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T17:00Z",
+  "home": "Rhode Island Rams",
+  "away": "Providence Friars",
+  "threeWay": false,
+  "model": {
+   "home": 0.858592003603752,
+   "away": 0.14140799321575914
+  },
+  "market": null,
+  "fair": {
+   "home": 0.858592003603752,
+   "away": 0.14140799321575914
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.900Z"
+ },
+ "espn~ncaab~401906809": {
+  "id": "espn~ncaab~401906809",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T17:00Z",
+  "home": "Oklahoma Sooners",
+  "away": "Arizona State Sun Devils",
+  "threeWay": false,
+  "model": {
+   "home": 0.4224185630146833,
+   "away": 0.5775814337503119
+  },
+  "market": null,
+  "fair": {
+   "home": 0.4224185630146833,
+   "away": 0.5775814337503119
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.900Z"
+ },
+ "espn~ncaab~401911265": {
+  "id": "espn~ncaab~401911265",
+  "league": "ncaab",
+  "sport": "basketball",
+  "start": "2026-12-05T17:30Z",
+  "home": "St. Bonaventure Bonnies",
+  "away": "Florida Atlantic Owls",
+  "threeWay": false,
+  "model": {
+   "home": 0.923650027010176,
+   "away": 0.07634996978670168
+  },
+  "market": null,
+  "fair": {
+   "home": 0.923650027010176,
+   "away": 0.07634996978670168
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.900Z"
+ },
+ "espn~ncaaf~401869535": {
+  "id": "espn~ncaaf~401869535",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-04T23:00Z",
+  "home": "Liberty Flames",
+  "away": "Jacksonville State Gamecocks",
+  "threeWay": false,
+  "model": {
+   "home": 0.8652331307592381,
+   "away": 0.134766867916085
+  },
+  "market": {
+   "home": 0.8195379903483535,
+   "away": 0.18046200965164655
+  },
+  "fair": {
+   "home": 0.822049923777763,
+   "away": 0.17795007616934747
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:54:57.579Z"
+ },
+ "espn~ncaaf~401869546": {
+  "id": "espn~ncaaf~401869546",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-05T00:00Z",
+  "home": "Georgia Southern Eagles",
+  "away": "Louisiana Tech Bulldogs",
+  "threeWay": false,
+  "model": {
+   "home": 0.919097173912426,
+   "away": 0.08090282475449882
+  },
+  "market": {
+   "home": 0.5992863997096264,
+   "away": 0.4007136002903736
+  },
+  "fair": {
+   "home": 0.6235177446661891,
+   "away": 0.3764822553307448
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.915Z"
+ },
+ "espn~ncaaf~401869533": {
+  "id": "espn~ncaaf~401869533",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-05T01:00Z",
+  "home": "Utah Utes",
+  "away": "Texas Tech Red Raiders",
+  "threeWay": false,
+  "model": {
+   "home": 0.612985409341295,
+   "away": 0.38701458932932825
+  },
+  "market": {
+   "home": 0.5546704790892786,
+   "away": 0.44532952091072137
+  },
+  "fair": {
+   "home": 0.557486575931518,
+   "away": 0.4425128601109441
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.917Z"
+ },
+ "espn~ncaaf~401869542": {
+  "id": "espn~ncaaf~401869542",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-05T01:00Z",
+  "home": "Boise State Broncos",
+  "away": "San Diego State Aztecs",
+  "threeWay": false,
+  "model": {
+   "home": 0.7811658346795334,
+   "away": 0.21883416399613914
+  },
+  "market": {
+   "home": 0.8766273349432748,
+   "away": 0.12337266505672517
+  },
+  "fair": {
+   "home": 0.8726208008657792,
+   "away": 0.12737919680675627
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.919Z"
+ },
+ "espn~ncaaf~401874049": {
+  "id": "espn~ncaaf~401874049",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-05T02:00Z",
+  "home": "New Mexico Lobos",
+  "away": "North Dakota State Bison",
+  "threeWay": false,
+  "model": {
+   "home": 0.7526688679636082,
+   "away": 0.24733113069898185
+  },
+  "market": {
+   "home": 0.7643619341631667,
+   "away": 0.2356380658368334
+  },
+  "fair": {
+   "home": 0.7638317778345876,
+   "away": 0.23616822215462915
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.922Z"
+ },
+ "espn~ncaaf~401858318": {
+  "id": "espn~ncaaf~401858318",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-05T17:00Z",
+  "home": "Miami Hurricanes",
+  "away": "Wake Forest Demon Deacons",
+  "threeWay": false,
+  "model": {
+   "home": 0.45362537871131786,
+   "away": 0.5463746199587913
+  },
+  "market": {
+   "home": 0.5992863997096264,
+   "away": 0.4007136002903736
+  },
+  "fair": {
+   "home": 0.5923123049707484,
+   "away": 0.4076876950251861
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.924Z"
+ },
+ "espn~ncaaf~401869536": {
+  "id": "espn~ncaaf~401869536",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-05T17:00Z",
+  "home": "Buffalo Bulls",
+  "away": "Toledo Rockets",
+  "threeWay": false,
+  "model": {
+   "home": 0.4340527866121909,
+   "away": 0.5659472120636752
+  },
+  "market": {
+   "home": 0.27270369779132675,
+   "away": 0.7272963022086734
+  },
+  "fair": {
+   "home": 0.2796968926277531,
+   "away": 0.7203031073688818
+  },
+  "confidence": "medium",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.926Z"
+ },
+ "espn~nhl~401892855": {
+  "id": "espn~nhl~401892855",
+  "league": "nhl",
+  "sport": "hockey",
+  "start": "2026-12-05T00:00Z",
+  "home": "New York Islanders",
+  "away": "San Jose Sharks",
+  "threeWay": false,
+  "model": {
+   "home": 0.5800675347044167,
+   "draw": 0.1491017081743211,
+   "away": 0.27083075712126226
+  },
+  "market": {
+   "home": 0.6239778220823534,
+   "away": 0.3760221779176466
+  },
+  "fair": {
+   "home": 0.6330457646043091,
+   "away": 0.36695423539569133
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.928Z"
+ },
+ "espn~nhl~401892856": {
+  "id": "espn~nhl~401892856",
+  "league": "nhl",
+  "sport": "hockey",
+  "start": "2026-12-05T01:00Z",
+  "home": "St. Louis Blues",
+  "away": "Chicago Blackhawks",
+  "threeWay": false,
+  "model": {
+   "home": 0.6169972458595919,
+   "draw": 0.1442084523181608,
+   "away": 0.2387943018222471
+  },
+  "market": {
+   "home": 0.7185529562294632,
+   "away": 0.28144704377053686
+  },
+  "fair": {
+   "home": 0.7245867104290596,
+   "away": 0.27541328957094063
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.929Z"
+ },
+ "espn~nhl~401892857": {
+  "id": "espn~nhl~401892857",
+  "league": "nhl",
+  "sport": "hockey",
+  "start": "2026-12-05T02:00Z",
+  "home": "Vancouver Canucks",
+  "away": "Buffalo Sabres",
+  "threeWay": false,
+  "model": {
+   "home": 0.2226557593836794,
+   "draw": 0.13438792405478125,
+   "away": 0.6429563165615403
+  },
+  "market": {
+   "home": 0.34595524896191454,
+   "away": 0.6540447510380855
+  },
+  "fair": {
+   "home": 0.3331782680903273,
+   "away": 0.666821731909673
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.929Z"
+ },
+ "espn~nhl~401892858": {
+  "id": "espn~nhl~401892858",
+  "league": "nhl",
+  "sport": "hockey",
+  "start": "2026-12-05T03:00Z",
+  "home": "Anaheim Ducks",
+  "away": "Seattle Kraken",
+  "threeWay": false,
+  "model": {
+   "home": 0.49480104835747635,
+   "draw": 0.14711075901185838,
+   "away": 0.358088192630666
+  },
+  "market": {
+   "home": 0.6303940339016126,
+   "away": 0.3696059660983874
+  },
+  "fair": {
+   "home": 0.6296504842437434,
+   "away": 0.37034951575625696
+  },
+  "confidence": "high",
+  "value": [],
+  "valueOther": [],
+  "snapAt": "2026-12-04T05:53:08.929Z"
  }
 }

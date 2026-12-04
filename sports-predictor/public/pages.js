@@ -1,5 +1,5 @@
 // Secondary pages: bet tracker, model performance, team ratings, settings.
-import { api, esc, pct, odds, signedPct, money, num, dateOf, timeOf, calibrationChart, curveChart, parseOdds, selName } from './lib.js';
+import { api, esc, pct, odds, signedPct, money, num, dateOf, timeOf, calibrationChart, curveChart, parseOdds, selName, capsHtml } from './lib.js';
 import { S, saveSettings, toast } from './state.js';
 import { navigate } from './app.js';
 
@@ -196,6 +196,7 @@ export async function renderSettings(view) {
         <label class="small muted">משקל המודל הסטטיסטי מול השוק: <b class="num" id="wVal">${pct(st.modelWeight)}</b></label>
         <div class="range-row"><span class="small">שוק</span><input type="range" id="sW" min="0" max="1" step="0.05" value="${st.modelWeight}"><span class="small">מודל</span></div>
         <p class="small muted">השוק (יחסי סוכנויות חדות אחרי הסרת עמלה) מדויק מאוד בליגות הגדולות. ערך נמוך (20%–35%) נותן תוצאות מכוילות יותר; ערך גבוה יראה יותר "הימורי ערך" – אבל רבים מהם יהיו טעויות של המודל.</p>
+        ${capsHtml(S.meta?.weightCaps) ? `<p class="small muted"><b>תקרה לפי ענף:</b> ${capsHtml(S.meta.weightCaps)}. בענפים האלה המודל לא שיפר את השוק בבדיקה מול יחסי הסוכנויות, ולכן המשקל לא עולה מעל התקרה גם אם מזיזים את הסרגל. בליגות בלי יחסים (כרגע ליגות ישראל והיורוליג) המודל עובד לבד.</p>` : ''}
         <div class="form-grid">
           <label>רענון לייב (שניות)<input class="input num" id="sRef" value="${st.refreshSec}" inputmode="numeric"></label>
           <label>אזור זמן<input class="input" id="sTz" value="${esc(st.tz)}"></label>

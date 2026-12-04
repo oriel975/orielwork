@@ -137,3 +137,15 @@ export function curveChart(points, { w = 640, h = 160 } = {}) {
   const pts = vals.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="עקומת רווח"><line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" class="grid"/><polyline points="${pts}" fill="none" class="${vals[vals.length - 1] >= 0 ? 'l-pos' : 'l-neg'}" stroke-width="2.4"/></svg>`;
 }
+
+// HTML for "כדורגל 5%, NBA 10%, ..." from /api/meta weightCaps: the model's weight is capped per sport
+// where the market proved more accurate, whatever the settings slider says.
+const POOL_HE = { soccer: 'כדורגל', nba: 'NBA', nhl: 'NHL', nfl: 'NFL', ncaab: 'כדורסל מכללות', ncaaf: 'פוטבול מכללות', mlb: 'MLB', eurobasket: 'כדורסל אירופי' };
+export function capsHtml(caps) {
+  const order = Object.keys(POOL_HE);
+  const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
+  const list = Object.entries(caps || {}).sort((a, b) => rank(a[0]) - rank(b[0]));
+  // each item isolated (<bdi>) and each percentage in an LTR span (.num): otherwise "5%" renders
+  // as "%5" and Latin names ("NBA 10%, NHL 10%") run together in the RTL text
+  return list.map(([k, v]) => `<bdi>${esc(POOL_HE[k] || k)} <span class="num">${pct(v)}</span></bdi>`).join(', ');
+}

@@ -14,7 +14,7 @@ import { createEngine } from './engine.js';
 import { withTimeout } from './lib/http.js';
 import { createTracker } from './tracker.js';
 import { runBacktest, trackRecord } from './backtest.js';
-import { LEAGUES, SPORTS, POOLS } from './leagues.js';
+import { LEAGUES, SPORTS, POOLS, weightCaps } from './leagues.js';
 
 const cache = createCache({ dir: path.join(config.dataDir, 'cache') });
 const espn = createEspn(cache);
@@ -70,6 +70,7 @@ route('GET', '/api/meta', async () => ({
     apiFootball: { enabled: apiFootball.enabled, quota: apiFootball.quota, note: 'יחסי Bet365 לכדורגל' },
   },
   modelWeight: config.modelWeight,
+  weightCaps: weightCaps(),
   poolStatus: engine.poolStatus,
 }));
 

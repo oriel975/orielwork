@@ -56,6 +56,7 @@ test('model weight scales with sample size', async () => {
   assert.equal(modelWeight(0.3, { home: 30, away: 40 }, true, false, 0.05), 1, 'cap ignored without a market');
   const { POOLS } = await import('../server/leagues.js');
   assert.ok(POOLS.ncaab.maxModelWeight <= 0.05);
+  assert.ok(POOLS.soccer.maxModelWeight <= 0.05, 'soccer: market alone best on 3,133 games (4.12)');
   assert.ok(POOLS.nba.maxModelWeight <= 0.1, 'NBA capped (closing-line recheck 3.12)');
   assert.ok(POOLS.nfl.maxModelWeight == null, 'NFL uncapped (flat)');
 });
@@ -101,4 +102,15 @@ test('TheSportsDB round cache lifetime', async () => {
   assert.equal(roundTtl([ev(3, 'FT'), ev(4, 'FT')], now), 5 * DAY, 'recent finished round');
   assert.equal(roundTtl([ev(1, 'FT'), ev(1, 'NS')], now), 90000, 'round in progress');
   assert.equal(roundTtl([ev(-3, 'NS')], now), 30 * 60000, 'future round');
+});
+
+test('per-sport weight caps are exposed and described', async () => {
+  const { weightCaps, POOLS } = await import('../server/leagues.js');
+  const caps = weightCaps();
+  assert.equal(caps.soccer, POOLS.soccer.maxModelWeight);
+  assert.ok(!('eurobasket' in caps), 'uncapped pools are left out');
+  const { capsHtml } = await import('../public/lib.js');
+  const n = (name, x) => `<bdi>${name} <span class="num">${x}</span></bdi>`;
+  assert.equal(capsHtml({ ncaab: 0.05, nba: 0.1, soccer: 0.05 }), `${n('כדורגל', '5%')}, ${n('NBA', '10%')}, ${n('כדורסל מכללות', '5%')}`);
+  assert.equal(capsHtml(null), '');
 });

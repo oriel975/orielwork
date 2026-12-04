@@ -105,8 +105,13 @@ export const POOLS = {
   // NBA, rechecked 3.12 against DraftKings closing moneylines (ESPN pickcenter, walk-forward):
   // 290 games, log loss 0.5980 market alone, 0.5989 at 0.1, 0.6020 at 0.3 (the 44-game record that
   // favoured 0.3 did not hold). NFL, 130 games: flat (0.5906 / 0.5900 at 0.2 / 0.5902 at 0.3), uncapped.
+  // Soccer, rechecked 4.12 against DraftKings opening 1X2 lines (ESPN pickcenter; 3,133 games of 29
+  // ESPN competitions, walk-forward weekly over 16 weeks): log loss 0.9667 market alone, 0.9669 at 0.05,
+  // 0.9676 at 0.15, 0.9695 at 0.3; weight 0 best in both 8-week halves. By league the picture is noise
+  // (top 5 lean to the model, second divisions to the market), so one pool-wide cap, now 0.05.
+  // (Closing lines were checked for in-play leakage: 15 of 3,380 games moved > 15 points.)
   // Leagues without odds (the Israeli leagues) still use the model alone.
-  soccer: { model: 'goals', sport: 'soccer', halfLifeDays: 200, priorGames: 1, groupPrior: true, groupPriorGames: { 'isr.1': 3, 'isr.2': 3 }, levelHalfLifeDays: 30, dixonColes: false, maxModelWeight: 0.15 },
+  soccer: { model: 'goals', sport: 'soccer', halfLifeDays: 200, priorGames: 1, groupPrior: true, groupPriorGames: { 'isr.1': 3, 'isr.2': 3 }, levelHalfLifeDays: 30, dixonColes: false, maxModelWeight: 0.05 },
   nhl: { model: 'goals', sport: 'hockey', halfLifeDays: 150, priorGames: 6, maxModelWeight: 0.1 },
   mlb: { model: 'goals', sport: 'baseball', halfLifeDays: 120, priorGames: 10 },
   nba: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 4, maxModelWeight: 0.1 },
@@ -115,6 +120,12 @@ export const POOLS = {
   nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3 },
   ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2, maxModelWeight: 0.05 },
 };
+
+// Per-pool caps on the model's weight where odds exist ({ pool: cap }), shown in the app so the
+// "model weight" setting isn't read as the weight actually used.
+export function weightCaps() {
+  return Object.fromEntries(Object.entries(POOLS).filter(([, d]) => d.maxModelWeight != null).map(([k, d]) => [k, d.maxModelWeight]));
+}
 
 export function leaguesInPool(pool) {
   return LEAGUES.filter((l) => l.pool === pool);
