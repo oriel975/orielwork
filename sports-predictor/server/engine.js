@@ -33,6 +33,13 @@ export function expectedTotal(tauModel, tauMarket, fallback) {
   return tauMarket ?? tauModel ?? fallback;
 }
 
+// { home, draw, away } decimal prices from bestPrices(); null when no book quotes the game.
+export function pickOddsOf(best) {
+  const out = {};
+  for (const k of ['home', 'draw', 'away']) if (best?.[k]?.odds > 1) out[k] = best[k].odds;
+  return Object.keys(out).length ? out : null;
+}
+
 export function modelWeight(w, sample, hasModel, hasMarket, maxWeight = 1) {
   if (!hasMarket) return 1;
   if (!hasModel) return 0;
@@ -581,6 +588,8 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
         // totals / handicaps / both-to-score flags, settled by trackRecord() per market
         valueOther: (pr.value || []).filter((v) => v.ev > 0.03 && OTHER_MARKETS.includes(v.market)).slice(0, 3)
           .map((v) => ({ market: v.market, sel: v.sel, line: v.line, odds: v.odds, ev: v.ev, book: v.book, suspicious: !!v.suspicious })),
+        // best moneyline / 1X2 price per outcome at snapshot time, for the flat-stake record
+        odds: pickOddsOf(bestPrices(ev)),
         snapAt: new Date().toISOString(),
       };
       predLog.save();

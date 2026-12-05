@@ -110,6 +110,8 @@ export function trackRecord(log) {
   const groups = { model: emptyStats(), market: emptyStats(), fair: emptyStats() };
   const byLeague = new Map();
   const valueSim = { bets: 0, staked: 0, profit: 0 };
+  // 1 unit on our favourite in every game, at the best price logged with the snapshot (from 5.12.2026)
+  const flat = { bets: 0, wins: 0, profit: 0 };
   const sim = { clean: { bets: 0, profit: 0 }, suspicious: { bets: 0, profit: 0 } };
   const byMarket = {};
   const addMarket = (k, pnl, suspicious) => {
@@ -137,6 +139,12 @@ export function trackRecord(log) {
     }
     if (!byLeague.has(e.league)) byLeague.set(e.league, emptyStats());
     const fv = vec(e.fair);
+    if (fv && e.odds) {
+      const keys = three ? ['home', 'draw', 'away'] : ['home', 'away'];
+      const pick = fv.indexOf(Math.max(...fv));
+      const o = e.odds[keys[pick]];
+      if (o > 1) { flat.bets++; if (pick === outcome) { flat.wins++; flat.profit += o - 1; } else flat.profit -= 1; }
+    }
     if (fv) score(byLeague.get(e.league), fv, outcome, base);
     const gap = modelMarketGap(e);
     for (const v of e.value || []) {
@@ -156,6 +164,7 @@ export function trackRecord(log) {
     model: finalize(groups.model), market: finalize(groups.market), fair: finalize(groups.fair),
     leagues: [...byLeague.entries()].map(([k, s]) => ({ league: k, name: LEAGUE_BY_KEY.get(k)?.he || k, ...finalize(s) })).sort((a, b) => b.n - a.n),
     valueBets: { ...valueSim, roi: valueSim.staked ? valueSim.profit / valueSim.staked : null },
+    flatPick: { ...flat, roi: flat.bets ? flat.profit / flat.bets : null },
     // split by the rule the value list now uses (server/value.js)
     valueClean: { ...sim.clean, roi: sim.clean.bets ? sim.clean.profit / sim.clean.bets : null },
     valueSuspicious: { ...sim.suspicious, roi: sim.suspicious.bets ? sim.suspicious.profit / sim.suspicious.bets : null },

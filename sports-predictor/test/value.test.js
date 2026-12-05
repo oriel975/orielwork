@@ -58,3 +58,29 @@ test('track record settles flagged totals per market, including two-way draws', 
   assert.equal(r.valueByMarket.total.clean.bets, 1);
   assert.ok(Math.abs(r.valueByMarket['1x2'].profit - 2.5) < 1e-9);
 });
+
+test('track record: flat stake on our pick at the odds logged with the snapshot', () => {
+  const log = {
+    // soccer: pick home (0.5) at 2.1, home wins -> +1.1
+    a: { threeWay: true, fair: { home: 0.5, draw: 0.25, away: 0.25 }, odds: { home: 2.1, draw: 3.4, away: 3.6 }, result: { hs: 2, as: 0 } },
+    // basketball: pick away (0.7) at 1.4, home wins -> -1
+    b: { threeWay: false, fair: { home: 0.3, away: 0.7 }, odds: { home: 3.2, away: 1.4 }, result: { hs: 101, as: 99 } },
+    // no odds logged (older snapshot or a league without a book): not a bet
+    c: { threeWay: true, fair: { home: 0.6, draw: 0.2, away: 0.2 }, result: { hs: 1, as: 0 } },
+    // two-way tie: push, not a bet
+    d: { threeWay: false, fair: { home: 0.6, away: 0.4 }, odds: { home: 1.6, away: 2.4 }, result: { hs: 3, as: 3 } },
+  };
+  const r = trackRecord(log);
+  assert.equal(r.flatPick.bets, 2);
+  assert.equal(r.flatPick.wins, 1);
+  assert.ok(Math.abs(r.flatPick.profit - 0.1) < 1e-9);
+  assert.ok(Math.abs(r.flatPick.roi - 0.05) < 1e-9);
+  assert.equal(trackRecord({}).flatPick.roi, null);
+});
+
+test('pickOddsOf keeps decimal prices only', async () => {
+  const { pickOddsOf } = await import('../server/engine.js');
+  assert.deepEqual(pickOddsOf({ home: { odds: 1.8, book: 'DraftKings' }, away: { odds: 2.05, book: 'DraftKings' } }), { home: 1.8, away: 2.05 });
+  assert.equal(pickOddsOf({}), null);
+  assert.equal(pickOddsOf(null), null);
+});
