@@ -8,6 +8,9 @@ import { removeVig, overround, expectedValue, kelly, round } from './models/odds
 import { matchEvent, normalizeName } from './lib/names.js';
 import { mapLimit, withTimeout } from './lib/http.js';
 import { markSuspicious } from './value.js';
+import { createMl, openingLine, soccerMl } from './ml/index.js';
+import { scheduleIndex, restDiffOf } from './ml/features.js';
+import path from 'node:path';
 import { ymdUTC, extractSummary, normalizeEvent, setDone } from './providers/espn.js';
 
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -51,6 +54,14 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
   const eventIndex = new Map(); // id → last seen normalized event
   const liveHistory = new Map(); // id → [{t, label, home, draw, away}]
   const poolStatus = {};
+  // machine-learning layer (data/ml, trained by scripts/train-ml.mjs)
+  const ml = createMl(config.dataDir ? path.join(config.dataDir, 'ml') : null);
+  const schedules = new WeakMap(); // pool → last kick-off per team, for rest days
+  const scheduleOf = (pool) => {
+    if (!pool?.matches) return null;
+    if (!schedules.has(pool)) schedules.set(pool, scheduleIndex(pool.matches));
+    return schedules.get(pool);
+  };
 
   // ------------------------------------------------------------------ pools
   async function buildPool(key) {
@@ -207,8 +218,30 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
         cache.wrap(key, DAY, async () => lmk);
       }
     }
-    const wm = modelWeight(w, sample, !!em, !!lmk, POOLS[league.pool]?.maxModelWeight);
+    let wm = modelWeight(w, sample, !!em, !!lmk, POOLS[league.pool]?.maxModelWeight);
     if (!em && !lmk) return { kind: 'goals', unavailable: true, reason: pool ? 'אין נתונים לקבוצות' : 'המודל נטען…' };
+    const modelX = em ? G.matrix1x2(G.scoreMatrix(em.lh, em.la, { rho })) : null;
+
+    // Machine learning (soccer): learns from past games how far to move the market
+    // given our model, the line move since the opening price and rest days. Shown
+    // and logged next to the blend; it replaces the blend only once its rolling
+    // test has beaten the closing market ("adopted" in data/ml/soccer.json).
+    let mlOut = null;
+    const mlModel = sport === 'soccer' && mk && ev.state === 'pre' ? ml.get('soccer') : null;
+    if (mlModel) {
+      const sched = scheduleOf(pool);
+      mlOut = soccerMl(mlModel, {
+        market: mk, line: openingLine(collectBooks(ev)), modelProbs: modelX, sample: em?.sample,
+        restDiff: sched ? restDiffOf(sched, ev.home.key, ev.away.key, Date.parse(ev.start)) : null,
+      });
+      if (mlOut) {
+        mlOut.adopted = !!mlModel.adopted;
+        if (mlOut.adopted) {
+          lmk = G.invertMarket(mlOut, tot?.over != null ? tot : null, { rho, drawPossible: true });
+          wm = 0;
+        }
+      }
+    }
     const blend = (a, b) => Math.exp(wm * Math.log(a) + (1 - wm) * Math.log(b));
     const lh = em && lmk ? blend(em.lh, lmk.lh) : (em?.lh ?? lmk.lh);
     const la = em && lmk ? blend(em.la, lmk.la) : (em?.la ?? lmk.la);
@@ -216,7 +249,6 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     const otShare = (h, a) => 0.5 + 0.25 * (h - a) / (h + a);
     const twoWay = (x, h, a) => ({ home: x.home + x.draw * otShare(h, a), away: x.away + x.draw * (1 - otShare(h, a)) });
 
-    const modelX = em ? G.matrix1x2(G.scoreMatrix(em.lh, em.la, { rho })) : null;
     const preMatrix = G.scoreMatrix(lh, la, { rho });
     const fairX = G.matrix1x2(preMatrix);
 
@@ -237,7 +269,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     const out = {
       kind: 'goals', sport, threeWay: true,
       probs: { home: probs.home, draw: probs.draw, away: probs.away },
-      model: modelX, market: mk, fair: fairX,
+      model: modelX, market: mk, fair: fairX, ml: mlOut,
       twoWay: sport !== 'soccer' ? twoWay(probs, lh, la) : null,
       expected: markets.expected, lambda: { home: lh, away: la, modelHome: em?.lh, modelAway: em?.la, marketHome: lmk?.lh, marketAway: lmk?.la },
       weight: wm, sample, confidence: confidenceOf(sample, !!mk),
@@ -584,6 +616,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
         home: ev.home.name, away: ev.away.name, threeWay: pr.threeWay && ev.sport === 'soccer',
         model: pr.model, market: pr.market ? { home: pr.market.home, draw: pr.market.draw, away: pr.market.away } : null,
         fair: ev.sport === 'soccer' ? pr.fair : (pr.twoWay || pr.fair), confidence: pr.confidence,
+        ml: pr.ml ? { home: pr.ml.home, draw: pr.ml.draw, away: pr.ml.away, adopted: pr.ml.adopted } : null,
         value: (pr.value || []).filter((v) => v.ev > 0.03 && v.market === '1x2').slice(0, 3).map((v) => ({ sel: v.sel, odds: v.odds, ev: v.ev, book: v.book, suspicious: !!v.suspicious })),
         // totals / handicaps / both-to-score flags, settled by trackRecord() per market
         valueOther: (pr.value || []).filter((v) => v.ev > 0.03 && OTHER_MARKETS.includes(v.market)).slice(0, 3)
@@ -737,5 +770,5 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     return { pool: poolKey, params: poolParams(pool), teams: list, builtAt: new Date(pool.builtAt).toISOString() };
   }
 
-  return { listEvents, eventDetail, getPool, ratings, poolStatus, findEvent, selectLeagues, settlePending };
+  return { listEvents, eventDetail, getPool, ratings, poolStatus, findEvent, selectLeagues, settlePending, mlInfo: () => ml.info() };
 }

@@ -185,15 +185,16 @@ function compareHtml(ev, p, d) {
   if (!p?.probs) return '';
   const keys = p.threeWay ? ['home', 'draw', 'away'] : ['home', 'away'];
   const marketKeys = p.market && p.market.draw == null && p.threeWay ? null : keys;
-  const row = (label, x, note = '', ks = keys) => x ? `<tr><td><b>${label}</b> <span class="small muted">${note}</span></td>${keys.map((k) => `<td class="c num">${ks.includes(k) && x[k] != null ? pct(x[k], 1) : '–'}</td>`).join('')}</tr>` : '';
+  const row = (label, x, note = '', ks = keys) => x ? `<tr><td class="lbl"><b>${label}</b> <span class="small muted">${note}</span></td>${keys.map((k) => `<td class="c num">${ks.includes(k) && x[k] != null ? pct(x[k], 1) : '–'}</td>`).join('')}</tr>` : '';
   const two = p.kind === 'goals' && ev.sport !== 'soccer';
   return `<div class="panel"><h3>⚖️ השוואת הסתברויות <span class="sub">מודל סטטיסטי מול שוק ההימורים</span></h3>
     <div class="table-wrap"><table class="t">
       <thead><tr><th></th>${keys.map((k) => `<th class="c">${k === 'draw' ? 'X' : `${SEL[k]} · ${esc(teamLabel(ev, k))}`}</th>`).join('')}</tr></thead>
       <tbody>
         ${row('מודל סטטיסטי', p.model, p.kind === 'goals' ? '(Dixon-Coles)' : p.kind === 'points' ? '(דירוג התקפה/הגנה)' : '(דירוג עולמי)')}
-        ${p.market ? (two ? `<tr><td><b>שוק</b> <span class="small muted">(${esc(p.market.source)}, כולל הארכה)</span></td><td class="c num">${pct(p.market.home, 1)}</td><td class="c">–</td><td class="c num">${pct(p.market.away, 1)}</td></tr>` : row('שוק ללא עמלה', p.market, `(${esc(p.market.source)}${p.market.overround != null ? ` · עמלה ${pct(p.market.overround, 1)}` : ''})`, marketKeys || keys)) : ''}
+        ${p.market ? (two ? `<tr><td class="lbl"><b>שוק</b> <span class="small muted">(${esc(p.market.source)}, כולל הארכה)</span></td><td class="c num">${pct(p.market.home, 1)}</td><td class="c">–</td><td class="c num">${pct(p.market.away, 1)}</td></tr>` : row('שוק ללא עמלה', p.market, `(${esc(p.market.source)}${p.market.overround != null ? ` · עמלה ${pct(p.market.overround, 1)}` : ''})`, marketKeys || keys)) : ''}
         ${row('הוגן (משולב)', p.fair, `(משקל מודל ${pct(p.weight)})`)}
+        ${p.ml ? row('למידת מכונה', p.ml, p.ml.adopted ? '(בשימוש בתחזית)' : '(ניסיוני: מוצג ונמדד, עוד לא משפיע על התחזית)') : ''}
         ${ev.state === 'in' ? row('לייב – עכשיו', p.probs, '') : ''}
         ${d.extras?.predictor ? row('ESPN Predictor', { home: d.extras.predictor.home, draw: d.extras.predictor.draw, away: d.extras.predictor.away }) : ''}
         <tr><td><b>יחס הוגן</b></td>${keys.map((k) => `<td class="c num"><b>${fairOdds(p.probs[k])}</b></td>`).join('')}</tr>
@@ -341,7 +342,7 @@ function modelHtml(ev, p, d) {
     if (d.pool.params.rho != null) rows.push(['תיקון Dixon-Coles (ρ)', num(d.pool.params.rho)]);
   }
   return `<div class="panel"><h3>🔬 איך זה חושב</h3>
-    <table class="t"><tbody>${rows.map(([k, v]) => `<tr><td class="muted">${k}</td><td class="num">${v}</td></tr>`).join('')}</tbody></table>
+    <div class="table-wrap"><table class="t"><tbody>${rows.map(([k, v]) => `<tr><td class="muted">${k}</td><td class="num">${v}</td></tr>`).join('')}</tbody></table></div>
     <div class="small muted" style="margin-top:8px">${p.kind === 'goals' ? 'כוח התקפה/הגנה של כל קבוצה מחושב מכל המשחקים בשנה האחרונה (משקל גבוה יותר למשחקים אחרונים, כולל משחקי אירופה שמקשרים בין ליגות). בלייב: השערים הצפויים לזמן שנותר מחושבים לפי הדקה, התוצאה וכרטיסים אדומים, ומהם מטריצת תוצאות סופית.' : p.kind === 'points' ? 'דירוג התקפה/הגנה מחושב ברגרסיה על תוצאות העונה. התוצאה מתפלגת נורמלית סביב ההפרש הצפוי; בתיקו – הארכה. בלייב: ההפרש והשונות מצטמצמים לפי הזמן שנותר, והקצב בפועל משפיע על צפי הנקודות.' : 'הדירוג העולמי מומר לסיכוי שמירת הגשה, ומשם שרשרת מרקוב משחק→מערכה→משחק מלא, כולל מצב לייב.'}</div>
   </div>`;
 }

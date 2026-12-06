@@ -89,11 +89,17 @@ export async function renderModels(view) {
     <div class="notice">כאן רואים איך המודל היה מצליח בעבר. <b>Backtest</b> = כל שבוע המודל אומן רק על משחקים שקדמו לו וחזה את השבוע הבא. <b>Brier</b> נמוך יותר = טוב יותר. <b>Skill</b> חיובי = טוב יותר מניחוש לפי שכיחות (בית/תיקו/חוץ). גרף הכיול מראה אם "60%" שלנו באמת קורה ב-60% מהמקרים.</div>
     <div class="seg-tabs" style="margin:8px 0">${Object.entries(POOL_LABEL).map(([k, l]) => `<button class="${k === modelPool ? 'active' : ''}" data-pool="${k}">${l}</button>`).join('')}</div>
     <div id="bt"><div class="loading"><span class="spinner"></span>מריץ backtest (יכול לקחת כמה שניות)…</div></div>
+    <div class="section-title"><h2>🤖 למידת מכונה</h2><span class="sub">האם מודל לומד מדויק יותר מיחסי הסוכנויות?</span></div>
+    <div id="mlp"><div class="loading"><span class="spinner"></span></div></div>
     <div class="section-title"><h2>📋 תיעוד חי</h2><span class="sub">צילומי חיזוי לפני תחילת כל משחק, מול התוצאה האמיתית</span></div>
     <div id="tr"><div class="loading"><span class="spinner"></span></div></div>`;
   view.querySelectorAll('[data-pool]').forEach((b) => b.addEventListener('click', () => { modelPool = b.dataset.pool; renderModels(view); }));
   api(`/api/backtest/${modelPool}`).then((r) => { $('#bt').innerHTML = backtestHtml(r); }).catch((e) => { $('#bt').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
-  api('/api/track-record').then((r) => { $('#tr').innerHTML = trackHtml(r); }).catch((e) => { $('#tr').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
+  const meta = api('/api/meta').catch(() => null);
+  api('/api/track-record').then(async (r) => {
+    $('#tr').innerHTML = trackHtml(r);
+    $('#mlp').innerHTML = mlHtml((await meta)?.ml, r.mlSame);
+  }).catch((e) => { $('#tr').innerHTML = $('#mlp').innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
 }
 
 function metricsKpis(o, label) {
@@ -119,6 +125,31 @@ function backtestHtml(r) {
   <div class="panel table-wrap" style="margin-top:12px"><h3>לפי ליגה</h3><table class="t"><thead><tr><th>ליגה</th><th class="c">משחקים</th><th class="c">פגיעה</th><th class="c">Brier</th><th class="c">בסיס</th><th class="c">Skill</th></tr></thead><tbody>
     ${r.leagues.filter((l) => l.n >= 5).map((l) => `<tr><td>${esc(l.name)}</td><td class="c num">${l.n}</td><td class="c num">${pct(l.accuracy, 1)}</td><td class="c num">${num(l.brier, 3)}</td><td class="c num">${num(l.baselineBrier, 3)}</td><td class="c num ${l.skill > 0 ? 'pos' : 'neg'}">${signedPct(l.skill)}</td></tr>`).join('')}
   </tbody></table></div>`;
+}
+
+// Machine-learning layer: its rolling test on past games (data/ml/soccer.json)
+// and its live record on the same games as the market and the app's blend.
+function mlHtml(info, live) {
+  const s = info?.soccer;
+  if (!s) return '<div class="empty">מודל למידת המכונה עוד לא אומן על השרת הזה.</div>';
+  const t = s.test || {};
+  const ll = (v) => (v == null ? '–' : num(v, 4));
+  const dm = (d) => (d ? d.split('-').reverse().slice(0, 2).map(Number).join('.') : '');
+  // t: the gain over the market in standard errors; below 2 the difference is noise
+  const verdict = t.t == null ? { text: '–', cls: '' } : t.t >= 2 ? { text: 'טוב יותר', cls: 'pos' } : t.t <= -2 ? { text: 'גרוע יותר', cls: 'neg' } : { text: 'שווה לשוק', cls: '' };
+  const liveKpi = live?.n
+    ? `<div class="kpi"><div class="k">תיעוד חי · ${live.n} משחקים</div><div class="v num ${live.ml <= live.market ? 'pos' : 'neg'}">${ll(live.ml)}</div>
+        <div class="small muted num">LogLoss · שוק ${ll(live.market)} · האפליקציה ${ll(live.fair)}</div></div>`
+    : '<div class="kpi"><div class="k">תיעוד חי</div><div class="v">–</div><div class="small muted">נמדד מ-6.12 על כל משחק כדורגל עם יחסים</div></div>';
+  return `<div class="panel"><h3>⚽ כדורגל: רגרסיה לוגיסטית מעל יחסי השוק <span class="sub">${s.adopted ? 'בשימוש בתחזית' : 'ניסיוני: מוצג ונמדד, עוד לא משפיע על התחזית'}</span></h3>
+    <div class="small muted">המודל לומד מ-<span class="num">${s.games}</span> משחקי עבר עם יחסי DraftKings כמה להזיז את ההסתברות של השוק לפי המודל הסטטיסטי שלנו, תנועת הקו מאז הפתיחה וימי המנוחה של הקבוצות. כל שבוע במבחן אומן רק על משחקים שקדמו לו. הוא יחליף את התחזית רק אם יהיה מדויק יותר מיחסי הסגירה בשני חצאי המבחן ובפער ברור.</div>
+    <div class="kpis" style="margin-top:8px">
+      <div class="kpi"><div class="k">מבחן מתגלגל · <span class="num">${t.games ?? 0}</span> משחקים, מ-<span class="num">${dm(t.from)}</span> עד <span class="num">${dm(t.to)}</span></div><div class="v num">${ll(t.ml)}</div>
+        <div class="small muted">LogLoss, נמוך = טוב · שוק <span class="num">${ll(t.market)}</span> · האפליקציה <span class="num">${ll(t.app)}</span></div></div>
+      <div class="kpi"><div class="k">מול יחסי הסגירה</div><div class="v ${verdict.cls}">${verdict.text}</div>
+        <div class="small muted">הפרש <bdi class="num">${t.gain == null ? '–' : num(t.gain, 4)}</bdi> · <bdi class="num">t = ${t.t == null ? '–' : num(t.t, 2)}</bdi><br>נכנס לשימוש רק מ-t של <span class="num">2</span> ומעלה</div></div>
+      ${liveKpi}
+    </div></div>`;
 }
 
 function trackHtml(r) {

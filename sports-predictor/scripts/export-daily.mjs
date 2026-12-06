@@ -116,7 +116,7 @@ write('yesterday', yesterday, [{ label: 'תאריך', value: YESTERDAY }]);
 
 // --------------------------------------------------------- track record
 const tr = await get('/api/track-record');
-const GROUPS = [['model', 'מודל סטטיסטי'], ['market', 'שוק (ללא עמלה)'], ['fair', 'משולב – מה שהאפליקציה מציגה']];
+const GROUPS = [['model', 'מודל סטטיסטי'], ['market', 'שוק (ללא עמלה)'], ['fair', 'משולב – מה שהאפליקציה מציגה'], ['ml', 'למידת מכונה (ניסיוני, כדורגל)']];
 const record = GROUPS.filter(([k]) => tr[k]?.n).map(([k, label]) => ({
   group: label, games: tr[k].n, hitRate: Math.round(tr[k].accuracy * 1000) / 10, logloss: r3(tr[k].logloss), brier: r3(tr[k].brier),
 }));

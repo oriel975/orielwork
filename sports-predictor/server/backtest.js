@@ -107,7 +107,9 @@ export function settleBet(bet, hs, as) {
 // Track record of real snapshots taken before kick-off (model vs market vs blend).
 export function trackRecord(log) {
   const entries = Object.values(log).filter((e) => e.result && e.fair);
-  const groups = { model: emptyStats(), market: emptyStats(), fair: emptyStats() };
+  const groups = { model: emptyStats(), market: emptyStats(), fair: emptyStats(), ml: emptyStats() };
+  // machine learning (from 6.12.2026) against the market and the blend on the very same games
+  const mlSame = { n: 0, ml: 0, market: 0, fair: 0 };
   const byLeague = new Map();
   const valueSim = { bets: 0, staked: 0, profit: 0 };
   // 1 unit on our favourite in every game, at the best price logged with the snapshot (from 5.12.2026)
@@ -131,11 +133,21 @@ export function trackRecord(log) {
     const outcome = three ? (hs > as ? 0 : hs === as ? 1 : 2) : (hs > as ? 0 : 1);
     const vec = (p) => (!p ? null : three ? [p.home, p.draw, p.away] : [p.home, p.away]);
     const base = three ? [0.45, 0.27, 0.28] : [0.56, 0.44];
-    for (const k of ['model', 'market', 'fair']) {
+    const norm = (k) => {
       const v = vec(e[k]);
-      if (!v || v.some((x) => x == null || !Number.isFinite(x))) continue;
+      if (!v || v.some((x) => x == null || !Number.isFinite(x) || x < 0)) return null;
       const z = v.reduce((a, b) => a + b, 0);
-      score(groups[k], v.map((x) => x / z), outcome, base);
+      return v.map((x) => x / z);
+    };
+    for (const k of ['model', 'market', 'fair', 'ml']) {
+      const v = norm(k);
+      if (v) score(groups[k], v, outcome, base);
+    }
+    const [pm, pk, pf] = [norm('ml'), norm('market'), norm('fair')];
+    if (pm && pk && pf) {
+      mlSame.n++;
+      const ll = (p) => -Math.log(Math.max(1e-6, p[outcome]));
+      mlSame.ml += ll(pm); mlSame.market += ll(pk); mlSame.fair += ll(pf);
     }
     if (!byLeague.has(e.league)) byLeague.set(e.league, emptyStats());
     const fv = vec(e.fair);
@@ -162,7 +174,8 @@ export function trackRecord(log) {
   return {
     settled: entries.length,
     pending: Object.values(log).filter((e) => !e.result).length,
-    model: finalize(groups.model), market: finalize(groups.market), fair: finalize(groups.fair),
+    model: finalize(groups.model), market: finalize(groups.market), fair: finalize(groups.fair), ml: finalize(groups.ml),
+    mlSame: mlSame.n ? { n: mlSame.n, ml: mlSame.ml / mlSame.n, market: mlSame.market / mlSame.n, fair: mlSame.fair / mlSame.n } : { n: 0 },
     leagues: [...byLeague.entries()].map(([k, s]) => ({ league: k, name: LEAGUE_BY_KEY.get(k)?.he || k, ...finalize(s) })).sort((a, b) => b.n - a.n),
     valueBets: { ...valueSim, roi: valueSim.staked ? valueSim.profit / valueSim.staked : null },
     flatPick: { ...flat, roi: flat.bets ? flat.profit / flat.bets : null },

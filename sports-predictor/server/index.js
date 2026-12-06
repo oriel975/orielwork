@@ -71,6 +71,7 @@ route('GET', '/api/meta', async () => ({
   },
   modelWeight: config.modelWeight,
   weightCaps: weightCaps(),
+  ml: engine.mlInfo(),
   poolStatus: engine.poolStatus,
 }));
 
