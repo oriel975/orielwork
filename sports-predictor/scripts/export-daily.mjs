@@ -93,7 +93,7 @@ for (const [day, date] of [['היום', TODAY], ['מחר', TOMORROW]]) {
   }
 }
 value.sort((x, y) => y.ev - x.ev).splice(20);
-write('value', value, [{ label: 'סף', value: 'EV של 3% ומעלה, 20 הגבוהים, בלי מכללות בארה"ב; "חשוד" = EV מעל 15% או פער של יותר מ-15 נקודות בין המודל לשוק' }]);
+write('value', value, [{ label: 'סף', value: 'EV של 3% ומעלה, 20 הגבוהים, בלי מכללות בארה"ב; "חשוד" = EV מעל 15%, פער של יותר מ-15 נקודות בין המודל לשוק, או שהשוק זז נגד ההימור ב-5 נקודות ומעלה מאז הפתיחה' }]);
 
 // ------------------------------------------------------------ yesterday
 const log = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'predictions.json'), 'utf8'));

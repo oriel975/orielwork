@@ -152,7 +152,8 @@ export function trackRecord(log) {
       const pnl = idx === outcome ? v.odds - 1 : -1;
       valueSim.bets++; valueSim.staked += 1;
       valueSim.profit += pnl;
-      const sus = isSuspicious(v.ev, gap);
+      // flag logged with the snapshot (from 6.12, includes the line-move rule); older entries recomputed
+      const sus = v.suspicious ?? isSuspicious(v.ev, gap);
       const g = sim[sus ? 'suspicious' : 'clean'];
       g.bets++; g.profit += pnl;
       addMarket('1x2', pnl, sus);

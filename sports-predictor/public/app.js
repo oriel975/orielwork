@@ -286,7 +286,7 @@ async function renderValue() {
           const ev = { sport: r.sport, home: { short: r.home, name: r.home }, away: { short: r.away, name: r.away } };
           return `<tr class="click ${r.suspicious ? '' : 'hl'}" data-act="open" data-id="${esc(r.eventId)}">
             <td><div style="font-weight:600">${esc(r.match)}</div><div class="small muted">${esc(r.leagueName)} · ${timeOf(r.start, S.settings.tz)}</div></td>
-            <td>${esc(selName(r, ev))}${r.suspicious ? ' <span class="tag warn" title="המודל חולק על השוק ביותר מ-15 נקודות, או יתרון מעל 15%">חשוד</span>' : ''}</td>
+            <td>${esc(selName(r, ev))}${r.suspicious ? ' <span class="tag warn" title="המודל חולק על השוק ביותר מ-15 נקודות, יתרון מעל 15%, או שהשוק זז נגד ההימור ב-5 נקודות ומעלה מאז הפתיחה">חשוד</span>' : ''}</td>
             <td>${esc(r.book)}</td>
             <td class="c num"><b>${odds(r.odds)}</b></td>
             <td class="c num">${pct(r.p, 1)}</td>

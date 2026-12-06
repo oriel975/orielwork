@@ -173,10 +173,10 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
   function predict(ev, pool, { w = config.modelWeight, full = false } = {}) {
     const league = LEAGUE_BY_KEY.get(ev.league);
     try {
-      if (ev.sport === 'tennis') return markSuspicious(predictTennis(ev, league, { w, full }));
+      if (ev.sport === 'tennis') return markSuspicious(predictTennis(ev, league, { w, full }), collectBooks(ev));
       const def = POOLS[league.pool];
       if (!def) return null;
-      return markSuspicious(def.model === 'goals' ? predictGoals(ev, league, pool, { w, full }) : predictPoints(ev, league, pool, { w, full }));
+      return markSuspicious(def.model === 'goals' ? predictGoals(ev, league, pool, { w, full }) : predictPoints(ev, league, pool, { w, full }), collectBooks(ev));
     } catch (e) {
       return { error: e.message };
     }
@@ -584,7 +584,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
         home: ev.home.name, away: ev.away.name, threeWay: pr.threeWay && ev.sport === 'soccer',
         model: pr.model, market: pr.market ? { home: pr.market.home, draw: pr.market.draw, away: pr.market.away } : null,
         fair: ev.sport === 'soccer' ? pr.fair : (pr.twoWay || pr.fair), confidence: pr.confidence,
-        value: (pr.value || []).filter((v) => v.ev > 0.03 && v.market === '1x2').slice(0, 3).map((v) => ({ sel: v.sel, odds: v.odds, ev: v.ev, book: v.book })),
+        value: (pr.value || []).filter((v) => v.ev > 0.03 && v.market === '1x2').slice(0, 3).map((v) => ({ sel: v.sel, odds: v.odds, ev: v.ev, book: v.book, suspicious: !!v.suspicious })),
         // totals / handicaps / both-to-score flags, settled by trackRecord() per market
         valueOther: (pr.value || []).filter((v) => v.ev > 0.03 && OTHER_MARKETS.includes(v.market)).slice(0, 3)
           .map((v) => ({ market: v.market, sel: v.sel, line: v.line, odds: v.odds, ev: v.ev, book: v.book, suspicious: !!v.suspicious })),

@@ -84,3 +84,36 @@ test('pickOddsOf keeps decimal prices only', async () => {
   assert.equal(pickOddsOf({}), null);
   assert.equal(pickOddsOf(null), null);
 });
+
+test('market move since the opening line marks value against the move as suspicious', async () => {
+  const { marketMove, markSuspicious, SUSPICIOUS_MOVE } = await import('../server/value.js');
+  // Denver - Miami, 6.12.2026: moneyline 1.20 / 4.80 at the open, 1.065 / 9.9 later (news the model lacks)
+  const books = [{ book: 'DraftKings', h2h: { home: 1.065, away: 9.9 }, h2hOpen: { home: 1.2, away: 4.8 } }];
+  const mv = marketMove(books);
+  assert.ok(mv.away < -SUSPICIOUS_MOVE && mv.home > SUSPICIOUS_MOVE, JSON.stringify(mv));
+  const pred = {
+    model: { home: 0.8, away: 0.2 }, market: { home: 0.93, away: 0.07 },
+    value: [
+      { market: 'spread', sel: 'away', line: -16.5, odds: 2.02, ev: 0.106 }, // with Miami: against the move
+      { market: '1x2', sel: 'home', odds: 1.065, ev: 0.04 }, // with the move
+      { market: 'total', sel: 'under', line: 36.5, odds: 1.88, ev: 0.04 }, // not a side bet
+    ],
+  };
+  markSuspicious(pred, books);
+  assert.deepEqual(pred.value.map((v) => v.suspicious), [true, false, false]);
+  // no opening prices (other books, older feeds): the rule does not apply
+  assert.equal(marketMove([{ book: 'X', h2h: { home: 1.5, away: 2.6 } }]), null);
+  // three-way: de-vigged per outcome
+  const m3 = marketMove([{ book: 'DK', h2h: { home: 2.6, draw: 3.2, away: 2.8 }, h2hOpen: { home: 2.0, draw: 3.4, away: 3.8 } }]);
+  assert.ok(m3.home < -0.05 && m3.away > 0.05 && Math.abs(m3.draw) < 0.03, JSON.stringify(m3));
+});
+
+test('track record keeps the suspicious flag logged with a 1X2 value bet', () => {
+  const log = {
+    a: { threeWay: true, fair: { home: 0.5, draw: 0.25, away: 0.25 }, model: { home: 0.5, draw: 0.25, away: 0.25 }, market: { home: 0.5, draw: 0.25, away: 0.25 },
+      result: { hs: 0, as: 1 }, value: [{ sel: 'home', odds: 2.2, ev: 0.06, suspicious: true }] },
+  };
+  const r = trackRecord(log);
+  assert.equal(r.valueSuspicious.bets, 1);
+  assert.equal(r.valueClean.bets, 0);
+});
