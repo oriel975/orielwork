@@ -55,7 +55,7 @@ export function runBacktest(pool, { days = 56, stepDays = 7, now = Date.now(), g
     weeks++;
     const model = goals
       ? G.fitGoals(train, { halfLifeDays: pool.def.halfLifeDays, priorGames: pool.def.priorGames, groupPriorGames: pool.def.groupPriorGames, levelHalfLifeDays: pool.def.levelHalfLifeDays, now: ws, iterations: 40, groups: groupPrior ? G.teamGroups(train) : null })
-      : P.fitPoints(train, { halfLifeDays: pool.def.halfLifeDays, ridgeGames: pool.def.ridgeGames, now: ws, iterations: 50 });
+      : P.fitPoints(train, { halfLifeDays: pool.def.halfLifeDays, ridgeGames: pool.def.ridgeGames, now: ws, iterations: 50, groups: groupPrior ? G.teamGroups(train) : null });
     // base rates from the training window
     const recent = train.slice(-1500);
     const hw = recent.filter((m) => m.hs > m.as).length / recent.length;

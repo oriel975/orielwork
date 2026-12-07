@@ -12,7 +12,10 @@ export function normCdf(x) {
   return x >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
 }
 
-export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = Date.now(), iterations = 80 } = {}) {
+// groups (optional): team → league (G.teamGroups). Each team is then shrunk towards
+// its own league's level instead of the pool average, so a domestic league that is
+// weaker than the European cups it shares a pool with is not pulled up to their level.
+export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = Date.now(), iterations = 80, groups = null } = {}) {
   const xi = Math.log(2) / halfLifeDays;
   const rows = [];
   for (const m of matches) {
@@ -49,7 +52,9 @@ export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = D
       add(sum, r.h, r.w * (r.hs - base - hA + ta.def)); add(wsum, r.h, r.w);
       add(sum, r.a, r.w * (r.as - base + hA + th.def)); add(wsum, r.a, r.w);
     }
-    for (const [k, t] of teams) t.off = (sum.get(k) || 0) / ((wsum.get(k) || 0) + lam);
+    const gOff = groupMeans(teams, groups, 'off', wsum);
+    for (const [k, t] of teams) t.off = ((sum.get(k) || 0) + lam * (gOff?.get(groups.get(k)) ?? 0)) / ((wsum.get(k) || 0) + lam);
+    if (groups) center(teams, 'off', wsum);
     // defence
     sum.clear(); wsum.clear();
     for (const r of rows) {
@@ -58,7 +63,9 @@ export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = D
       add(sum, r.h, r.w * (base - hA + ta.off - r.as)); add(wsum, r.h, r.w);
       add(sum, r.a, r.w * (base + hA + th.off - r.hs)); add(wsum, r.a, r.w);
     }
-    for (const [k, t] of teams) t.def = (sum.get(k) || 0) / ((wsum.get(k) || 0) + lam);
+    const gDef = groupMeans(teams, groups, 'def', wsum);
+    for (const [k, t] of teams) t.def = ((sum.get(k) || 0) + lam * (gDef?.get(groups.get(k)) ?? 0)) / ((wsum.get(k) || 0) + lam);
+    if (groups) center(teams, 'def', wsum);
     // base
     let bn = 0;
     for (const r of rows) {
@@ -78,6 +85,30 @@ export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = D
   const sigmaM = Math.sqrt(rm / W) * 1.04;
   const sigmaT = Math.sqrt(rt / W) * 1.04;
   return { teams, base, home, sigmaM, sigmaT, n: rows.length };
+}
+
+// Mean rating per group, weighted by each team's (time-weighted) games.
+function groupMeans(teams, groups, key, wsum) {
+  if (!groups) return null;
+  const s = new Map(), w = new Map();
+  for (const [k, t] of teams) {
+    const g = groups.get(k);
+    const n = wsum.get(k) || 0;
+    if (!g || !n) continue;
+    s.set(g, (s.get(g) || 0) + t[key] * n);
+    w.set(g, (w.get(g) || 0) + n);
+  }
+  const out = new Map();
+  for (const [g, v] of s) out.set(g, v / w.get(g));
+  return out;
+}
+
+// Keep the game-weighted mean rating at 0 (the overall level lives in `base`).
+function center(teams, key, wsum) {
+  let s = 0, w = 0;
+  for (const [k, t] of teams) { const n = wsum.get(k) || 0; s += t[key] * n; w += n; }
+  if (!w) return;
+  for (const t of teams.values()) t[key] -= s / w;
 }
 
 export function expectedPoints(model, home, away, { neutral = false } = {}) {

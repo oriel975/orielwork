@@ -83,7 +83,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     const now = Date.now();
     const model = def.model === 'goals'
       ? G.fitGoals(matches, { halfLifeDays: def.halfLifeDays, priorGames: def.priorGames, groupPriorGames: def.groupPriorGames, levelHalfLifeDays: def.levelHalfLifeDays, now, groups: def.groupPrior ? G.teamGroups(matches) : null })
-      : P.fitPoints(matches, { halfLifeDays: def.halfLifeDays, ridgeGames: def.ridgeGames, now });
+      : P.fitPoints(matches, { halfLifeDays: def.halfLifeDays, ridgeGames: def.ridgeGames, now, groups: def.groupPrior ? G.teamGroups(matches) : null });
     const byTeam = new Map();
     const names = new Map();
     for (const m of matches) {

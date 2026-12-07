@@ -225,3 +225,27 @@ test('league catalogue: unique keys, second divisions feed the football pool', a
   for (const k of ['ger.2', 'esp.2', 'ita.2', 'fra.2', 'eng.2']) assert.ok(pool.has(k), k);
   for (const l of leaguesInPool('soccer')) assert.ok(l.espn || l.tsdbId, `${l.key} has no data source`);
 });
+
+test('fitPoints: a league-level prior keeps a weaker domestic league at its own level', async () => {
+  const { teamGroups } = await import('../server/models/goals.js');
+  const DAY = 86400000, now = Date.UTC(2026, 11, 1);
+  // strong league A (strength 0 ± 2) and weaker league B (strength -10 ± 2); A1 and A2 also play in B
+  const str = { A1: 2, A2: 1, A3: 0, A4: 0, A5: -1, A6: -2, B1: -8, B2: -9, B3: -10, B4: -10, B5: -11, B6: -12 };
+  const matches = [];
+  let t = now - 60 * DAY;
+  const game = (h, a, league) => {
+    const d = (str[h] - str[a]) / 2;
+    matches.push({ home: h, away: a, hs: 85 + 1.5 + d, as: 85 - 1.5 - d, t: (t += DAY / 4), league });
+  };
+  const A = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'], B = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
+  for (const h of A) for (const a of A) if (h !== a) game(h, a, 'lgA');
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) game(B[i], B[j], 'lgB');
+  for (const b of B) { game(b, 'A1', 'lgB'); game('A2', b, 'lgB'); }
+  const margin = (m) => { const e = expectedPoints(m, 'B3', 'A4', { neutral: true }); return e.ph - e.pa; };
+  const plain = fitPoints(matches, { now, ridgeGames: 4 });
+  const grouped = fitPoints(matches, { now, ridgeGames: 4, groups: teamGroups(matches) });
+  const truth = str.B3 - str.A4; // -10
+  assert.ok(Math.abs(margin(grouped) - truth) < Math.abs(margin(plain) - truth), `${margin(grouped)} vs ${margin(plain)}`);
+  assert.ok(Math.abs(margin(grouped) - truth) < 2.5, `grouped margin ${margin(grouped)}`);
+  assert.equal(teamGroups(matches).get('A1'), 'lgA');
+});

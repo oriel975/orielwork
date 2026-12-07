@@ -116,7 +116,11 @@ export const POOLS = {
   mlb: { model: 'goals', sport: 'baseball', halfLifeDays: 120, priorGames: 10 },
   nba: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 4, maxModelWeight: 0.1 },
   ncaab: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 3, maxModelWeight: 0.05 },
-  eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3 },
+  // groupPrior: each team shrinks towards its own league's level, not the pool average (mostly
+  // EuroLeague/EuroCup clubs). Without it, Israeli league teams with ~7 games were rated close to
+  // EuroLeague level (Ashdod 54% at home to Maccabi Tel Aviv, 7.12.2026). Walk-forward, 245 games
+  // (7.12.2026): log loss 0.6225 -> 0.6142, Israeli league 0.548 -> 0.520 (32 games).
+  eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3, groupPrior: true },
   nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3 },
   ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2, maxModelWeight: 0.05 },
 };
