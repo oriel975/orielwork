@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { americanToDecimal, parseOdds, removeVig, kelly, expectedValue, overround } from '../server/models/odds.js';
-import { scoreMatrix, matrix1x2, matrixMarkets, fitGoals, expectedGoals, invertMarket, soccerRemainingShare, liveGoalRates } from '../server/models/goals.js';
+import { scoreMatrix, matrix1x2, matrixTotal, matrixMarkets, fitGoals, expectedGoals, invertMarket, fitFactors, applyFactors, soccerRemainingShare, liveGoalRates } from '../server/models/goals.js';
 import { fitPoints, expectedPoints, pointsMarkets, marginFromWinProb } from '../server/models/points.js';
 import { tennisPrediction, matchWin } from '../server/models/tennis.js';
 
@@ -76,6 +76,41 @@ test('market inversion reproduces probabilities', () => {
   const r = matrix1x2(scoreMatrix(fit.lh, fit.la, { rho: -0.05 }));
   close(r.home, 0.55, 0.02);
   close(r.draw, 0.25, 0.02);
+});
+
+test('market-fit correction reproduces the book 1X2 and total exactly', () => {
+  // a draw-heavy book: the two-number inversion cannot hit both draw and total
+  const target = { home: 0.36, draw: 0.3, away: 0.34 };
+  const total = { line: 2.5, over: 0.45 };
+  const fit = invertMarket(target, total, { rho: -0.05 });
+  const base = scoreMatrix(fit.lh, fit.la, { rho: -0.05 });
+  const raw = matrix1x2(base);
+  assert.ok(Math.abs(raw.draw - 0.3) > 0.005, 'inversion alone misses the draw');
+  const fix = fitFactors(base, target, total);
+  const m = applyFactors(base, fix);
+  const r = matrix1x2(m);
+  close(r.home, 0.36, 1e-4);
+  close(r.draw, 0.3, 1e-4);
+  close(r.away, 0.34, 1e-4);
+  close(matrixTotal(m, 2.5).over, 0.45, 1e-4);
+  // the same correction on a shifted (model-blended) matrix keeps it a distribution
+  // and moves it the same way: more draws than the uncorrected blend
+  const blend = scoreMatrix(fit.lh * 1.05, fit.la * 0.97, { rho: -0.05 });
+  const fixed = applyFactors(blend, fix);
+  close(fixed.flat().reduce((a, b) => a + b, 0), 1, 1e-9);
+  assert.ok(matrix1x2(fixed).draw > matrix1x2(blend).draw);
+  assert.ok(matrix1x2(fixed).home > r.home - 0.05);
+});
+
+test('market-fit correction: 1X2 only on whole lines, nothing without a draw price', () => {
+  const target = { home: 0.5, draw: 0.27, away: 0.23 };
+  const base = scoreMatrix(1.5, 1.0, { rho: -0.05 });
+  const fix = fitFactors(base, target, { line: 2, over: 0.5 });
+  assert.equal(fix.line, null);
+  const r = matrix1x2(applyFactors(base, fix));
+  close(r.draw, 0.27, 1e-6);
+  assert.equal(fitFactors(base, { home: 0.6, away: 0.4 }, null), null);
+  assert.equal(applyFactors(base, null), base);
 });
 
 test('soccer remaining share', () => {

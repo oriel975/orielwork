@@ -321,6 +321,59 @@ export function invertMarket(target, total, { rho = -0.05, drawPossible = true }
 }
 
 // ---------------------------------------------------------------------------
+// Market-fit correction. Two expected-goal numbers cannot reproduce a book's
+// 1X2 and its total at once, so the inversion above shades the market: on 588
+// logged soccer games the fair draw ran 0.7 pts under the market's (up to 3 pts
+// in a game), and on the 544 settled ones the fair price lost 0.0045 log loss to
+// the market (t = 2.0) while the model's own weight is capped at 5%.
+// fitFactors rakes the inverted matrix (scaling the home/draw/away cells, then
+// over/under, in turn) until it matches the target, and returns one factor per
+// (result, over/under) cell group. applyFactors puts the same correction on
+// another matrix (the model–market blend), so with no model weight the fair
+// prices are the market's own and the model only moves them from there.
+// ---------------------------------------------------------------------------
+const resultClass = (i, j) => (i > j ? 0 : i === j ? 1 : 2);
+const totalClass = (i, j, line) => (line != null && i + j < line ? 1 : 0);
+
+export function fitFactors(m, target, total, { iterations = 60, clamp = [0.5, 2] } = {}) {
+  const tr = [target?.home, target?.draw, target?.away];
+  if (tr.some((x) => !(x > 0))) return null;
+  const z = tr[0] + tr[1] + tr[2];
+  for (let r = 0; r < 3; r++) tr[r] /= z;
+  // only half lines: whole and quarter lines have pushes the book's price leaves out
+  const line = total && Number.isFinite(total.line) && Math.abs((total.line % 1) - 0.5) < 1e-9
+    && total.over > 0 && total.over < 1 ? total.line : null;
+  const tt = line != null ? [total.over, 1 - total.over] : null;
+  const F = [[1, 1], [1, 1], [1, 1]];
+  for (let it = 0; it < iterations; it++) {
+    const mr = [0, 0, 0];
+    eachCell(m, (i, j, p) => { const r = resultClass(i, j); mr[r] += p * F[r][totalClass(i, j, line)]; });
+    for (let r = 0; r < 3; r++) if (mr[r] > 1e-12) for (let t = 0; t < 2; t++) F[r][t] *= tr[r] / mr[r];
+    if (!tt) break; // one pass is exact when only the 1X2 is matched
+    const mt = [0, 0];
+    eachCell(m, (i, j, p) => { const t = totalClass(i, j, line); mt[t] += p * F[resultClass(i, j)][t]; });
+    for (let t = 0; t < 2; t++) if (mt[t] > 1e-12) for (let r = 0; r < 3; r++) F[r][t] *= tt[t] / mt[t];
+    if (mr.every((x, r) => Math.abs(x - tr[r]) < 1e-7)) break;
+  }
+  for (const row of F) for (let t = 0; t < 2; t++) row[t] = Math.min(clamp[1], Math.max(clamp[0], row[t]));
+  return { F, line };
+}
+
+export function applyFactors(m, fix) {
+  if (!fix) return m;
+  const out = m.map((row) => row.slice());
+  let total = 0;
+  for (let i = 0; i < out.length; i++) {
+    for (let j = 0; j < out[i].length; j++) {
+      out[i][j] *= fix.F[resultClass(i, j)][totalClass(i, j, fix.line)];
+      total += out[i][j];
+    }
+  }
+  if (total > 0) for (const row of out) for (let j = 0; j < row.length; j++) row[j] /= total;
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 // In-play: share of a match's expected goals still to come.
 // ---------------------------------------------------------------------------
 // Soccer goal intensity rises through a match (≈45% of goals in the 1st half).

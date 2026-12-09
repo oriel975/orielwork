@@ -249,7 +249,13 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     const otShare = (h, a) => 0.5 + 0.25 * (h - a) / (h + a);
     const twoWay = (x, h, a) => ({ home: x.home + x.draw * otShare(h, a), away: x.away + x.draw * (1 - otShare(h, a)) });
 
-    const preMatrix = G.scoreMatrix(lh, la, { rho });
+    // Correct the blend by the inversion's own miss, so the market's part of it is
+    // the book's actual 1X2 and total (server/models/goals.js, fitFactors).
+    const target = mlOut?.adopted ? mlOut : mk;
+    const fix = threeWayMarket && lmk && target?.draw != null
+      ? G.fitFactors(G.scoreMatrix(lmk.lh, lmk.la, { rho }), target, tot?.over != null ? tot : null)
+      : null;
+    const preMatrix = G.applyFactors(G.scoreMatrix(lh, la, { rho }), fix);
     const fairX = G.matrix1x2(preMatrix);
 
     let liveInfo = null, matrix = preMatrix, rates = null;
