@@ -58938,7 +58938,12 @@
    "draw": 4,
    "away": 2.95
   },
-  "snapAt": "2026-12-08T05:51:43.476Z"
+  "snapAt": "2026-12-08T05:51:43.476Z",
+  "result": {
+   "hs": 3,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~uefa.champions~401915372": {
   "id": "espn~uefa.champions~401915372",
@@ -58977,7 +58982,12 @@
    "draw": 8.5,
    "away": 13
   },
-  "snapAt": "2026-12-08T05:51:43.476Z"
+  "snapAt": "2026-12-08T05:51:43.476Z",
+  "result": {
+   "hs": 4,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~ita.2~401899507": {
   "id": "espn~ita.2~401899507",
@@ -59016,7 +59026,12 @@
    "draw": 4.2,
    "away": 6
   },
-  "snapAt": "2026-12-08T05:51:43.480Z"
+  "snapAt": "2026-12-08T05:51:43.480Z",
+  "result": {
+   "hs": 3,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~ita.2~401899506": {
   "id": "espn~ita.2~401899506",
@@ -59055,7 +59070,12 @@
    "draw": 3.1,
    "away": 2.7
   },
-  "snapAt": "2026-12-08T05:51:43.480Z"
+  "snapAt": "2026-12-08T05:51:43.480Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": null
+  }
  },
  "espn~ita.2~401899502": {
   "id": "espn~ita.2~401899502",
@@ -59094,7 +59114,12 @@
    "draw": 3.55,
    "away": 2.1
   },
-  "snapAt": "2026-12-08T05:51:43.481Z"
+  "snapAt": "2026-12-08T05:51:43.481Z",
+  "result": {
+   "hs": 1,
+   "as": 4,
+   "winner": null
+  }
  },
  "espn~ita.2~401899508": {
   "id": "espn~ita.2~401899508",
@@ -59133,7 +59158,12 @@
    "draw": 3.75,
    "away": 4.3
   },
-  "snapAt": "2026-12-08T05:51:43.481Z"
+  "snapAt": "2026-12-08T05:51:43.481Z",
+  "result": {
+   "hs": 3,
+   "as": 3,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588511": {
   "id": "tsdb~eurocup~2588511",
@@ -60208,7 +60238,12 @@
    "draw": 3.55,
    "away": 2.6
   },
-  "snapAt": "2026-12-08T05:51:43.476Z"
+  "snapAt": "2026-12-08T05:51:43.476Z",
+  "result": {
+   "hs": 3,
+   "as": 3,
+   "winner": null
+  }
  },
  "espn~uefa.champions~401915288": {
   "id": "espn~uefa.champions~401915288",
@@ -60247,7 +60282,12 @@
    "draw": 4.8,
    "away": 5.75
   },
-  "snapAt": "2026-12-08T05:51:43.477Z"
+  "snapAt": "2026-12-08T05:51:43.477Z",
+  "result": {
+   "hs": 0,
+   "as": 0,
+   "winner": null
+  }
  },
  "espn~uefa.champions~401915286": {
   "id": "espn~uefa.champions~401915286",
@@ -60286,7 +60326,12 @@
    "draw": 4,
    "away": 1.9090909090909092
   },
-  "snapAt": "2026-12-08T05:51:43.477Z"
+  "snapAt": "2026-12-08T05:51:43.477Z",
+  "result": {
+   "hs": 1,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~uefa.champions~401915285": {
   "id": "espn~uefa.champions~401915285",
@@ -60325,7 +60370,12 @@
    "draw": 4.3,
    "away": 3.35
   },
-  "snapAt": "2026-12-08T05:51:43.477Z"
+  "snapAt": "2026-12-08T05:51:43.477Z",
+  "result": {
+   "hs": 2,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~uefa.champions~401915284": {
   "id": "espn~uefa.champions~401915284",
@@ -60364,7 +60414,12 @@
    "draw": 8,
    "away": 12
   },
-  "snapAt": "2026-12-08T05:51:43.478Z"
+  "snapAt": "2026-12-08T05:51:43.478Z",
+  "result": {
+   "hs": 3,
+   "as": 5,
+   "winner": null
+  }
  },
  "espn~uefa.champions~401915371": {
   "id": "espn~uefa.champions~401915371",
@@ -60403,7 +60458,12 @@
    "draw": 4.2,
    "away": 3.3
   },
-  "snapAt": "2026-12-08T05:51:43.479Z"
+  "snapAt": "2026-12-08T05:51:43.479Z",
+  "result": {
+   "hs": 1,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~uefa.champions~401915287": {
   "id": "espn~uefa.champions~401915287",
@@ -60442,7 +60502,12 @@
    "draw": 4.3,
    "away": 3.8
   },
-  "snapAt": "2026-12-08T05:51:43.479Z"
+  "snapAt": "2026-12-08T05:51:43.479Z",
+  "result": {
+   "hs": 2,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~eng.2~401880111": {
   "id": "espn~eng.2~401880111",
@@ -60481,7 +60546,12 @@
    "draw": 3.7,
    "away": 2.1
   },
-  "snapAt": "2026-12-08T05:51:43.479Z"
+  "snapAt": "2026-12-08T05:51:43.479Z",
+  "result": {
+   "hs": 2,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~eng.2~401880110": {
   "id": "espn~eng.2~401880110",
@@ -60520,7 +60590,12 @@
    "draw": 3.4,
    "away": 2.85
   },
-  "snapAt": "2026-12-08T05:51:43.479Z"
+  "snapAt": "2026-12-08T05:51:43.479Z",
+  "result": {
+   "hs": 2,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~eng.2~401880109": {
   "id": "espn~eng.2~401880109",
@@ -60559,7 +60634,12 @@
    "draw": 3.45,
    "away": 2.25
   },
-  "snapAt": "2026-12-08T05:51:43.479Z"
+  "snapAt": "2026-12-08T05:51:43.479Z",
+  "result": {
+   "hs": 0,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~eng.2~401880108": {
   "id": "espn~eng.2~401880108",
@@ -60598,7 +60678,12 @@
    "draw": 4.3,
    "away": 4.9
   },
-  "snapAt": "2026-12-08T05:51:43.479Z"
+  "snapAt": "2026-12-08T05:51:43.479Z",
+  "result": {
+   "hs": 1,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~eng.2~401880107": {
   "id": "espn~eng.2~401880107",
@@ -60637,7 +60722,12 @@
    "draw": 4.3,
    "away": 4.7
   },
-  "snapAt": "2026-12-08T05:51:43.480Z"
+  "snapAt": "2026-12-08T05:51:43.480Z",
+  "result": {
+   "hs": 1,
+   "as": 1,
+   "winner": null
+  }
  },
  "espn~eng.2~401880105": {
   "id": "espn~eng.2~401880105",
@@ -60676,7 +60766,12 @@
    "draw": 3.75,
    "away": 4.6
   },
-  "snapAt": "2026-12-08T05:51:43.480Z"
+  "snapAt": "2026-12-08T05:51:43.480Z",
+  "result": {
+   "hs": 2,
+   "as": 0,
+   "winner": null
+  }
  },
  "espn~eng.2~401880112": {
   "id": "espn~eng.2~401880112",
@@ -60715,7 +60810,12 @@
    "draw": 4.7,
    "away": 6.5
   },
-  "snapAt": "2026-12-08T05:51:43.480Z"
+  "snapAt": "2026-12-08T05:51:43.480Z",
+  "result": {
+   "hs": 3,
+   "as": 3,
+   "winner": null
+  }
  },
  "espn~eng.2~401880106": {
   "id": "espn~eng.2~401880106",
@@ -60754,7 +60854,12 @@
    "draw": 3.65,
    "away": 2.85
   },
-  "snapAt": "2026-12-08T05:51:43.480Z"
+  "snapAt": "2026-12-08T05:51:43.480Z",
+  "result": {
+   "hs": 0,
+   "as": 2,
+   "winner": null
+  }
  },
  "espn~ita.2~401899500": {
   "id": "espn~ita.2~401899500",
@@ -60793,7 +60898,12 @@
    "draw": 3.35,
    "away": 2.1
   },
-  "snapAt": "2026-12-08T05:51:43.481Z"
+  "snapAt": "2026-12-08T05:51:43.481Z",
+  "result": {
+   "hs": 1,
+   "as": 0,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588509": {
   "id": "tsdb~eurocup~2588509",
