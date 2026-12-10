@@ -50,6 +50,20 @@ export function modelWeight(w, sample, hasModel, hasMarket, maxWeight = 1) {
   return Math.min(clampW(maxWeight ?? 1), clampW(w) * Math.min(1, n / FULL_SAMPLE));
 }
 
+// Expected home margin from the model and the market, blended as win probabilities
+// against the de-vigged moneyline (blending margins instead would let a misfit sigma
+// create phantom underdog value). muSpread: the book's own spread, when it agrees with
+// its moneyline (an implied sigma exists); the margin is then anchored on it and the
+// model moves it only by the shift it makes at the same sigma. Without the anchor a big
+// favourite's moneyline past the 99.5% clamp pulled the margin under the spread
+// (1.5-3 pts at -27.5) and showed phantom value on the underdog: 4 such NCAA bets
+// (+27.5 to +30.5, EV 5-9.5%) all lost, by 4-7 pts beyond the line (10.12.2026).
+export function fairMargin({ pModel, pMarket, wm, sigma, muSpread = null }) {
+  const pFair = sigmoid(wm * logit(clampP(pModel)) + (1 - wm) * logit(clampP(pMarket)));
+  const mu = P.marginFromWinProb(pFair, sigma);
+  return muSpread == null ? mu : muSpread + mu - P.marginFromWinProb(clampP(pMarket), sigma);
+}
+
 export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog, config }) {
   const eventIndex = new Map(); // id → last seen normalized event
   const liveHistory = new Map(); // id → [{t, label, home, draw, away}]
@@ -367,8 +381,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     if (modelMk && mk) {
       // Blend win probabilities against the de-vigged moneyline, then derive the margin.
       // Blending margins instead would let a misfit sigma create phantom underdog value.
-      const pFair = sigmoid(wm * logit(clampP(modelMk.moneyline.home)) + (1 - wm) * logit(clampP(mk.home)));
-      mu = P.marginFromWinProb(pFair, sigma);
+      mu = fairMargin({ pModel: modelMk.moneyline.home, pMarket: mk.home, wm, sigma, muSpread: sigmaImp ? muMk : null });
     } else {
       mu = muModel != null && muMk != null ? wm * muModel + (1 - wm) * muMk : (muModel ?? muMk);
     }

@@ -284,3 +284,23 @@ test('fitPoints: a league-level prior keeps a weaker domestic league at its own 
   assert.ok(Math.abs(margin(grouped) - truth) < 2.5, `grouped margin ${margin(grouped)}`);
   assert.equal(teamGroups(matches).get('A1'), 'lgA');
 });
+
+test('fair margin keeps a big favourite on the book spread (no phantom underdog value)', async () => {
+  const { fairMargin } = await import('../server/engine.js');
+  const { sigmaFromMarket, marginPmf, pmfMarkets } = await import('../server/models/points.js');
+  // -27.5 with a moneyline past the 99.5% clamp
+  const pMarket = 0.998, muSpread = 27.5;
+  const sigma = sigmaFromMarket(muSpread, pMarket);
+  assert.ok(sigma > 4 && sigma < 30);
+  const free = fairMargin({ pModel: pMarket, pMarket, wm: 0, sigma });
+  assert.ok(free < 26, 'the clamp alone pulls the margin under the spread');
+  const mu = fairMargin({ pModel: pMarket, pMarket, wm: 0, sigma, muSpread });
+  close(mu, 27.5, 1e-6);
+  const r = pmfMarkets(marginPmf({ mu, sigma, otMu: mu * 0.1 }).pmf, -27.5);
+  close(r.away / (r.home + r.away), 0.5, 0.02);
+  // the model still moves it, in its own direction, by its own shift
+  const up = fairMargin({ pModel: 0.9, pMarket: 0.8, wm: 0.1, sigma: 10, muSpread: 8.5 });
+  const shift = fairMargin({ pModel: 0.9, pMarket: 0.8, wm: 0.1, sigma: 10 }) - fairMargin({ pModel: 0.8, pMarket: 0.8, wm: 0.1, sigma: 10 });
+  assert.ok(shift > 0);
+  close(up, 8.5 + shift, 1e-6);
+});
