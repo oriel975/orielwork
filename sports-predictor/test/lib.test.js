@@ -58,7 +58,7 @@ test('model weight scales with sample size', async () => {
   assert.ok(POOLS.ncaab.maxModelWeight <= 0.05);
   assert.ok(POOLS.soccer.maxModelWeight <= 0.05, 'soccer: market alone best on 3,133 games (4.12)');
   assert.ok(POOLS.nba.maxModelWeight <= 0.1, 'NBA capped (closing-line recheck 3.12)');
-  assert.ok(POOLS.nfl.maxModelWeight == null, 'NFL uncapped (flat)');
+  assert.ok(POOLS.nfl.maxModelWeight <= 0.1, 'NFL capped (walk-forward recheck 12.12: market best in the recent half)');
 });
 
 test('points totals follow the market line when a book quotes one', async () => {

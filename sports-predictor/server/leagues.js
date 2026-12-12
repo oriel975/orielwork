@@ -104,7 +104,9 @@ export const POOLS = {
   // 78 value bets -17.8%; NCAAF (16 games) the same.
   // NBA, rechecked 3.12 against DraftKings closing moneylines (ESPN pickcenter, walk-forward):
   // 290 games, log loss 0.5980 market alone, 0.5989 at 0.1, 0.6020 at 0.3 (the 44-game record that
-  // favoured 0.3 did not hold). NFL, 130 games: flat (0.5906 / 0.5900 at 0.2 / 0.5902 at 0.3), uncapped.
+  // favoured 0.3 did not hold). NFL, rechecked 12.12 (walk-forward from 15.9, 178 games): 0.6095 market
+  // alone, 0.6093 at 0.1, 0.6101 at 0.3; the recent half (86 games from 1.11) 0.5502 / 0.5528 / 0.5592,
+  // and the live record (43 games) market 0.6075 vs 0.6131 for the blend at 0.3. Capped at 0.1.
   // Soccer, rechecked 4.12 against DraftKings opening 1X2 lines (ESPN pickcenter; 3,133 games of 29
   // ESPN competitions, walk-forward weekly over 16 weeks): log loss 0.9667 market alone, 0.9669 at 0.05,
   // 0.9676 at 0.15, 0.9695 at 0.3; weight 0 best in both 8-week halves. By league the picture is noise
@@ -121,7 +123,7 @@ export const POOLS = {
   // EuroLeague level (Ashdod 54% at home to Maccabi Tel Aviv, 7.12.2026). Walk-forward, 245 games
   // (7.12.2026): log loss 0.6225 -> 0.6142, Israeli league 0.548 -> 0.520 (32 games).
   eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3, groupPrior: true },
-  nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3 },
+  nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3, maxModelWeight: 0.1 },
   ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2, maxModelWeight: 0.05 },
 };
 
