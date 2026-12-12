@@ -117,3 +117,22 @@ test('track record keeps the suspicious flag logged with a 1X2 value bet', () =>
   assert.equal(r.valueSuspicious.bets, 1);
   assert.equal(r.valueClean.bets, 0);
 });
+
+test('minimum Winner odds: 3% edge with a market, 10% on the model alone', async () => {
+  const { minOdds, markSuspicious } = await import('../server/value.js');
+  const withMarket = minOdds({ probs: { home: 0.5, draw: 0.25, away: 0.25 }, market: { home: 0.5, draw: 0.25, away: 0.25 } });
+  assert.equal(withMarket.modelOnly, false);
+  assert.ok(Math.abs(withMarket.home - 2.06) < 1e-9);
+  assert.ok(Math.abs(withMarket.draw - 4.12) < 1e-9);
+  const modelOnly = minOdds({ probs: { home: 0.8, away: 0.2 }, market: null });
+  assert.equal(modelOnly.modelOnly, true);
+  assert.equal(modelOnly.home, 1.38, 'rounded up from 1.375');
+  assert.equal(modelOnly.draw, undefined);
+  // any odds at or above the minimum give EV >= the edge
+  assert.ok(0.8 * modelOnly.home - 1 >= 0.1);
+  assert.equal(minOdds({ probs: { home: 0.3, away: 0.7 }, market: {} }).home, 3.44, '1.03 / 0.3 = 3.4333 rounds up');
+  // attached to every prediction with probabilities, value list or not
+  const p = markSuspicious({ probs: { home: 0.6, away: 0.4 }, market: { home: 0.6, away: 0.4 }, value: [] });
+  assert.equal(p.minOdds.home, 1.72);
+  assert.equal(minOdds({ unavailable: true }), null);
+});

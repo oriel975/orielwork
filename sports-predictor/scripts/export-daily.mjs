@@ -21,6 +21,7 @@ const dayOf = (iso) => ymd(new Date(iso));
 const MAIN = ['isr.1', 'isr.2', 'isr.basket', 'euroleague', 'eurocup', 'bcl', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'nba'];
 const pct = (p) => (p == null || !Number.isFinite(p) ? null : Math.round(p * 100));
 const odds2 = (p) => (p > 0 ? Math.round((1 / p) * 100) / 100 : null);
+const odds2min = (o) => (o > 1 ? Math.ceil(o * 100 - 1e-9) / 100 : null); // already rounded up by the server
 const r3 = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 1000) / 1000);
 const CONF = { high: 'גבוה', medium: 'בינוני', low: 'נמוך' };
 
@@ -64,6 +65,11 @@ for (const [day, evs] of Object.entries(lists)) {
       fair1: odds2(p.probs.home), fairx: three ? odds2(p.probs.draw) : null, fair2: odds2(p.probs.away),
       mkt1: p.market ? pct(p.market.home) : null, mktx: p.market && three ? pct(p.market.draw) : null, mkt2: p.market ? pct(p.market.away) : null,
       model1: p.model ? pct(p.model.home) : null,
+      // minimum Winner odds for EV >= 3% (10% on the model alone): see server/value.js minOdds
+      min1: e.state === 'pre' ? odds2min(p.minOdds?.home) : null,
+      minx: e.state === 'pre' && three ? odds2min(p.minOdds?.draw) : null,
+      min2: e.state === 'pre' ? odds2min(p.minOdds?.away) : null,
+      modelOnly: !p.market,
       confidence: CONF[p.confidence] || '', live: e.state === 'in' ? `${e.home.score ?? 0}-${e.away.score ?? 0}` : '',
     });
   }

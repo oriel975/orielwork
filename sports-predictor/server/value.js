@@ -52,7 +52,28 @@ export function marketMove(books) {
 
 const SIDE_MARKETS = new Set(['1x2', 'spread']);
 
+// Minimum odds worth taking at a book whose prices we cannot read (Winner sits behind bot
+// protection, so it is compared by eye): EV >= edge against our fair probability. With a
+// market behind the fair price the edge is 3%. On the model alone (Israeli leagues,
+// EuroLeague, EuroCup: no odds feed) it is 10%: there the model is the only source, and in
+// the soccer backtest its strongest favourites ran hot (forecasts of 84-93% won 79% of
+// 72 games, 12.12.2026).
+export const MIN_EDGE_MARKET = 0.03;
+export const MIN_EDGE_MODEL = 0.1;
+
+export function minOdds(prediction) {
+  const p = prediction?.probs;
+  if (!p) return null;
+  const modelOnly = !prediction.market;
+  const edge = modelOnly ? MIN_EDGE_MODEL : MIN_EDGE_MARKET;
+  const out = { edge, modelOnly };
+  // rounded up to the 2 decimals bookmakers quote, so a price shown as the minimum always clears it
+  for (const k of ['home', 'draw', 'away']) if (p[k] > 0.005) out[k] = Math.ceil(((1 + edge) / p[k]) * 100 - 1e-9) / 100;
+  return out;
+}
+
 export function markSuspicious(prediction, books = null) {
+  if (prediction?.probs) prediction.minOdds = minOdds(prediction);
   if (!prediction?.value) return prediction;
   const gap = modelMarketGap(prediction);
   const move = marketMove(books);

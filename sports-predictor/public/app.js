@@ -113,7 +113,8 @@ function outcomeButtons(e) {
     const cls = ['oc', p.pick?.sel === k ? 'top' : '', v ? 'value' : '', inSlip(e.id, '1x2', k, null) ? 'in-slip' : ''].join(' ');
     return `<button class="${cls}" data-act="add" data-id="${esc(e.id)}" data-sel="${k}" data-market="1x2" title="הוספה לטופס">
       <span class="l">${esc(label(k))}</span><span class="p num">${pct(pr)}</span>
-      <span class="f">הוגן <span class="num">${fairOdds(pr)}</span>${best ? ` · שוק <span class="num">${odds(best.odds)}</span>` : ''}</span></button>`;
+      <span class="f">הוגן <span class="num">${fairOdds(pr)}</span>${best ? ` · שוק <span class="num">${odds(best.odds)}</span>` : ''}</span>
+      ${e.state === 'pre' && p.minOdds?.[k] ? `<span class="f w" title="מהיחס הזה ומעלה בווינר יש ערך (EV ${pct(p.minOdds.edge)}+${p.minOdds.modelOnly ? ', מודל בלבד – מרווח ביטחון גדול יותר' : ''})">ווינר ≥ <span class="num">${odds(p.minOdds[k])}</span></span>` : ''}</button>`;
   }).join('')}</div>`;
 }
 
