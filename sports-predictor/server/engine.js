@@ -64,6 +64,17 @@ export function fairMargin({ pModel, pMarket, wm, sigma, muSpread = null }) {
   return muSpread == null ? mu : muSpread + mu - P.marginFromWinProb(clampP(pMarket), sigma);
 }
 
+// Outcome spread (SD of the final margin) the prediction uses. The market's own value when the
+// book quotes spread + moneyline (implied sigma); with a spread but no moneyline (big college
+// mismatches) the league's measured closing-spread error (POOLS.spreadSigma), not the model's
+// residual: in NCAAB that is 15.3 against the market's 11.3 (764 games), and of 112 settled games
+// priced from the spread alone, favourites at 80-95% won 19/19 and above 95% 60/60 (14.12.2026).
+// The model keeps its share wm in both cases.
+export function marginSigma({ sigmaModel, sigmaImp = null, spreadSigma = null, hasSpread = false, wm = 0 }) {
+  const sigmaMarket = sigmaImp ?? (hasSpread ? spreadSigma ?? null : null);
+  return { sigma: sigmaMarket ? wm * sigmaModel + (1 - wm) * sigmaMarket : sigmaModel, sigmaMarket };
+}
+
 export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog, config }) {
   const eventIndex = new Map(); // id → last seen normalized event
   const liveHistory = new Map(); // id → [{t, label, home, draw, away}]
@@ -371,7 +382,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     // The market's own outcome spread, implied by point spread + moneyline together;
     // using the model's sigma alone would misprice spreads against the market.
     const sigmaImp = spread?.line != null && mk ? P.sigmaFromMarket(-spread.line, mk.home) : null;
-    const sigma = sigmaImp ? wm * sigmaModel + (1 - wm) * sigmaImp : sigmaModel;
+    const { sigma, sigmaMarket } = marginSigma({ sigmaModel, sigmaImp, spreadSigma: POOLS[league.pool]?.spreadSigma, hasSpread: spread?.line != null, wm });
     const muModel = ep ? ep.ph - ep.pa : null, tauModel = ep ? ep.ph + ep.pa : null;
     const tau = expectedTotal(tauModel, tauMk, ev.sport === 'football' ? 44 : 160);
     const otScale = (fmt.otMin || 5) / (regSec / 60);
@@ -407,7 +418,7 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
       probs: { home: mkts.moneyline.home, away: mkts.moneyline.away },
       regulation: mkts.regulation,
       model: modelMk ? modelMk.moneyline : null, market: mk, fair: pre.moneyline,
-      expected: mkts.expected, margin: { mu, sigma, sigmaModel, sigmaMarket: sigmaImp, model: muModel, market: muMk }, total: { tau, sigmaT, model: tauModel, market: tauMk },
+      expected: mkts.expected, margin: { mu, sigma, sigmaModel, sigmaMarket, model: muModel, market: muMk }, total: { tau, sigmaT, model: tauModel, market: tauMk },
       weight: wm, sample, confidence: confidenceOf(sample, mk != null || muMk != null),
       live: liveInfo,
       spreadLine: spread?.line ?? null,

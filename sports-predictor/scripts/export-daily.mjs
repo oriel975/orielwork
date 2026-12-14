@@ -69,7 +69,7 @@ for (const [day, evs] of Object.entries(lists)) {
       min1: e.state === 'pre' ? odds2min(p.minOdds?.home) : null,
       minx: e.state === 'pre' && three ? odds2min(p.minOdds?.draw) : null,
       min2: e.state === 'pre' ? odds2min(p.minOdds?.away) : null,
-      modelOnly: !p.market,
+      modelOnly: p.minOdds ? p.minOdds.modelOnly : !p.market,
       confidence: CONF[p.confidence] || '', live: e.state === 'in' ? `${e.home.score ?? 0}-${e.away.score ?? 0}` : '',
     });
   }

@@ -304,3 +304,20 @@ test('fair margin keeps a big favourite on the book spread (no phantom underdog 
   assert.ok(shift > 0);
   close(up, 8.5 + shift, 1e-6);
 });
+
+test('margin sigma: the market spread error when a game has a spread but no moneyline', async () => {
+  const { marginSigma } = await import('../server/engine.js');
+  const { POOLS } = await import('../server/leagues.js');
+  const { marginPmf } = await import('../server/models/points.js');
+  // implied sigma from spread + moneyline wins over everything
+  assert.deepEqual(marginSigma({ sigmaModel: 15.3, sigmaImp: 10, spreadSigma: 11.3, hasSpread: true, wm: 0 }), { sigma: 10, sigmaMarket: 10 });
+  // spread only: the league's measured closing-spread error, the model keeps its share
+  const s = marginSigma({ sigmaModel: 15.3, spreadSigma: POOLS.ncaab.spreadSigma, hasSpread: true, wm: 0.05 });
+  assert.ok(Math.abs(s.sigma - (0.05 * 15.3 + 0.95 * 11.3)) < 1e-9 && s.sigmaMarket === 11.3);
+  // no market at all: the model's own sigma
+  assert.deepEqual(marginSigma({ sigmaModel: 15.3, spreadSigma: 11.3, hasSpread: false, wm: 1 }), { sigma: 15.3, sigmaMarket: null });
+  // a -25.5 favourite priced from the spread: ~98.5% at the market's 11.3, not ~95% at the model's 15.3
+  const pm = (sigma) => { const pmf = marginPmf({ mu: 25.5, sigma, otMu: 2.5 }).pmf; let w = 0; for (const [m, p] of pmf) if (m > 0) w += p; return w; };
+  assert.ok(pm(11.3) > 0.985 && pm(15.3) < 0.96, `${pm(11.3)} ${pm(15.3)}`);
+  for (const k of ['nba', 'ncaab', 'nfl', 'ncaaf']) assert.ok(POOLS[k].spreadSigma > 10 && POOLS[k].spreadSigma < 16, k);
+});

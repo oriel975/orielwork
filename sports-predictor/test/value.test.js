@@ -131,6 +131,9 @@ test('minimum Winner odds: 3% edge with a market, 10% on the model alone', async
   // any odds at or above the minimum give EV >= the edge
   assert.ok(0.8 * modelOnly.home - 1 >= 0.1);
   assert.equal(minOdds({ probs: { home: 0.3, away: 0.7 }, market: {} }).home, 3.44, '1.03 / 0.3 = 3.4333 rounds up');
+  // priced from the book's point spread (no moneyline): market-based, 3%
+  assert.equal(minOdds({ kind: 'points', probs: { home: 0.9, away: 0.1 }, market: null, spreadLine: -14.5 }).modelOnly, false);
+  assert.equal(minOdds({ kind: 'points', probs: { home: 0.9, away: 0.1 }, market: null, spreadLine: null }).modelOnly, true);
   // attached to every prediction with probabilities, value list or not
   const p = markSuspicious({ probs: { home: 0.6, away: 0.4 }, market: { home: 0.6, away: 0.4 }, value: [] });
   assert.equal(p.minOdds.home, 1.72);

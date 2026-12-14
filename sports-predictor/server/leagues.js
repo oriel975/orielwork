@@ -116,15 +116,20 @@ export const POOLS = {
   soccer: { model: 'goals', sport: 'soccer', halfLifeDays: 200, priorGames: 1, groupPrior: true, groupPriorGames: { 'isr.1': 3, 'isr.2': 3 }, levelHalfLifeDays: 30, dixonColes: false, maxModelWeight: 0.05 },
   nhl: { model: 'goals', sport: 'hockey', halfLifeDays: 150, priorGames: 6, maxModelWeight: 0.1 },
   mlb: { model: 'goals', sport: 'baseball', halfLifeDays: 120, priorGames: 10 },
-  nba: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 4, maxModelWeight: 0.1 },
-  ncaab: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 3, maxModelWeight: 0.05 },
+  // spreadSigma: how far final margins land from DraftKings' closing point spread (SD), used when a
+  // game has a spread but no moneyline to imply it (big college mismatches). Measured 14.12 on ESPN
+  // pickcenter lines: NCAAB 11.3 (764 games; 11.0 at spreads of 20+), NBA 13.9 (368), NFL 12.0 (206),
+  // NCAAF 14.8 (441). The model's own residual (NCAAB 15.3) was used before: of 112 settled NCAAB
+  // games priced from the spread alone, favourites at 80-95% won 19/19 and above 95% won 60/60.
+  nba: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 4, maxModelWeight: 0.1, spreadSigma: 13.9 },
+  ncaab: { model: 'points', sport: 'basketball', halfLifeDays: 90, ridgeGames: 3, maxModelWeight: 0.05, spreadSigma: 11.3 },
   // groupPrior: each team shrinks towards its own league's level, not the pool average (mostly
   // EuroLeague/EuroCup clubs). Without it, Israeli league teams with ~7 games were rated close to
   // EuroLeague level (Ashdod 54% at home to Maccabi Tel Aviv, 7.12.2026). Walk-forward, 245 games
   // (7.12.2026): log loss 0.6225 -> 0.6142, Israeli league 0.548 -> 0.520 (32 games).
   eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3, groupPrior: true },
-  nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3, maxModelWeight: 0.1 },
-  ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2, maxModelWeight: 0.05 },
+  nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3, maxModelWeight: 0.1, spreadSigma: 12 },
+  ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2, maxModelWeight: 0.05, spreadSigma: 14.8 },
 };
 
 // Per-pool caps on the model's weight where odds exist ({ pool: cap }), shown in the app so the

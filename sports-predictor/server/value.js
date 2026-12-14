@@ -64,7 +64,8 @@ export const MIN_EDGE_MODEL = 0.1;
 export function minOdds(prediction) {
   const p = prediction?.probs;
   if (!p) return null;
-  const modelOnly = !prediction.market;
+  // a points game priced from the book's spread alone (no moneyline) is market-based too
+  const modelOnly = !prediction.market && !(prediction.kind === 'points' && prediction.spreadLine != null);
   const edge = modelOnly ? MIN_EDGE_MODEL : MIN_EDGE_MARKET;
   const out = { edge, modelOnly };
   // rounded up to the 2 decimals bookmakers quote, so a price shown as the minimum always clears it
