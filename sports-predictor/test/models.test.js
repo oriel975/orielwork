@@ -321,3 +321,29 @@ test('margin sigma: the market spread error when a game has a spread but no mone
   assert.ok(pm(11.3) > 0.985 && pm(15.3) < 0.96, `${pm(11.3)} ${pm(15.3)}`);
   for (const k of ['nba', 'ncaab', 'nfl', 'ncaaf']) assert.ok(POOLS[k].spreadSigma > 10 && POOLS[k].spreadSigma < 16, k);
 });
+
+test('sigmaScale widens the margin SD of the points model (eurobasket overfit fix)', async () => {
+  const now = Date.UTC(2026, 11, 1);
+  const rating = { A: 8, B: 3, C: -2, D: -9 };
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const matches = [];
+  for (let r = 0; r < 10; r++) for (const h in rating) for (const a in rating) {
+    if (h === a) continue;
+    const margin = 3 + rating[h] - rating[a] + gauss() * 11;
+    matches.push({ home: h, away: a, hs: Math.round((220 + margin) / 2), as: Math.round((220 - margin) / 2), t: now - r * 86400000 * 3 });
+  }
+  const base = fitPoints(matches, { now });
+  const wide = fitPoints(matches, { now, sigmaScale: 1.1 });
+  close(wide.sigmaM / base.sigmaM, 1.1, 1e-9);
+  close(wide.sigmaT, base.sigmaT, 1e-9); // totals untouched
+  // same ratings, so the favourite's win probability only moves towards 50%
+  const e = expectedPoints(base, 'A', 'D');
+  const pBase = pointsMarkets({ mu: e.ph - e.pa, sigma: base.sigmaM, tau: e.ph + e.pa, sigmaT: base.sigmaT }).moneyline.home;
+  const pWide = pointsMarkets({ mu: e.ph - e.pa, sigma: wide.sigmaM, tau: e.ph + e.pa, sigmaT: wide.sigmaT }).moneyline.home;
+  assert.ok(pBase > 0.8 && pWide < pBase && pWide > 0.75, `${pBase} ${pWide}`);
+  const { POOLS } = await import('../server/leagues.js');
+  assert.equal(POOLS.eurobasket.sigmaScale, 1.1);
+  assert.equal(POOLS.nba.sigmaScale, undefined); // market-anchored pools keep the fitted SD
+});

@@ -15,7 +15,8 @@ export function normCdf(x) {
 // groups (optional): team → league (G.teamGroups). Each team is then shrunk towards
 // its own league's level instead of the pool average, so a domestic league that is
 // weaker than the European cups it shares a pool with is not pulled up to their level.
-export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = Date.now(), iterations = 80, groups = null } = {}) {
+// sigmaScale: widens the margin SD beyond the in-sample residuals (see POOLS in leagues.js).
+export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = Date.now(), iterations = 80, groups = null, sigmaScale = 1 } = {}) {
   const xi = Math.log(2) / halfLifeDays;
   const rows = [];
   for (const m of matches) {
@@ -82,7 +83,7 @@ export function fitPoints(matches, { halfLifeDays = 120, ridgeGames = 4, now = D
     rt += r.w * ((r.hs + r.as) - (e.ph + e.pa)) ** 2;
   }
   // small inflation for parameter uncertainty
-  const sigmaM = Math.sqrt(rm / W) * 1.04;
+  const sigmaM = Math.sqrt(rm / W) * 1.04 * sigmaScale;
   const sigmaT = Math.sqrt(rt / W) * 1.04;
   return { teams, base, home, sigmaM, sigmaT, n: rows.length };
 }

@@ -127,7 +127,11 @@ export const POOLS = {
   // EuroLeague/EuroCup clubs). Without it, Israeli league teams with ~7 games were rated close to
   // EuroLeague level (Ashdod 54% at home to Maccabi Tel Aviv, 7.12.2026). Walk-forward, 245 games
   // (7.12.2026): log loss 0.6225 -> 0.6142, Israeli league 0.548 -> 0.520 (32 games).
-  eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3, groupPrior: true },
+  // sigmaScale 1.1: the margin SD comes from in-sample residuals, but ~90 teams on ~480 games
+  // overfit, so real errors are wider. Walk-forward, 395 games (20.12.2026): actual margin SD
+  // 13.3 vs model 11.0 (first half), 12.45 vs 11.5 (second half); favourites at 76% won 68%.
+  // Scaling by 1.1 improved log loss in both halves (+0.009 / +0.0025, overall t = 2.5).
+  eurobasket: { model: 'points', sport: 'basketball', halfLifeDays: 120, ridgeGames: 3, groupPrior: true, sigmaScale: 1.1 },
   nfl: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 3, maxModelWeight: 0.1, spreadSigma: 12 },
   ncaaf: { model: 'points', sport: 'football', halfLifeDays: 200, ridgeGames: 2, maxModelWeight: 0.05, spreadSigma: 14.8 },
 };
