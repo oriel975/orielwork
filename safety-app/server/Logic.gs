@@ -183,8 +183,104 @@ function fromSheet(v) {
   return v;
 }
 
+// ===================== יומן עבודה =====================
+
+var LOG_OFFICIAL_ROLES = ['projectManager', 'foreman', 'safetyAssistant', 'additional'];
+var LOG_LIST_MAX = 60;
+
+function logText_(v, max) {
+  if (v === null || v === undefined) return '';
+  return String(v).replace(/[ \t]+/g, ' ').trim().slice(0, max || 200);
+}
+
+/** מספר אי-שלילי (עד שתי ספרות אחרי הנקודה), null כשריק, NaN כשלא תקין. */
+function logNumber_(v) {
+  if (v === null || v === undefined || String(v).trim() === '') return null;
+  var n = Number(String(v).trim());
+  return isFinite(n) && n >= 0 && n < 100000 ? Math.round(n * 100) / 100 : NaN;
+}
+
+/**
+ * מנקה ומאמת יומן עבודה שהגיע מהמכשיר. מחזיר {value} או {error} (הודעה בעברית).
+ * שורות ריקות לגמרי נזרקות; טקסטים מקוצרים; מספרים חייבים להיות אי-שליליים.
+ */
+function normalizeDailyLog(p) {
+  p = p || {};
+  var date = parseDateValue(p.date);
+  if (!date) return { error: 'חסר תאריך ליומן' };
+  var time = function (v) {
+    var t = logText_(v, 5);
+    return !t || /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : null;
+  };
+  var workStart = time(p.workStart);
+  var workEnd = time(p.workEnd);
+  if (workStart === null || workEnd === null) return { error: 'שעת עבודה לא תקינה' };
+
+  var error = null;
+  var list = function (arr, what, build) {
+    if (arr === undefined || arr === null || arr === '') return [];
+    if (!Array.isArray(arr)) {
+      error = error || 'רשימת ' + what + ' לא תקינה';
+      return [];
+    }
+    if (arr.length > LOG_LIST_MAX) error = error || 'יותר מדי שורות ב' + what;
+    var out = [];
+    arr.slice(0, LOG_LIST_MAX).forEach(function (raw) {
+      var row = build(raw && typeof raw === 'object' ? raw : {});
+      var filled = Object.keys(row).some(function (k) { return row[k] !== '' && row[k] !== null; });
+      if (filled) out.push(row);
+    });
+    return out;
+  };
+  var number = function (v, what) {
+    var n = logNumber_(v);
+    if (n !== n) error = error || what + ' לא תקין';
+    return n === n ? n : null;
+  };
+
+  var contractors = list(p.contractors, 'הקבלנים', function (c) {
+    return {
+      company: logText_(c.company, 120), trade: logText_(c.trade, 80),
+      workers: number(c.workers, 'מספר העובדים'), description: logText_(c.description, 500), location: logText_(c.location, 120),
+    };
+  });
+  var tools = list(p.tools, 'הכלים', function (t) {
+    return { name: logText_(t.name, 80), company: logText_(t.company, 120), amount: number(t.amount, 'מספר הכלים'), description: logText_(t.description, 500) };
+  });
+  var pourings = list(p.pourings, 'היציקות', function (x) {
+    return {
+      element: logText_(x.element, 80), location: logText_(x.location, 120), concrete: logText_(x.concrete, 80),
+      quantity: number(x.quantity, 'כמות הבטון'), pump: logText_(x.pump, 80), labTest: logText_(x.labTest, 80),
+      constructorArrived: x.constructorArrived === true ? true : x.constructorArrived === false ? false : null,
+      description: logText_(x.description, 500),
+    };
+  });
+  var notes = list(p.notes, 'ההערות', function (n) {
+    return { type: logText_(n.type, 60), text: logText_(n.text, 2000) };
+  });
+  var officials = {};
+  var src = p.officials && typeof p.officials === 'object' ? p.officials : {};
+  LOG_OFFICIAL_ROLES.forEach(function (role) {
+    var names = Array.isArray(src[role]) ? src[role] : [];
+    officials[role] = names.map(function (n) { return logText_(n, 80); }).filter(String).slice(0, 10);
+  });
+  if (error) return { error: error };
+
+  var total = 0;
+  contractors.forEach(function (c) { total += c.workers || 0; });
+  return {
+    value: {
+      date: date, workStart: workStart, workEnd: workEnd,
+      weather: logText_(p.weather, 60), weatherNote: logText_(p.weatherNote, 300),
+      officials: officials, contractors: contractors, tools: tools, pourings: pourings, notes: notes,
+      totalWorkers: Math.round(total * 100) / 100,
+    },
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
+    normalizeDailyLog: normalizeDailyLog,
     normalizePhone: normalizePhone,
     parseDateValue: parseDateValue,
     addDays: addDays,

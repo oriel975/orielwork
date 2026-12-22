@@ -3,12 +3,14 @@ import { h, icon, topbar } from '../dom.js';
 
 const TABS = [
   ['feed', 'עדכונים', 'feed'],
+  ['logs', 'יומן', 'calendar'],
   ['workers', 'עובדים', 'users'],
   ['equipment', 'ציוד', 'wrench'],
   ['reports', 'דוחות', 'file'],
 ];
 const LOADERS = {
   feed: () => import('./feed.js'),
+  logs: () => import('./logs.js'),
   workers: () => import('./records.js'),
   equipment: () => import('./records.js'),
   reports: () => import('./reports.js'),

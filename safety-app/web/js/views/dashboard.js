@@ -7,7 +7,11 @@ const COLOR_WORD = { green: 'תקין', yellow: 'דורש תשומת לב', red:
 export function scoreTag(score, color) {
   return h(
     'div',
-    { class: `tag tag-${color}`, 'aria-label': `ציון בטיחות ${score} — ${COLOR_WORD[color]}` },
+    {
+      class: `tag tag-${color}`,
+      'aria-label': `ציון בטיחות ${score} — ${COLOR_WORD[color]}`,
+      style: `--score:${Math.max(0, Math.min(100, Number(score) || 0))}`, // מילוי הטבעת
+    },
     h('span', { class: 'tag-hole', 'aria-hidden': 'true' }),
     h('span', { class: 'tag-score', 'data-test': 'score' }, String(score)),
     h('span', { class: 'tag-label' }, 'ציון')
@@ -33,6 +37,18 @@ function reportLine(p) {
   );
 }
 
+/** יומן העבודה האחרון: היום, אתמול, או לפני כמה ימים (מסומן אם עבר יותר מיומיים). */
+function logLine(p) {
+  const href = `#/p/${encodeURIComponent(p.id)}/logs`;
+  const name = h('span', { class: 'metric-name' }, icon('calendar', 20), 'יומן עבודה');
+  if (!p.lastLog) return h('a', { class: 'metric metric-report metric-log', href }, name, h('span', { class: 'muted' }, 'אין עדיין'));
+  const age = -daysFrom(p.lastLog.date);
+  const when = age === 0 ? 'היום' : age === 1 ? 'אתמול' : fmtDate(p.lastLog.date);
+  const draft = p.lastLog.status === 'draft' ? ' · טיוטה' : '';
+  return h('a', { class: 'metric metric-report metric-log', href }, name,
+    h('span', { class: age > 2 ? 'log-when is-stale' : 'log-when' }, when + draft, age > 2 ? h('small', null, ` (לפני ${age} ימים)`) : null));
+}
+
 function card(p) {
   const href = `#/p/${encodeURIComponent(p.id)}/feed`;
   return h(
@@ -54,6 +70,7 @@ function card(p) {
         countChips(p.equipment, { red: 'פג תוקף', yellow: 'יפוג בקרוב', green: 'בתוקף' })),
       h('a', { class: 'metric', href }, h('span', { class: 'metric-name' }, icon('alert', 20), 'ליקויים'),
         countChips(p.issues, { red: 'באיחור', yellow: 'פתוחים', green: 'סגורים' })),
+      logLine(p),
       reportLine(p)
     )
   );

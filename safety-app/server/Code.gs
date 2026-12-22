@@ -19,7 +19,7 @@ var TOKEN_TTL_DAYS = 180;
 var MAX_LOGIN_FAILS = 5;
 var LOGIN_LOCK_SECONDS = 15 * 60;
 var MAX_PHOTOS = 5;
-var DASH_CACHE_KEY = 'dashboard_v1';
+var DASH_CACHE_KEY = 'dashboard_v2';
 var DASH_CACHE_SECONDS = 60;
 
 var SCHEMA = {
@@ -32,6 +32,9 @@ var SCHEMA = {
   Comments: ['id', 'post_id', 'author_id', 'created_at', 'kind', 'text', 'photo_ids'],
   Workers: ['id', 'project_id', 'name', 'id_number', 'employer', 'phone', 'notes'],
   Equipment: ['id', 'project_id', 'name', 'type', 'serial', 'notes'],
+  DailyLogs: ['id', 'project_id', 'log_date', 'serial', 'status', 'work_start', 'work_end', 'weather', 'weather_note',
+    'total_workers', 'officials', 'contractors', 'tools', 'pourings', 'notes', 'file_id',
+    'author_id', 'created_at', 'updated_at', 'signed_by', 'signed_at', 'approved_by', 'approved_at'],
   Settings: ['key', 'value'],
 };
 var DEFAULT_EXPIRY_COLUMNS = {
@@ -176,6 +179,14 @@ var ACTIONS = {
   deleteRecord: { auth: 'user', write: true, fn: actDeleteRecord_ },
   listReports: { auth: 'user', fn: actListReports_ },
   addReport: { auth: 'user', write: true, fn: actAddReport_ },
+  listLogs: { auth: 'user', fn: actListLogs_ },
+  getLog: { auth: 'user', fn: actGetLog_ },
+  saveLog: { auth: 'user', write: true, fn: actSaveLog_ },
+  signLog: { auth: 'user', write: true, fn: actSignLog_ },
+  approveLog: { auth: 'admin', write: true, fn: actApproveLog_ },
+  reopenLog: { auth: 'admin', write: true, fn: actReopenLog_ },
+  attachLogFile: { auth: 'user', write: true, fn: actAttachLogFile_ },
+  deleteLog: { auth: 'user', write: true, fn: actDeleteLog_ },
 };
 
 function dispatch_(req) {
@@ -991,6 +1002,210 @@ function actAddReport_(ctx) {
   return reportView_(findRow_('Reports', row.id), userNames_());
 }
 
+// ===================== יומן עבודה =====================
+// סטטוס: draft (טיוטה) → signed (נחתם על ידי מנהל העבודה) → approved (אושר על ידי מנהל).
+// יומן שנחתם נעול לעריכה; מנהל יכול להחזיר אותו לטיוטה.
+
+var LOG_STATUSES_ = ['draft', 'signed', 'approved'];
+var LOG_JSON_MAX_ = 45000; // תא בגיליון מוגבל ל-50,000 תווים
+
+function logJson_(v, fallback) {
+  if (!str_(v)) return fallback;
+  try {
+    var out = JSON.parse(str_(v));
+    return out && typeof out === 'object' ? out : fallback;
+  } catch (e) {
+    return fallback; // תא שנערך ידנית ואינו JSON
+  }
+}
+
+function logView_(r, names, full) {
+  var contractors = logJson_(r.contractors, []);
+  var pourings = logJson_(r.pourings, []);
+  var tools = logJson_(r.tools, []);
+  var notes = logJson_(r.notes, []);
+  var status = LOG_STATUSES_.indexOf(str_(r.status)) >= 0 ? str_(r.status) : 'draft';
+  var total = parseFloat(r.total_workers);
+  var companies = [];
+  contractors.forEach(function (c) {
+    if (c && c.company && companies.indexOf(c.company) < 0) companies.push(c.company);
+  });
+  var view = {
+    id: str_(r.id),
+    projectId: str_(r.project_id),
+    date: parseDateValue(r.log_date),
+    serial: parseInt(r.serial, 10) || null,
+    status: status,
+    workStart: str_(r.work_start),
+    workEnd: str_(r.work_end),
+    weather: str_(r.weather),
+    weatherNote: str_(r.weather_note),
+    totalWorkers: isFinite(total) ? total : 0,
+    companies: companies,
+    counts: { contractors: contractors.length, tools: tools.length, pourings: pourings.length, notes: notes.length },
+    fileId: str_(r.file_id),
+    authorId: str_(r.author_id),
+    authorName: names[str_(r.author_id)] || '',
+    createdAt: str_(r.created_at),
+    updatedAt: str_(r.updated_at),
+    signedByName: names[str_(r.signed_by)] || '',
+    signedAt: str_(r.signed_at),
+    approvedByName: names[str_(r.approved_by)] || '',
+    approvedAt: str_(r.approved_at),
+  };
+  if (full) {
+    var officials = logJson_(r.officials, {});
+    view.officials = {};
+    LOG_OFFICIAL_ROLES.forEach(function (role) {
+      view.officials[role] = Array.isArray(officials[role]) ? officials[role].map(str_).filter(String) : [];
+    });
+    view.contractors = contractors;
+    view.tools = tools;
+    view.pourings = pourings;
+    view.notes = notes;
+  }
+  return view;
+}
+
+function byLogDesc_(a, b) {
+  var da = parseDateValue(a.log_date);
+  var db = parseDateValue(b.log_date);
+  if (da !== db) return da < db ? 1 : -1;
+  return (parseInt(b.serial, 10) || 0) - (parseInt(a.serial, 10) || 0);
+}
+
+function projectLogs_(projectId) {
+  return readRows_('DailyLogs').filter(function (r) { return str_(r.project_id) === str_(projectId); }).sort(byLogDesc_);
+}
+
+function actListLogs_(ctx) {
+  var p = ctx.payload;
+  mustFind_('Projects', p.projectId, 'הפרויקט');
+  var offset = Math.max(0, parseInt(p.offset, 10) || 0);
+  var limit = Math.min(100, Math.max(1, parseInt(p.limit, 10) || 40));
+  var rows = projectLogs_(p.projectId);
+  var names = userNames_();
+  var today = todayYmd_();
+  return {
+    logs: rows.slice(offset, offset + limit).map(function (r) { return logView_(r, names, false); }),
+    hasMore: offset + limit < rows.length,
+    total: rows.length,
+    hasToday: rows.some(function (r) { return parseDateValue(r.log_date) === today; }),
+  };
+}
+
+/** היומן המלא, היומנים לפניו ואחריו, והליקויים והתיעודים שנפתחו באותו יום. */
+function actGetLog_(ctx) {
+  var row = mustFind_('DailyLogs', ctx.payload.id, 'היומן');
+  var names = userNames_();
+  var log = logView_(row, names, true);
+  var rows = projectLogs_(log.projectId);
+  var idx = -1;
+  rows.forEach(function (r, i) { if (str_(r.id) === log.id) idx = i; });
+  var counts = commentCounts_();
+  var today = todayYmd_();
+  var posts = readRows_('Posts').filter(function (r) {
+    if (str_(r.project_id) !== log.projectId || !str_(r.created_at)) return false;
+    var d = new Date(str_(r.created_at));
+    return !isNaN(d.getTime()) && Utilities.formatDate(d, TZ, 'yyyy-MM-dd') === log.date;
+  }).sort(byNewest_).slice(0, 30).map(function (r) { return postView_(r, names, counts, today); });
+  return {
+    log: log,
+    newerId: idx > 0 ? str_(rows[idx - 1].id) : '',
+    olderId: idx >= 0 && idx < rows.length - 1 ? str_(rows[idx + 1].id) : '',
+    posts: posts,
+  };
+}
+
+function logJsonCell_(v) {
+  var s = JSON.stringify(v);
+  if (s.length > LOG_JSON_MAX_) fail_('BAD_REQUEST', 'היומן ארוך מדי. קצרו את התיאורים.');
+  return s;
+}
+
+function actSaveLog_(ctx) {
+  var p = ctx.payload;
+  var clean = normalizeDailyLog(p);
+  if (clean.error) fail_('BAD_REQUEST', clean.error);
+  var v = clean.value;
+  if (v.date > todayYmd_()) fail_('BAD_REQUEST', 'אי אפשר לפתוח יומן לתאריך עתידי');
+  var id = str_(p.id);
+  var existing = id ? mustFind_('DailyLogs', id, 'היומן') : null;
+  var projectId = existing ? str_(existing.project_id) : str_(p.projectId);
+  activeProject_(projectId);
+  if (existing && str_(existing.status) && str_(existing.status) !== 'draft') {
+    fail_('BAD_REQUEST', 'היומן כבר נחתם ואי אפשר לערוך אותו. מנהל יכול להחזיר אותו לטיוטה.');
+  }
+  var taken = projectLogs_(projectId).some(function (r) {
+    return parseDateValue(r.log_date) === v.date && str_(r.id) !== id;
+  });
+  if (taken) fail_('BAD_REQUEST', 'כבר יש יומן לתאריך הזה בפרויקט');
+  var patch = {
+    log_date: v.date, work_start: v.workStart, work_end: v.workEnd, weather: v.weather, weather_note: v.weatherNote,
+    total_workers: v.totalWorkers, officials: logJsonCell_(v.officials), contractors: logJsonCell_(v.contractors),
+    tools: logJsonCell_(v.tools), pourings: logJsonCell_(v.pourings), notes: logJsonCell_(v.notes), updated_at: nowIso_(),
+  };
+  if (existing) {
+    updateRow_('DailyLogs', id, patch);
+  } else {
+    var serial = 0;
+    projectLogs_(projectId).forEach(function (r) { serial = Math.max(serial, parseInt(r.serial, 10) || 0); });
+    id = newId_();
+    patch.id = id;
+    patch.project_id = projectId;
+    patch.serial = serial + 1;
+    patch.status = 'draft';
+    patch.author_id = ctx.user.id;
+    patch.created_at = patch.updated_at;
+    insertRow_('DailyLogs', patch);
+  }
+  return logView_(findRow_('DailyLogs', id), userNames_(), true);
+}
+
+function logStatusChange_(id, from, patch, message) {
+  var row = mustFind_('DailyLogs', id, 'היומן');
+  var status = str_(row.status) || 'draft';
+  if (from.indexOf(status) < 0) fail_('BAD_REQUEST', message);
+  updateRow_('DailyLogs', row.id, patch);
+  return logView_(findRow_('DailyLogs', row.id), userNames_(), true);
+}
+
+function actSignLog_(ctx) {
+  return logStatusChange_(ctx.payload.id, ['draft'], { status: 'signed', signed_by: ctx.user.id, signed_at: nowIso_() }, 'היומן כבר נחתם');
+}
+
+function actApproveLog_(ctx) {
+  return logStatusChange_(ctx.payload.id, ['signed'], { status: 'approved', approved_by: ctx.user.id, approved_at: nowIso_() },
+    'אפשר לאשר רק יומן שנחתם ועוד לא אושר');
+}
+
+function actReopenLog_(ctx) {
+  return logStatusChange_(ctx.payload.id, ['signed', 'approved'],
+    { status: 'draft', signed_by: '', signed_at: '', approved_by: '', approved_at: '', updated_at: nowIso_() }, 'היומן כבר בטיוטה');
+}
+
+/** מצרף ליומן קובץ (PDF או צילום של היומן החתום). מחליף קובץ קודם. */
+function actAttachLogFile_(ctx) {
+  var p = ctx.payload;
+  var row = mustFind_('DailyLogs', p.id, 'היומן');
+  var project = activeProject_(row.project_id);
+  var mime = str_(p.mime);
+  var bytes = decodeFile_(p.base64, mime, REPORT_MIMES, 20 * 1024 * 1024);
+  var date = parseDateValue(row.log_date);
+  var fileId = saveFile_(projectFolder_(project), bytes, mime, 'יומן עבודה ' + date + '.' + MIME_EXT[mime]);
+  updateRow_('DailyLogs', row.id, { file_id: fileId, updated_at: nowIso_() });
+  return logView_(findRow_('DailyLogs', row.id), userNames_(), true);
+}
+
+/** מחיקה: מנהל תמיד; משתמש רגיל רק טיוטה שהוא פתח. */
+function actDeleteLog_(ctx) {
+  var row = mustFind_('DailyLogs', ctx.payload.id, 'היומן');
+  var own = str_(row.author_id) === ctx.user.id && (str_(row.status) || 'draft') === 'draft';
+  if (ctx.user.role !== 'admin' && !own) fail_('FORBIDDEN', 'רק מנהל יכול למחוק יומן שנחתם או שפתח מישהו אחר');
+  deleteRow_('DailyLogs', row.id);
+  return { deleted: true };
+}
+
 // ===================== סיכום בטיחות =====================
 
 function actDashboard_() {
@@ -1002,7 +1217,7 @@ function actDashboard_() {
   var warn = getSettings_().warn_days;
   var groups = {};
   var projects = readRows_('Projects').map(projectView_).filter(function (p) { return p.active; });
-  projects.forEach(function (p) { groups[p.id] = { workers: [], equipment: [], issues: [], lastReport: null }; });
+  projects.forEach(function (p) { groups[p.id] = { workers: [], equipment: [], issues: [], lastReport: null, lastLog: null }; });
 
   var resolve = projectResolver_();
   ['Workers', 'Equipment'].forEach(function (sheetName) {
@@ -1026,6 +1241,15 @@ function actDashboard_() {
     if (v.reportDate && (!g.lastReport || byReportDesc_(v, g.lastReport) < 0)) g.lastReport = v;
   });
 
+  // גיליון ישן שעוד לא הריצו בו setup() מחדש: אין לשונית יומנים, והסיכום עובד בלעדיה
+  if (ss_().getSheetByName('DailyLogs')) {
+    readRows_('DailyLogs').forEach(function (r) {
+      var g = groups[str_(r.project_id)];
+      var d = parseDateValue(r.log_date);
+      if (g && d && (!g.lastLog || d > g.lastLog.date)) g.lastLog = { date: d, status: str_(r.status) || 'draft' };
+    });
+  }
+
   var result = {
     today: today,
     projects: projects.map(function (p) {
@@ -1038,6 +1262,7 @@ function actDashboard_() {
         id: p.id, name: p.name, address: p.address, coverId: p.coverId,
         score: score, scoreColor: scoreColor(score), workers: w, equipment: e, issues: i,
         lastReport: g.lastReport ? { date: g.lastReport.reportDate, fileId: g.lastReport.fileId } : null,
+        lastLog: g.lastLog,
       };
     }).sort(function (a, b) { return a.score - b.score || a.name.localeCompare(b.name, 'he'); }),
   };

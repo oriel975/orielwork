@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadServer } = require('./load-server');
 const { seed } = require('./seed');
+const { importCemento } = require('./import-cemento');
 
 const WEB = path.join(__dirname, '..', 'web');
 const TYPES = {
@@ -24,10 +25,13 @@ const devConfig = (timeoutMs) => `export const CONFIG = {
 };
 `;
 
-function createDevServer({ seedData = true, latencyMs = 0, timeoutMs = 60000 } = {}) {
+function createDevServer({ seedData = true, latencyMs = 0, timeoutMs = 60000, cementoDir = '' } = {}) {
   const DEV_CONFIG = devConfig(timeoutMs);
   const backend = loadServer();
-  const demo = seedData ? seed(backend) : null;
+  // CEMENTO_DIR: נתונים אמיתיים מייצוא Cemento (תיקייה מקומית מחוץ לריפו) במקום נתוני הדמו
+  const demo = cementoDir
+    ? importCemento(backend, { dir: cementoDir, log: (c) => console.table(c) })
+    : seedData ? seed(backend) : null;
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -69,10 +73,12 @@ function send404(res) {
 
 if (require.main === module) {
   const port = +process.env.PORT || 8080;
-  const { server, demo } = createDevServer({ seedData: process.env.SEED !== '0', latencyMs: +process.env.LATENCY_MS || 0 });
+  const { server, demo } = createDevServer({
+    seedData: process.env.SEED !== '0', latencyMs: +process.env.LATENCY_MS || 0, cementoDir: process.env.CEMENTO_DIR || '',
+  });
   server.listen(port, () => {
     console.log('שטח בטוח — שרת פיתוח: http://localhost:' + port);
-    if (demo) console.log('כניסה: ' + demo.admin.phone + ' / ' + demo.admin.pin + '  (חבר צוות: ' + demo.member.phone + ' / ' + demo.member.pin + ')');
+    if (demo) console.log('כניסה: ' + demo.admin.phone + ' / ' + demo.admin.pin + (demo.member ? '  (חבר צוות: ' + demo.member.phone + ' / ' + demo.member.pin + ')' : ''));
   });
 }
 

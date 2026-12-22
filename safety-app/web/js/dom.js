@@ -70,7 +70,8 @@ export function relDay(ymd) {
 
 // ---------- רכיבים קטנים ----------
 
-const AVATAR_COLORS = ['#14283C', '#1E6B52', '#7A3E9D', '#9C4A1A', '#245E9E', '#5B6470'];
+// גוונים בהשראת צבעי המערכת של iOS, כהים מספיק לאותיות לבנות
+const AVATAR_COLORS = ['#0066CC', '#5856D6', '#A0459E', '#B4531F', '#1E7F5C', '#636366'];
 export function avatar(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const initials = parts.slice(0, 2).map((p) => p[0]).join('') || '?';

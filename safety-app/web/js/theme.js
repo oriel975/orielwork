@@ -1,5 +1,6 @@
 // מראה: אוטומטי (לפי הטלפון), בהיר או כהה. נשמר במכשיר.
 const KEY = 'ss.theme';
+const BAR = { light: '#F2F2F7', dark: '#000000' };
 
 export function getTheme() {
   try {
@@ -8,6 +9,15 @@ export function getTheme() {
   } catch {
     return 'auto';
   }
+}
+
+/** צבע סרגל המערכת (theme-color) לפי המראה שנבחר; באוטומטי — לפי media של כל תגית. */
+function syncThemeColor(t) {
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+    const media = m.getAttribute('media') || '';
+    const own = media.includes('dark') ? BAR.dark : BAR.light;
+    m.setAttribute('content', t === 'auto' ? own : BAR[t]);
+  });
 }
 
 export function setTheme(t) {
@@ -19,4 +29,5 @@ export function setTheme(t) {
   }
   if (t === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
+  syncThemeColor(t);
 }
