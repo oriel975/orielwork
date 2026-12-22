@@ -1,5 +1,5 @@
 // Service worker: האפליקציה נפתחת גם בלי קליטה (הקבצים שמורים), ומתעדכנת לבד כשיש רשת.
-const CACHE = 'shetach-batuach-v2';
+const CACHE = 'shetach-batuach-v3';
 const NETWORK_WAIT_MS = 3000; // בקליטה חלשה לא מחכים לרשת יותר מזה אם יש עותק שמור
 const SHELL = [
   './',
@@ -16,6 +16,7 @@ const SHELL = [
   './js/image.js',
   './js/drafts.js',
   './js/share.js',
+  './js/theme.js',
   './js/views/login.js',
   './js/views/dashboard.js',
   './js/views/project.js',

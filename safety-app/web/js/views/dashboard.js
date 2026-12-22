@@ -1,4 +1,5 @@
 import { api, fileUrl } from '../api.js';
+import { getTheme, setTheme } from '../theme.js';
 import { h, icon, topbar, countChips, photo, spinner, errorState, emptyState, fmtDate, daysFrom, sheet, pullToRefresh } from '../dom.js';
 
 const COLOR_WORD = { green: 'תקין', yellow: 'דורש תשומת לב', red: 'דחוף' };
@@ -58,6 +59,20 @@ function card(p) {
   );
 }
 
+function themeSwitch() {
+  const opts = [['auto', 'אוטומטי'], ['light', 'בהיר'], ['dark', 'כהה']];
+  const buttons = opts.map(([key, label]) =>
+    h('button', {
+      type: 'button', 'aria-pressed': String(getTheme() === key),
+      onclick: () => {
+        setTheme(key);
+        buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][0] === key)));
+      },
+    }, label)
+  );
+  return h('div', { class: 'theme-switch' }, h('p', null, 'מראה'), h('div', { class: 'segmented', role: 'group', 'aria-label': 'מראה' }, buttons));
+}
+
 function menu(app) {
   const u = app.session.user;
   const s = sheet(
@@ -68,7 +83,8 @@ function menu(app) {
       { class: 'menu-list' },
       u.role === 'admin' ? h('a', { class: 'menu-item', href: '#/admin/projects' }, icon('settings'), 'ניהול פרויקטים ומשתמשים') : null,
       h('button', { class: 'menu-item', type: 'button', onclick: () => { s.close(); app.logout(); } }, icon('logout'), 'יציאה')
-    )
+    ),
+    themeSwitch()
   );
   s.body.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => s.close()));
 }

@@ -338,3 +338,37 @@ test('the installed app opens from the cache when there is no reception', { time
   await page.locator('.topbar').first().waitFor();
   await ctx.close();
 });
+
+// ---------- מצב כהה ----------
+
+const bodyBg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const isDark = (rgb) => {
+  const [r, g, b] = rgb.match(/\d+/g).map(Number);
+  return (r + g + b) / 3 < 60;
+};
+
+test('dark mode follows the phone setting', async () => {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'he-IL', colorScheme: 'dark', serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  await login(page);
+  await page.locator('[data-test=project-card]').first().waitFor();
+  assert.ok(isDark(await bodyBg(page)), await bodyBg(page));
+  await shot(page, '09-dark-dashboard');
+  await ctx.close();
+});
+
+test('the menu switches between automatic, light and dark, and remembers it', async () => {
+  const page = await phone();
+  await login(page);
+  await page.locator('[data-test=project-card]').first().waitFor();
+  assert.ok(!isDark(await bodyBg(page)));
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  await page.getByRole('button', { name: 'כהה', exact: true }).click();
+  assert.ok(isDark(await bodyBg(page)));
+  await page.reload();
+  await page.locator('[data-test=project-card]').first().waitFor();
+  assert.ok(isDark(await bodyBg(page)), 'remembered after reload');
+  await page.getByRole('button', { name: 'תפריט' }).click();
+  await page.getByRole('button', { name: 'בהיר', exact: true }).click();
+  assert.ok(!isDark(await bodyBg(page)));
+});
