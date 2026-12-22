@@ -213,7 +213,11 @@ function createGas(opts = {}) {
     getUrl() { return 'https://drive.google.com/file/d/' + this._id + '/view'; }
     setSharing(access) { this._sharing = access; return this; }
     setTrashed(t) { this._trashed = !!t; return this; }
+    moveTo(folder) { this._parentId = folder.getId(); return this; }
   }
+
+  /** איטרטור בסגנון Apps Script (hasNext/next). */
+  const iter = (items) => { let i = 0; return { hasNext: () => i < items.length, next: () => items[i++] }; };
 
   class FakeFolder {
     constructor(name, parentId) {
@@ -226,6 +230,8 @@ function createGas(opts = {}) {
     getName() { return this._name; }
     getUrl() { return 'https://drive.google.com/drive/folders/' + this._id; }
     createFolder(name) { return new FakeFolder(name, this._id); }
+    getFolders() { return iter([...state.folders.values()].filter((d) => d._parentId === this._id)); }
+    getFiles() { return iter([...state.files.values()].filter((x) => x._parentId === this._id && !x._trashed)); }
     createFile(blob) {
       const f = new FakeFile(blob, this._id);
       state.files.set(f.getId(), f);
@@ -246,6 +252,7 @@ function createGas(opts = {}) {
       Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK', PRIVATE: 'PRIVATE' },
       Permission: { VIEW: 'VIEW', EDIT: 'EDIT' },
       createFolder: (name) => new FakeFolder(name, null),
+      getFoldersByName: (name) => iter([...state.folders.values()].filter((d) => d._name === name)),
       getFolderById: (id) => {
         const f = state.folders.get(id);
         if (!f) throw new Error('No item with the given ID could be found: ' + id);

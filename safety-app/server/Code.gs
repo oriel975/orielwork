@@ -1019,6 +1019,13 @@ function logJson_(v, fallback) {
   }
 }
 
+/** שם של משתמש לפי מזהה. ביומנים שהועברו מ-Cemento כתוב בתא השם עצמו, כי החותמים אינם משתמשים באפליקציה. */
+function personName_(names, v) {
+  var s = str_(v);
+  if (names[s]) return names[s];
+  return /^r[0-9a-f]{11}$/.test(s) ? '' : s;
+}
+
 function logView_(r, names, full) {
   var contractors = logJson_(r.contractors, []);
   var pourings = logJson_(r.pourings, []);
@@ -1045,12 +1052,12 @@ function logView_(r, names, full) {
     counts: { contractors: contractors.length, tools: tools.length, pourings: pourings.length, notes: notes.length },
     fileId: str_(r.file_id),
     authorId: str_(r.author_id),
-    authorName: names[str_(r.author_id)] || '',
+    authorName: personName_(names, r.author_id),
     createdAt: str_(r.created_at),
     updatedAt: str_(r.updated_at),
-    signedByName: names[str_(r.signed_by)] || '',
+    signedByName: personName_(names, r.signed_by),
     signedAt: str_(r.signed_at),
-    approvedByName: names[str_(r.approved_by)] || '',
+    approvedByName: personName_(names, r.approved_by),
     approvedAt: str_(r.approved_at),
   };
   if (full) {
@@ -1081,6 +1088,7 @@ function projectLogs_(projectId) {
 function actListLogs_(ctx) {
   var p = ctx.payload;
   mustFind_('Projects', p.projectId, 'הפרויקט');
+  healRecordRows_('DailyLogs'); // שורות שהודבקו בגיליון: מזהה חסר ושם פרויקט במקום מזהה
   var offset = Math.max(0, parseInt(p.offset, 10) || 0);
   var limit = Math.min(100, Math.max(1, parseInt(p.limit, 10) || 40));
   var rows = projectLogs_(p.projectId);
@@ -1206,6 +1214,80 @@ function actDeleteLog_(ctx) {
   return { deleted: true };
 }
 
+var LOG_IMPORT_FOLDER_ = 'יומני עבודה מ-Cemento';
+var LOG_IMPORT_FILE_ = /^(\d{4}-\d{2}-\d{2}) #(\d+)\.pdf$/i;
+
+/**
+ * הרצה ידנית מהעורך (Run → linkLogFiles), אחרי העברת יומנים מ-Cemento (ראו SETUP.md).
+ * ב-Drive יש תיקייה "יומני עבודה מ-Cemento", ובה תיקייה לכל פרויקט (בשם הפרויקט) עם קבצים בשם "2025-10-29 #844.pdf".
+ * כל קובץ מחובר ליומן עם אותו פרויקט, תאריך ומספר סידורי, עובר לתיקיית הפרויקט ומשותף בקישור.
+ * אם נגמר הזמן, מריצים שוב: יומן שכבר יש לו קובץ מדולג.
+ */
+function linkLogFiles() {
+  MEMO_ = {};
+  healRecordRows_('DailyLogs');
+  var started = nowMs_();
+  var roots = DriveApp.getFoldersByName(LOG_IMPORT_FOLDER_);
+  if (!roots.hasNext()) throw new Error('לא נמצאה ב-Drive תיקייה בשם "' + LOG_IMPORT_FOLDER_ + '".');
+  var root = roots.next();
+
+  var projects = {};
+  readRows_('Projects').forEach(function (p) { projects[str_(p.name)] = p; });
+  var t = table_('DailyLogs');
+  var byKey = {};
+  t.rows.forEach(function (r) {
+    if (str_(r.file_id)) return;
+    byKey[str_(r.project_id) + '|' + parseDateValue(r.log_date) + '|' + (parseInt(r.serial, 10) || 0)] = r;
+  });
+
+  var linked = [];
+  var unknownFolders = [];
+  var unmatched = 0;
+  var timedOut = false;
+  var folders = root.getFolders();
+  while (folders.hasNext() && !timedOut) {
+    var folder = folders.next();
+    var project = projects[str_(folder.getName())];
+    if (!project) { unknownFolders.push(folder.getName()); continue; }
+    var target = null;
+    var files = folder.getFiles();
+    while (files.hasNext()) {
+      if (nowMs_() - started > 270000) { timedOut = true; break; } // מגבלת הרצה של 6 דקות
+      var file = files.next();
+      var m = LOG_IMPORT_FILE_.exec(file.getName());
+      var row = m && byKey[project.id + '|' + m[1] + '|' + parseInt(m[2], 10)];
+      if (!row) { unmatched += 1; continue; }
+      target = target || projectFolder_(project);
+      file.moveTo(target);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      linked.push({ row: row._row, fileId: file.getId() });
+      delete byKey[project.id + '|' + m[1] + '|' + parseInt(m[2], 10)];
+    }
+  }
+
+  if (linked.length) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var sh = sheet_('DailyLogs');
+      var col = t.headers.indexOf('file_id') + 1;
+      var range = sh.getRange(2, col, sh.getLastRow() - 1, 1);
+      var values = range.getValues(); // כתיבה אחת לכל העמודה
+      linked.forEach(function (x) { values[x.row - 2][0] = sheetSafe(x.fileId); });
+      range.setValues(values);
+      CacheService.getScriptCache().remove(DASH_CACHE_KEY);
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  var msg = 'חוברו ' + linked.length + ' קבצים.';
+  if (unmatched) msg += ' ' + unmatched + ' קבצים לא התאימו ליומן בלי קובץ (נשארו בתיקייה).';
+  if (unknownFolders.length) msg += ' תיקיות בלי פרויקט באותו שם: ' + unknownFolders.join(', ') + '.';
+  if (timedOut) msg += ' נגמר הזמן: הריצו שוב את linkLogFiles כדי להמשיך.';
+  Logger.log(msg);
+  return { linked: linked.length, unmatched: unmatched, unknownFolders: unknownFolders, timedOut: timedOut };
+}
+
 // ===================== סיכום בטיחות =====================
 
 function actDashboard_() {
@@ -1244,7 +1326,7 @@ function actDashboard_() {
   // גיליון ישן שעוד לא הריצו בו setup() מחדש: אין לשונית יומנים, והסיכום עובד בלעדיה
   if (ss_().getSheetByName('DailyLogs')) {
     readRows_('DailyLogs').forEach(function (r) {
-      var g = groups[str_(r.project_id)];
+      var g = groups[resolve(r.project_id)];
       var d = parseDateValue(r.log_date);
       if (g && d && (!g.lastLog || d > g.lastLog.date)) g.lastLog = { date: d, status: str_(r.status) || 'draft' };
     });

@@ -11,6 +11,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const { dailyLogRow } = require('../tools/cemento/sheet-rows');
 
 const ADMIN = { name: 'מנהל מערכת', phone: '0500000000', pin: '1234' };
 const SAFETY_GROUPS = new Set(['safety_task', 'safety_record', 'issue']);
@@ -139,24 +140,7 @@ function importCemento(server, { dir, maxReports = 24, maxLogFiles = 60, log = (
     for (const l of logs) {
       const id = ctx.newId_();
       logIds[l.cementoId] = id;
-      const [signer, approver] = l.signedBy || [];
-      const officials = {
-        projectManager: l.officials.projectManager || [],
-        foreman: [...new Set([...(l.officials.signedForeman || []), ...(l.officials.foreman || [])])],
-        safetyAssistant: l.officials.safetyAssistant || [],
-        additional: l.officials.additional || [],
-      };
-      const json = (v) => JSON.stringify(v);
-      ctx.insertRow_('DailyLogs', {
-        id, project_id: project.id, log_date: l.date, serial: l.serial || '', status: l.status,
-        work_start: l.workStart, work_end: l.workEnd, weather: l.weather, weather_note: l.weatherNote, total_workers: l.totalWorkers,
-        officials: json(officials),
-        contractors: json(l.contractors.map(({ company, trade, workers, description, location }) => ({ company, trade, workers, description, location }))),
-        tools: json(l.tools), pourings: json(l.pourings.map(({ approvalUris, ...rest }) => rest)), notes: json(l.notes),
-        author_id: userId(l.author), created_at: l.createdAt, updated_at: l.createdAt,
-        signed_by: l.status !== 'draft' ? userId(signer || l.author) : '', signed_at: l.status !== 'draft' ? l.createdAt : '',
-        approved_by: l.status === 'approved' ? userId(approver || signer) : '', approved_at: l.status === 'approved' ? l.createdAt : '',
-      });
+      ctx.insertRow_('DailyLogs', { id, project_id: project.id, ...dailyLogRow(l, userId) });
     }
     const logFiles = logs.filter((l) => localFile(l.pdfUri)).slice(-maxLogFiles);
     for (const l of logFiles) {
