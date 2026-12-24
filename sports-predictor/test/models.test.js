@@ -261,6 +261,21 @@ test('league catalogue: unique keys, second divisions feed the football pool', a
   for (const l of leaguesInPool('soccer')) assert.ok(l.espn || l.tsdbId, `${l.key} has no data source`);
 });
 
+test('league catalogue: European domestic basketball leagues feed the eurobasket pool', async () => {
+  const { LEAGUES, leaguesInPool } = await import('../server/leagues.js');
+  const pool = leaguesInPool('eurobasket');
+  const keys = new Set(pool.map((l) => l.key));
+  for (const k of ['isr.basket', 'euroleague', 'eurocup', 'bcl', 'esp.basket', 'ita.basket', 'ger.basket', 'tur.basket', 'fra.basket', 'gre.basket', 'ltu.basket']) assert.ok(keys.has(k), k);
+  for (const l of pool) {
+    assert.equal(l.sport, 'basketball', l.key);
+    assert.equal(l.provider, 'tsdb', l.key);
+    assert.ok(Number.isInteger(l.tsdbId), `${l.key} has no TheSportsDB id`);
+  }
+  // two catalogue entries on one TheSportsDB league would share a cache key and double its games
+  const ids = LEAGUES.filter((l) => l.tsdbId).map((l) => l.tsdbId);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate tsdbId');
+});
+
 test('fitPoints: a league-level prior keeps a weaker domestic league at its own level', async () => {
   const { teamGroups } = await import('../server/models/goals.js');
   const DAY = 86400000, now = Date.UTC(2026, 11, 1);

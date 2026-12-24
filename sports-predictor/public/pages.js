@@ -80,7 +80,7 @@ function legLabel(l) {
 }
 
 // ---------------------------------------------------------------- models
-const POOL_LABEL = { soccer: '⚽ כדורגל (כל הליגות)', nba: '🏀 NBA', eurobasket: '🏀 יורוליג + ישראל', ncaab: '🏀 מכללות', nfl: '🏈 NFL', ncaaf: '🏈 פוטבול מכללות', nhl: '🏒 NHL', mlb: '⚾ MLB' };
+const POOL_LABEL = { soccer: '⚽ כדורגל (כל הליגות)', nba: '🏀 NBA', eurobasket: '🏀 כדורסל אירופי', ncaab: '🏀 מכללות', nfl: '🏈 NFL', ncaaf: '🏈 פוטבול מכללות', nhl: '🏒 NHL', mlb: '⚾ MLB' };
 let modelPool = 'soccer';
 
 export async function renderModels(view) {

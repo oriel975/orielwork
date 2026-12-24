@@ -114520,7 +114520,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.540Z"
+  "snapAt": "2026-12-23T05:53:19.540Z",
+  "result": {
+   "hs": 73,
+   "as": 70,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588538": {
   "id": "tsdb~eurocup~2588538",
@@ -114544,7 +114549,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.540Z"
+  "snapAt": "2026-12-23T05:53:19.540Z",
+  "result": {
+   "hs": 87,
+   "as": 84,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588542": {
   "id": "tsdb~eurocup~2588542",
@@ -114568,7 +114578,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 92,
+   "as": 89,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588545": {
   "id": "tsdb~eurocup~2588545",
@@ -114592,7 +114607,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 58,
+   "as": 75,
+   "winner": null
+  }
  },
  "tsdb~bcl~2525226": {
   "id": "tsdb~bcl~2525226",
@@ -114616,7 +114636,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.543Z"
+  "snapAt": "2026-12-23T05:53:19.543Z",
+  "result": {
+   "hs": 71,
+   "as": 65,
+   "winner": null
+  }
  },
  "tsdb~bcl~2525233": {
   "id": "tsdb~bcl~2525233",
@@ -114640,7 +114665,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.543Z"
+  "snapAt": "2026-12-23T05:53:19.543Z",
+  "result": {
+   "hs": 106,
+   "as": 100,
+   "winner": null
+  }
  },
  "tsdb~bcl~2525257": {
   "id": "tsdb~bcl~2525257",
@@ -114664,7 +114694,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.543Z"
+  "snapAt": "2026-12-23T05:53:19.543Z",
+  "result": {
+   "hs": 85,
+   "as": 56,
+   "winner": null
+  }
  },
  "tsdb~bcl~2525263": {
   "id": "tsdb~bcl~2525263",
@@ -114688,7 +114723,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.544Z"
+  "snapAt": "2026-12-23T05:53:19.544Z",
+  "result": {
+   "hs": 96,
+   "as": 98,
+   "winner": null
+  }
  },
  "espn~nba~401910169": {
   "id": "espn~nba~401910169",
@@ -114788,7 +114828,12 @@
    "home": 1.6849315068493151,
    "away": 2.23
   },
-  "snapAt": "2026-12-22T05:53:25.437Z"
+  "snapAt": "2026-12-22T05:53:25.437Z",
+  "result": {
+   "hs": 118,
+   "as": 128,
+   "winner": null
+  }
  },
  "espn~ncaab~401917587": {
   "id": "espn~ncaab~401917587",
@@ -116604,7 +116649,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-22T05:53:25.543Z"
+  "snapAt": "2026-12-22T05:53:25.543Z",
+  "result": {
+   "hs": 79,
+   "as": 67,
+   "winner": null
+  }
  },
  "espn~ncaaf~401874410": {
   "id": "espn~ncaaf~401874410",
@@ -117109,7 +117159,12 @@
    "draw": 3.65,
    "away": 4
   },
-  "snapAt": "2026-12-23T05:53:19.540Z"
+  "snapAt": "2026-12-23T05:53:19.540Z",
+  "result": {
+   "hs": 1,
+   "as": 1,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565632": {
   "id": "tsdb~euroleague~2565632",
@@ -117133,7 +117188,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.540Z"
+  "snapAt": "2026-12-23T05:53:19.540Z",
+  "result": {
+   "hs": 89,
+   "as": 96,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565633": {
   "id": "tsdb~euroleague~2565633",
@@ -117157,7 +117217,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.540Z"
+  "snapAt": "2026-12-23T05:53:19.540Z",
+  "result": {
+   "hs": 82,
+   "as": 73,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565634": {
   "id": "tsdb~euroleague~2565634",
@@ -117181,7 +117246,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.540Z"
+  "snapAt": "2026-12-23T05:53:19.540Z",
+  "result": {
+   "hs": 103,
+   "as": 94,
+   "winner": null
+  }
  },
  "tsdb~euroleague~2565635": {
   "id": "tsdb~euroleague~2565635",
@@ -117205,7 +117275,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.540Z"
+  "snapAt": "2026-12-23T05:53:19.540Z",
+  "result": {
+   "hs": 103,
+   "as": 94,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588539": {
   "id": "tsdb~eurocup~2588539",
@@ -117229,7 +117304,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 86,
+   "as": 79,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588540": {
   "id": "tsdb~eurocup~2588540",
@@ -117253,7 +117333,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 77,
+   "as": 81,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588543": {
   "id": "tsdb~eurocup~2588543",
@@ -117277,7 +117362,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 89,
+   "as": 76,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588548": {
   "id": "tsdb~eurocup~2588548",
@@ -117301,7 +117391,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 81,
+   "as": 79,
+   "winner": null
+  }
  },
  "tsdb~eurocup~2588550": {
   "id": "tsdb~eurocup~2588550",
@@ -117325,7 +117420,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 83,
+   "as": 60,
+   "winner": null
+  }
  },
  "tsdb~bcl~2525200": {
   "id": "tsdb~bcl~2525200",
@@ -117349,7 +117449,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 93,
+   "as": 105,
+   "winner": null
+  }
  },
  "tsdb~bcl~2525215": {
   "id": "tsdb~bcl~2525215",
@@ -117373,7 +117478,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.542Z"
+  "snapAt": "2026-12-23T05:53:19.542Z",
+  "result": {
+   "hs": 89,
+   "as": 88,
+   "winner": null
+  }
  },
  "tsdb~bcl~2525247": {
   "id": "tsdb~bcl~2525247",
@@ -117397,7 +117507,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.543Z"
+  "snapAt": "2026-12-23T05:53:19.543Z",
+  "result": {
+   "hs": 68,
+   "as": 73,
+   "winner": null
+  }
  },
  "tsdb~bcl~2608230": {
   "id": "tsdb~bcl~2608230",
@@ -117421,7 +117536,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.544Z"
+  "snapAt": "2026-12-23T05:53:19.544Z",
+  "result": {
+   "hs": 100,
+   "as": 91,
+   "winner": null
+  }
  },
  "espn~ncaab~401920874": {
   "id": "espn~ncaab~401920874",
@@ -117451,7 +117571,12 @@
    "home": 1.6944444444444444,
    "away": 2.19
   },
-  "snapAt": "2026-12-23T05:53:19.553Z"
+  "snapAt": "2026-12-23T05:53:19.553Z",
+  "result": {
+   "hs": 71,
+   "as": 69,
+   "winner": null
+  }
  },
  "espn~ncaab~401928827": {
   "id": "espn~ncaab~401928827",
@@ -117481,7 +117606,12 @@
    "home": 3.16,
    "away": 1.3759398496240602
   },
-  "snapAt": "2026-12-23T05:53:19.555Z"
+  "snapAt": "2026-12-23T05:53:19.555Z",
+  "result": {
+   "hs": 74,
+   "as": 92,
+   "winner": null
+  }
  },
  "espn~ncaab~401920578": {
   "id": "espn~ncaab~401920578",
@@ -117511,7 +117641,12 @@
    "home": 1.0704225352112675,
    "away": 10.3
   },
-  "snapAt": "2026-12-23T05:53:19.558Z"
+  "snapAt": "2026-12-23T05:53:19.558Z",
+  "result": {
+   "hs": 87,
+   "as": 63,
+   "winner": null
+  }
  },
  "espn~ncaab~401929173": {
   "id": "espn~ncaab~401929173",
@@ -117541,7 +117676,12 @@
    "home": 2.24,
    "away": 1.6666666666666665
   },
-  "snapAt": "2026-12-23T05:53:19.560Z"
+  "snapAt": "2026-12-23T05:53:19.560Z",
+  "result": {
+   "hs": 61,
+   "as": 73,
+   "winner": null
+  }
  },
  "espn~ncaaf~401874412": {
   "id": "espn~ncaaf~401874412",
@@ -117571,7 +117711,12 @@
    "home": 2.3600000000000003,
    "away": 1.617283950617284
   },
-  "snapAt": "2026-12-23T05:53:19.563Z"
+  "snapAt": "2026-12-23T05:53:19.563Z",
+  "result": {
+   "hs": 25,
+   "as": 31,
+   "winner": null
+  }
  },
  "espn~nba~401910172": {
   "id": "espn~nba~401910172",
@@ -117601,7 +117746,12 @@
    "home": 1.8264462809917354,
    "away": 2.02
   },
-  "snapAt": "2026-12-23T05:53:19.611Z"
+  "snapAt": "2026-12-23T05:53:19.611Z",
+  "result": {
+   "hs": 129,
+   "as": 102,
+   "winner": null
+  }
  },
  "espn~nba~401910173": {
   "id": "espn~nba~401910173",
@@ -117631,7 +117781,12 @@
    "home": 1.6756756756756757,
    "away": 2.25
   },
-  "snapAt": "2026-12-23T05:53:19.614Z"
+  "snapAt": "2026-12-23T05:53:19.614Z",
+  "result": {
+   "hs": 114,
+   "as": 129,
+   "winner": null
+  }
  },
  "espn~nba~401910174": {
   "id": "espn~nba~401910174",
@@ -117661,7 +117816,12 @@
    "home": 3.58,
    "away": 1.3134796238244515
   },
-  "snapAt": "2026-12-23T05:53:19.617Z"
+  "snapAt": "2026-12-23T05:53:19.617Z",
+  "result": {
+   "hs": 112,
+   "as": 125,
+   "winner": null
+  }
  },
  "espn~nba~401910175": {
   "id": "espn~nba~401910175",
@@ -117691,7 +117851,12 @@
    "home": 1.242130750605327,
    "away": 4.24
   },
-  "snapAt": "2026-12-23T05:53:19.619Z"
+  "snapAt": "2026-12-23T05:53:19.619Z",
+  "result": {
+   "hs": 107,
+   "as": 104,
+   "winner": null
+  }
  },
  "espn~nba~401910176": {
   "id": "espn~nba~401910176",
@@ -117721,7 +117886,12 @@
    "home": 4.98,
    "away": 1.1908396946564885
   },
-  "snapAt": "2026-12-23T05:53:19.622Z"
+  "snapAt": "2026-12-23T05:53:19.622Z",
+  "result": {
+   "hs": 90,
+   "as": 94,
+   "winner": null
+  }
  },
  "espn~nba~401910177": {
   "id": "espn~nba~401910177",
@@ -117751,7 +117921,12 @@
    "home": 1.3003003003003002,
    "away": 3.68
   },
-  "snapAt": "2026-12-23T05:53:19.624Z"
+  "snapAt": "2026-12-23T05:53:19.624Z",
+  "result": {
+   "hs": 110,
+   "as": 143,
+   "winner": null
+  }
  },
  "espn~nba~401910178": {
   "id": "espn~nba~401910178",
@@ -117781,7 +117956,12 @@
    "home": 1.3289473684210527,
    "away": 3.47
   },
-  "snapAt": "2026-12-23T05:53:19.627Z"
+  "snapAt": "2026-12-23T05:53:19.627Z",
+  "result": {
+   "hs": 114,
+   "as": 127,
+   "winner": null
+  }
  },
  "espn~nba~401910179": {
   "id": "espn~nba~401910179",
@@ -117811,7 +117991,12 @@
    "home": 2.96,
    "away": 1.4219409282700421
   },
-  "snapAt": "2026-12-23T05:53:19.629Z"
+  "snapAt": "2026-12-23T05:53:19.629Z",
+  "result": {
+   "hs": 97,
+   "as": 124,
+   "winner": null
+  }
  },
  "espn~nba~401910180": {
   "id": "espn~nba~401910180",
@@ -117841,7 +118026,12 @@
    "home": 1.378787878787879,
    "away": 3.17
   },
-  "snapAt": "2026-12-23T05:53:19.632Z"
+  "snapAt": "2026-12-23T05:53:19.632Z",
+  "result": {
+   "hs": 141,
+   "as": 104,
+   "winner": null
+  }
  },
  "espn~nba~401910181": {
   "id": "espn~nba~401910181",
@@ -117871,7 +118061,12 @@
    "home": 4.48,
    "away": 1.22271714922049
   },
-  "snapAt": "2026-12-23T05:53:19.634Z"
+  "snapAt": "2026-12-23T05:53:19.634Z",
+  "result": {
+   "hs": 96,
+   "as": 104,
+   "winner": null
+  }
  },
  "espn~nba~401910182": {
   "id": "espn~nba~401910182",
@@ -117901,7 +118096,12 @@
    "home": 1.8849557522123894,
    "away": 1.9523809523809523
   },
-  "snapAt": "2026-12-23T05:53:19.636Z"
+  "snapAt": "2026-12-23T05:53:19.636Z",
+  "result": {
+   "hs": 98,
+   "as": 108,
+   "winner": null
+  }
  },
  "espn~nba~401910183": {
   "id": "espn~nba~401910183",
@@ -117931,7 +118131,12 @@
    "home": 1.6756756756756757,
    "away": 2.25
   },
-  "snapAt": "2026-12-23T05:53:19.638Z"
+  "snapAt": "2026-12-23T05:53:19.638Z",
+  "result": {
+   "hs": 82,
+   "as": 111,
+   "winner": null
+  }
  },
  "espn~nba~401910184": {
   "id": "espn~nba~401910184",
@@ -117961,7 +118166,12 @@
    "home": 1.5235602094240837,
    "away": 2.6
   },
-  "snapAt": "2026-12-23T05:53:19.641Z"
+  "snapAt": "2026-12-23T05:53:19.641Z",
+  "result": {
+   "hs": 110,
+   "as": 132,
+   "winner": null
+  }
  },
  "espn~nba~401910185": {
   "id": "espn~nba~401910185",
@@ -117991,7 +118201,12 @@
    "home": 2.8600000000000003,
    "away": 1.4464285714285714
   },
-  "snapAt": "2026-12-23T05:53:19.643Z"
+  "snapAt": "2026-12-23T05:53:19.643Z",
+  "result": {
+   "hs": 111,
+   "as": 117,
+   "winner": null
+  }
  },
  "espn~nba~401910186": {
   "id": "espn~nba~401910186",
@@ -118021,7 +118236,12 @@
    "home": 2.4299999999999997,
    "away": 1.5882352941176472
   },
-  "snapAt": "2026-12-23T05:53:19.645Z"
+  "snapAt": "2026-12-23T05:53:19.645Z",
+  "result": {
+   "hs": 114,
+   "as": 109,
+   "winner": null
+  }
  },
  "espn~ncaab~401920576": {
   "id": "espn~ncaab~401920576",
@@ -118051,7 +118271,12 @@
    "home": 3.68,
    "away": 1.2985074626865671
   },
-  "snapAt": "2026-12-23T05:53:19.648Z"
+  "snapAt": "2026-12-23T05:53:19.648Z",
+  "result": {
+   "hs": 77,
+   "as": 80,
+   "winner": null
+  }
  },
  "espn~ncaab~401917589": {
   "id": "espn~ncaab~401917589",
@@ -118081,7 +118306,12 @@
    "home": 1.7194244604316546,
    "away": 2.15
   },
-  "snapAt": "2026-12-23T05:53:19.650Z"
+  "snapAt": "2026-12-23T05:53:19.650Z",
+  "result": {
+   "hs": 85,
+   "as": 100,
+   "winner": null
+  }
  },
  "espn~ncaab~401920863": {
   "id": "espn~ncaab~401920863",
@@ -118105,7 +118335,12 @@
   "value": [],
   "valueOther": [],
   "odds": null,
-  "snapAt": "2026-12-23T05:53:19.651Z"
+  "snapAt": "2026-12-23T05:53:19.651Z",
+  "result": {
+   "hs": 105,
+   "as": 60,
+   "winner": null
+  }
  },
  "espn~ncaab~401911194": {
   "id": "espn~ncaab~401911194",
@@ -118135,7 +118370,12 @@
    "home": 1.0476190476190477,
    "away": 13.6
   },
-  "snapAt": "2026-12-23T05:53:19.653Z"
+  "snapAt": "2026-12-23T05:53:19.653Z",
+  "result": {
+   "hs": 71,
+   "as": 54,
+   "winner": null
+  }
  },
  "espn~ncaab~401920577": {
   "id": "espn~ncaab~401920577",
@@ -118165,7 +118405,12 @@
    "home": 3.71,
    "away": 1.294985250737463
   },
-  "snapAt": "2026-12-23T05:53:19.655Z"
+  "snapAt": "2026-12-23T05:53:19.655Z",
+  "result": {
+   "hs": 68,
+   "as": 75,
+   "winner": null
+  }
  },
  "espn~ncaab~401921738": {
   "id": "espn~ncaab~401921738",
@@ -118195,7 +118440,12 @@
    "home": 1.0222222222222221,
    "away": 21
   },
-  "snapAt": "2026-12-23T05:53:19.658Z"
+  "snapAt": "2026-12-23T05:53:19.658Z",
+  "result": {
+   "hs": 72,
+   "as": 60,
+   "winner": null
+  }
  },
  "espn~ncaaf~401874413": {
   "id": "espn~ncaaf~401874413",
@@ -118225,7 +118475,12 @@
    "home": 1.2816901408450705,
    "away": 3.8
   },
-  "snapAt": "2026-12-23T05:53:19.660Z"
+  "snapAt": "2026-12-23T05:53:19.660Z",
+  "result": {
+   "hs": 31,
+   "as": 7,
+   "winner": null
+  }
  },
  "espn~ncaaf~401915245": {
   "id": "espn~ncaaf~401915245",
@@ -118255,7 +118510,12 @@
    "home": 1.847457627118644,
    "away": 1.9803921568627452
   },
-  "snapAt": "2026-12-23T05:53:19.661Z"
+  "snapAt": "2026-12-23T05:53:19.661Z",
+  "result": {
+   "hs": 35,
+   "as": 50,
+   "winner": null
+  }
  },
  "espn~ncaaf~401874414": {
   "id": "espn~ncaaf~401874414",
@@ -118285,6 +118545,281 @@
    "home": 2.42,
    "away": 1.5882352941176472
   },
-  "snapAt": "2026-12-23T05:53:19.664Z"
+  "snapAt": "2026-12-23T05:53:19.664Z",
+  "result": {
+   "hs": 34,
+   "as": 20,
+   "winner": null
+  }
+ },
+ "espn~ncaaf~401874415": {
+  "id": "espn~ncaaf~401874415",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-24T19:30Z",
+  "home": "Tulane Green Wave",
+  "away": "Wyoming Cowboys",
+  "threeWay": false,
+  "model": {
+   "home": 0.2777309779135581,
+   "away": 0.7222690220145661
+  },
+  "market": {
+   "home": 0.4814245062798449,
+   "away": 0.5185754937201552
+  },
+  "fair": {
+   "home": 0.4704555025083917,
+   "away": 0.5295444967783612
+  },
+  "confidence": "medium",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": {
+   "home": 1.9803921568627452,
+   "away": 1.847457627118644
+  },
+  "snapAt": "2026-12-24T06:21:46.283Z"
+ },
+ "tsdb~isr.basket~2597466": {
+  "id": "tsdb~isr.basket~2597466",
+  "league": "isr.basket",
+  "sport": "basketball",
+  "start": "2026-12-25T11:00:00.000Z",
+  "home": "Hapoel Tel Aviv BC",
+  "away": "Hapoel Galil Elyon",
+  "threeWay": false,
+  "model": {
+   "home": 0.9271410428278033,
+   "away": 0.07285895716811536
+  },
+  "market": null,
+  "fair": {
+   "home": 0.9271410428278033,
+   "away": 0.07285895716811536
+  },
+  "confidence": "medium",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": null,
+  "snapAt": "2026-12-24T06:21:46.354Z"
+ },
+ "espn~nba~401909097": {
+  "id": "espn~nba~401909097",
+  "league": "nba",
+  "sport": "basketball",
+  "start": "2026-12-25T17:00Z",
+  "home": "New York Knicks",
+  "away": "San Antonio Spurs",
+  "threeWay": false,
+  "model": {
+   "home": 0.3547240128438931,
+   "away": 0.645275986110689
+  },
+  "market": {
+   "home": 0.4007136002903736,
+   "away": 0.5992863997096264
+  },
+  "fair": {
+   "home": 0.39683255672897366,
+   "away": 0.6031674431511733
+  },
+  "confidence": "high",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": {
+   "home": 2.3600000000000003,
+   "away": 1.617283950617284
+  },
+  "snapAt": "2026-12-24T06:21:46.358Z"
+ },
+ "espn~nfl~401873140": {
+  "id": "espn~nfl~401873140",
+  "league": "nfl",
+  "sport": "football",
+  "start": "2026-12-25T01:15Z",
+  "home": "Philadelphia Eagles",
+  "away": "Houston Texans",
+  "threeWay": false,
+  "model": {
+   "home": 0.3445165918536017,
+   "away": 0.6554834081434106
+  },
+  "market": {
+   "home": 0.24366987346328808,
+   "away": 0.7563301265367119
+  },
+  "fair": {
+   "home": 0.25752160202837227,
+   "away": 0.7424783979691898
+  },
+  "confidence": "high",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": {
+   "home": 3.72,
+   "away": 1.2967359050445104
+  },
+  "snapAt": "2026-12-24T06:21:46.363Z"
+ },
+ "espn~ncaaf~401874416": {
+  "id": "espn~ncaaf~401874416",
+  "league": "ncaaf",
+  "sport": "football",
+  "start": "2026-12-25T00:00Z",
+  "home": "UNLV Rebels",
+  "away": "San Diego State Aztecs",
+  "threeWay": false,
+  "model": {
+   "home": 0.6620395046204778,
+   "away": 0.33796049530791417
+  },
+  "market": {
+   "home": 0.5883234780340314,
+   "away": 0.4116765219659686
+  },
+  "fair": {
+   "home": 0.590174035032488,
+   "away": 0.40982596494696144
+  },
+  "confidence": "medium",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": {
+   "home": 1.6451612903225805,
+   "away": 2.3
+  },
+  "snapAt": "2026-12-24T06:21:46.370Z"
+ },
+ "tsdb~tur.basket~2571297": {
+  "id": "tsdb~tur.basket~2571297",
+  "league": "tur.basket",
+  "sport": "basketball",
+  "start": "2026-12-25T16:00:00.000Z",
+  "home": "Bahçeşehir Koleji SK",
+  "away": "Trabzonspor BK",
+  "threeWay": false,
+  "model": {
+   "home": 0.9297685123673171,
+   "away": 0.07023148762862273
+  },
+  "market": null,
+  "fair": {
+   "home": 0.9297685123673171,
+   "away": 0.07023148762862273
+  },
+  "confidence": "medium",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": null,
+  "snapAt": "2026-12-24T06:21:46.354Z"
+ },
+ "tsdb~tur.basket~2571298": {
+  "id": "tsdb~tur.basket~2571298",
+  "league": "tur.basket",
+  "sport": "basketball",
+  "start": "2026-12-25T16:00:00.000Z",
+  "home": "Besiktas Basketbol",
+  "away": "Manisa BB",
+  "threeWay": false,
+  "model": {
+   "home": 0.6720302845375232,
+   "away": 0.32796971545841125
+  },
+  "market": null,
+  "fair": {
+   "home": 0.6720302845375232,
+   "away": 0.32796971545841125
+  },
+  "confidence": "low",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": null,
+  "snapAt": "2026-12-24T06:21:46.355Z"
+ },
+ "tsdb~tur.basket~2571299": {
+  "id": "tsdb~tur.basket~2571299",
+  "league": "tur.basket",
+  "sport": "basketball",
+  "start": "2026-12-25T16:00:00.000Z",
+  "home": "Bordo Sportif",
+  "away": "Esenler Erokspor Basketball",
+  "threeWay": false,
+  "model": {
+   "home": 0.679236494384314,
+   "away": 0.3207635056126073
+  },
+  "market": null,
+  "fair": {
+   "home": 0.679236494384314,
+   "away": 0.3207635056126073
+  },
+  "confidence": "low",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": null,
+  "snapAt": "2026-12-24T06:21:46.355Z"
+ },
+ "tsdb~tur.basket~2571304": {
+  "id": "tsdb~tur.basket~2571304",
+  "league": "tur.basket",
+  "sport": "basketball",
+  "start": "2026-12-25T16:00:00.000Z",
+  "home": "Merkezefendi Belediyesi Denizli Basket",
+  "away": "Fenerbahçe Basketbol",
+  "threeWay": false,
+  "model": {
+   "home": 0.16392216756046563,
+   "away": 0.8360778324354537
+  },
+  "market": null,
+  "fair": {
+   "home": 0.16392216756046563,
+   "away": 0.8360778324354537
+  },
+  "confidence": "medium",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": null,
+  "snapAt": "2026-12-24T06:21:46.356Z"
+ },
+ "espn~nfl~401873141": {
+  "id": "espn~nfl~401873141",
+  "league": "nfl",
+  "sport": "football",
+  "start": "2026-12-25T18:00Z",
+  "home": "Chicago Bears",
+  "away": "Green Bay Packers",
+  "threeWay": false,
+  "model": {
+   "home": 0.6283653163165039,
+   "away": 0.3716346836805026
+  },
+  "market": {
+   "home": 0.6143041366416905,
+   "away": 0.3856958633583095
+  },
+  "fair": {
+   "home": 0.6153759855331581,
+   "away": 0.3846240144635227
+  },
+  "confidence": "high",
+  "ml": null,
+  "value": [],
+  "valueOther": [],
+  "odds": {
+   "home": 1.5813953488372094,
+   "away": 2.45
+  },
+  "snapAt": "2026-12-24T06:21:46.366Z"
  }
 }

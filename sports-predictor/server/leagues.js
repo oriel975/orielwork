@@ -18,6 +18,11 @@ const soccer = (key, he, country, extra = {}) => ({
   history: { mode: 'year', prevYear: true }, format: { periods: 2, periodMin: 45 }, ...extra,
 });
 
+// A European domestic basketball league from TheSportsDB, fitted in the eurobasket pool.
+const basketDomestic = (key, he, country, tsdbId) => ({
+  key, sport: 'basketball', he, country, provider: 'tsdb', tsdbId, pool: 'eurobasket', format: { periods: 4, periodMin: 10, otMin: 5 },
+});
+
 export const LEAGUES = [
   // ---- Israel (TheSportsDB) ----
   { key: 'isr.1', sport: 'soccer', he: 'ליגת העל', country: 'ישראל', provider: 'tsdb', tsdbId: 4644, pool: 'soccer', featured: true, format: { periods: 2, periodMin: 45 }, apiFootball: 383 },
@@ -65,6 +70,20 @@ export const LEAGUES = [
   { key: 'euroleague', sport: 'basketball', he: 'יורוליג', country: 'אירופה', provider: 'tsdb', tsdbId: 4546, pool: 'eurobasket', featured: true, format: { periods: 4, periodMin: 10, otMin: 5 }, odds: 'basketball_euroleague' },
   { key: 'eurocup', sport: 'basketball', he: 'יורוקאפ', country: 'אירופה', provider: 'tsdb', tsdbId: 4547, pool: 'eurobasket', format: { periods: 4, periodMin: 10, otMin: 5 } },
   { key: 'bcl', sport: 'basketball', he: 'ליגת האלופות FIBA', country: 'אירופה', provider: 'tsdb', tsdbId: 4548, pool: 'eurobasket', format: { periods: 4, periodMin: 10, otMin: 5 } },
+  // Domestic leagues of the clubs in the three European competitions. Without them a FIBA
+  // Champions League club was rated from ~3-8 BCL games and the model did worse than a coin
+  // flip there (live 32 games: log loss 0.750). TheSportsDB uses the same team names across
+  // competitions, so these games join the same ratings. Walk-forward on the pool's original
+  // four competitions, Nov-Dec 2026 (298 games): log loss gain 0.0215, t = 2.17 (BCL +0.061,
+  // EuroCup +0.036, EuroLeague +0.006, Israel -0.021). In October, with 1-3 domestic rounds
+  // played, the same change was worse (0.759 vs 0.688): recheck at the start of next season.
+  basketDomestic('esp.basket', 'ליגת ACB', 'ספרד', 4408),
+  basketDomestic('ita.basket', 'ליגה איטלקית', 'איטליה', 4433),
+  basketDomestic('ger.basket', 'ליגה גרמנית', 'גרמניה', 4441),
+  basketDomestic('tur.basket', 'ליגה טורקית', 'טורקיה', 4475),
+  basketDomestic('fra.basket', 'ליגה צרפתית', 'צרפת', 4423),
+  basketDomestic('gre.basket', 'ליגה יוונית', 'יוון', 4452),
+  basketDomestic('ltu.basket', 'ליגה ליטאית', 'ליטא', 4478),
   { key: 'nba', sport: 'basketball', he: 'NBA', country: 'ארה"ב', provider: 'espn', espn: 'basketball/nba', pool: 'nba', featured: true, history: { mode: 'season-months', startMonth: 10 }, format: { periods: 4, periodMin: 12, otMin: 5 }, odds: 'basketball_nba' },
   { key: 'ncaab', sport: 'basketball', he: 'מכללות (NCAA)', country: 'ארה"ב', provider: 'espn', espn: 'basketball/mens-college-basketball', pool: 'ncaab', history: { mode: 'days', days: 40, params: 'groups=50' }, scoreboardParams: 'groups=50&limit=400', format: { periods: 2, periodMin: 20, otMin: 5 }, odds: 'basketball_ncaab' },
 
