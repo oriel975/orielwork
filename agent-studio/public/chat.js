@@ -18,7 +18,7 @@ try {
   ].filter(Boolean);
   if (!a.active) {
     app.append(...head, h('div', { class: 'closed' }, h('p', null, 'הצ\'אט לא פעיל כרגע. אפשר לפנות ישירות לעסק.'),
-      a.whatsapp && h('a', { class: 'wa', href: waLink(a.whatsapp) }, 'לדבר עם העסק בוואטסאפ')));
+      a.whatsapp && h('a', { class: 'wa', href: waLink(a.whatsapp), target: '_blank', rel: 'noopener' }, 'לדבר עם העסק בוואטסאפ')));
   } else {
     const state = { messages: [], ...load() };
     app.append(...head, chatBox({
@@ -33,10 +33,8 @@ try {
         }
       },
       onReply: (text, r) => {
-        if (r.ended) { state.id = undefined; state.messages = []; } else {
-          state.id = r.conversationId;
-          state.messages.push({ role: 'user', text }, { role: 'assistant', text: r.text });
-        }
+        state.id = r.conversationId;
+        state.messages.push({ role: 'user', text }, { role: 'assistant', text: r.text, whatsapp: r.whatsapp });
         save(state);
       },
     }), h('p', { class: 'small-print' }, 'עונה כאן בוט, והוא עלול לטעות. השיחה נשמרת ומועברת לעסק. לא לשלוח פרטי אשראי.'));

@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS agents (
   bot_name TEXT NOT NULL, tone TEXT NOT NULL, greeting TEXT NOT NULL, color TEXT NOT NULL,
   owner_phone TEXT NOT NULL, model TEXT NOT NULL,
   monthly_fee_ils REAL NOT NULL, monthly_cap_usd REAL NOT NULL,
-  active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+  active INTEGER NOT NULL DEFAULT 1, version INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS corrections (
   id INTEGER PRIMARY KEY, agent_id INTEGER NOT NULL REFERENCES agents(id),

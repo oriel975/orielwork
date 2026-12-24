@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import Anthropic from '@anthropic-ai/sdk';
-import { createApp } from '../src/server.js';
+import { createApp, PAGE } from '../src/server.js';
 import { openDb } from '../src/db.js';
 
 const usage = { input_tokens: 1000, output_tokens: 100 };
@@ -14,6 +14,7 @@ const BASE = { name: 'מספרת רון', field: 'מספרה', services: 'תספ
 async function boot(t, handler = () => say('שלום')) {
   const calls = [];
   const s = { calls, handler };
+  t.mock.method(console, 'error', () => {});
   const client = { beta: { messages: { create: async (r) => { calls.push(structuredClone(r)); return s.handler(calls.length, r); } } } };
   const db = openDb(':memory:');
   const app = createApp({ db, client, password: 'correct-horse' });
@@ -53,7 +54,7 @@ test('יצירה, עדכון ובדיקת קלט', async (t) => {
   const a = await s.agent();
   assert.equal(a.model, 'claude-opus-5-6');
   assert.equal(a.owner_phone, '0527654321');
-  assert.ok(a.slug.length >= 12 && a.greeting.includes('מספרת רון'));
+  assert.ok(a.slug.length >= 12 && a.greeting === '' && a.greeting_shown.includes('מספרת רון'));
   const u = await s.ok('PUT', `/api/agents/${a.id}`, { ...a, hours: 'א-ה 9-18', active: false });
   assert.equal(u.hours, 'א-ה 9-18'); assert.equal(u.active, 0); assert.equal(u.slug, a.slug);
   for (const b of [{ name: '' }, { field: '' }, { owner_phone: '12' }, { model: 'gpt' }, { model: 'toString' }, { color: 'red;x' }, { monthly_fee_ils: -1 }, { monthly_cap_usd: 'abc' }]) {
@@ -119,9 +120,14 @@ test('תקרה חודשית וסוכן מושהה: אין קריאה ל-API', as
   const a = await s.agent({ monthly_cap_usd: 0.001 });
   await s.say(a, { text: 'היי' });
   const r = await s.say(a, { text: 'היי' });
-  assert.equal(r.data.ended, true); assert.equal(r.data.whatsapp, '972527654321');
+  assert.match(r.data.text, /שם וטלפון/); assert.equal(r.data.whatsapp, '972527654321');
+  const saved = await s.say(a, { text: 'דנה 050-1234567', conversationId: r.data.conversationId });
+  assert.match(saved.data.text, /נשמרו/);
+  const [l] = await s.ok('GET', '/api/leads');
+  assert.equal(l.phone, '0501234567'); assert.equal(l.name, 'דנה');
+  assert.equal((await s.ok('GET', `/api/conversations/${r.data.conversationId}`)).messages.length, 4);
   const p = await s.agent({ active: false });
-  assert.equal((await s.say(p, { text: 'היי' })).data.ended, true);
+  assert.equal((await s.say(p, { text: 'היי' })).data.conversationId, null);
   assert.equal(s.calls.length, 1);
 });
 test('שגיאת API: הודעה בעברית, ההיסטוריה נקייה, העלות שכבר נצברה נשמרת', async (t) => {
@@ -171,6 +177,51 @@ test('מחיקת שיחה מוחקת גם הודעות וליד, ומשאירה 
   assert.equal((await s.ok('GET', '/api/leads')).length, 0);
   assert.equal((await s.call('GET', `/api/conversations/${conversationId}`)).status, 404);
   assert.ok((await s.ok('GET', '/api/finance')).total.cost > 0);
+});
+test('הודעות במקביל לא עוקפות את התקרה', async (t) => {
+  const s = await boot(t, async () => { await new Promise((r) => setTimeout(r, 30)); return say('ok'); });
+  const a = await s.agent({ monthly_cap_usd: 0.01 });
+  await Promise.all(Array.from({ length: 15 }, () => s.say(a, { text: 'היי' })));
+  assert.equal(s.calls.length, 1);
+});
+test('שני מפעילים: שמירה על גרסה ישנה נדחית', async (t) => {
+  const s = await boot(t);
+  const a = await s.agent();
+  await s.ok('PUT', `/api/agents/${a.id}`, { ...a, services: 'תספורת 90 ₪' });
+  assert.equal((await s.call('PUT', `/api/agents/${a.id}`, { ...a, hours: 'x' })).status, 409);
+  assert.equal((await s.ok('GET', `/api/agents/${a.id}`)).services, 'תספורת 90 ₪');
+});
+test('ברכת ברירת המחדל עוקבת אחרי שם העסק', async (t) => {
+  const s = await boot(t);
+  const a = await s.agent();
+  await s.ok('PUT', `/api/agents/${a.id}`, { ...a, name: 'שם חדש' });
+  assert.match((await s.call('GET', `/api/public/${a.slug}`, undefined, { auth: false })).data.greeting, /שם חדש/);
+});
+test('תיקון חוזר לאותה שאלה מחליף את הקודם', async (t) => {
+  const s = await boot(t);
+  const a = await s.agent();
+  for (const answer of ['80', '90']) await s.ok('POST', `/api/agents/${a.id}/corrections`, { question: 'כמה?', answer });
+  assert.deepEqual((await s.ok('GET', `/api/agents/${a.id}`)).corrections.map((c) => c.answer), ['90']);
+});
+test('שיחות: סינון לפי לקוח ודפדוף', async (t) => {
+  const s = await boot(t);
+  const a = await s.agent(); const b = await s.agent({ name: 'פיצה' });
+  await s.say(a, { text: '1' }); await s.say(a, { text: '2' }); await s.say(b, { text: '3' });
+  assert.equal(PAGE, 100);
+  assert.equal((await s.ok('GET', '/api/conversations')).length, 3);
+  assert.equal((await s.ok('GET', `/api/conversations?agent=${a.id}`)).length, 2);
+  assert.equal((await s.ok('GET', `/api/conversations?agent=${a.id}&offset=1`)).length, 1);
+  assert.equal((await s.ok('GET', `/api/leads?agent=${b.id}`)).length, 0);
+});
+test('אי אפשר למחוק שיחה בזמן שהסוכן עונה בה', async (t) => {
+  let release; const gate = new Promise((r) => (release = r));
+  const s = await boot(t, async (n) => { if (n === 2) await gate; return say('ok'); });
+  const a = await s.agent();
+  const { conversationId } = (await s.say(a, { text: 'א' })).data;
+  const reply = s.say(a, { text: 'ב', conversationId });
+  while (s.calls.length < 2) await new Promise((r) => setTimeout(r, 5));
+  assert.equal((await s.call('DELETE', `/api/conversations/${conversationId}`)).status, 409);
+  release(); assert.equal((await reply).status, 200);
 });
 test('קלט לא תקין והגבלת קצב', async (t) => {
   const s = await boot(t);

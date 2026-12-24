@@ -1,5 +1,7 @@
 const section = (title, body) => (body && body.trim() ? `\n## ${title}\n${body.trim()}\n` : '');
 
+export const greetingOf = (a) => a.greeting || `היי, הגעת אל ${a.name}. אני ${a.bot_name}, בוט שעונה כאן על שאלות. במה אפשר לעזור?`;
+
 /** הוראות המערכת של סוכן. יציב בין הודעות (בלי שעה או תאריך), כדי שהמטמון של ה-API יעבוד. */
 export function buildSystemPrompt(agent, corrections = []) {
   const fixes = corrections.map((c) => `שאלה: ${c.question}\nתשובה נכונה: ${c.answer}`).join('\n\n');

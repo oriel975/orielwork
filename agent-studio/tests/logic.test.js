@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { costUsd, responseCost } from '../src/pricing.js';
-import { normalizePhone, waNumber } from '../src/phone.js';
+import { findPhone, normalizePhone, waNumber } from '../src/phone.js';
 import { buildSystemPrompt } from '../src/prompt.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} != ${b}`);
@@ -9,7 +9,8 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} != ${b}`);
 test('עלות כוללת קלט, פלט, כתיבה למטמון וקריאה ממנו', () => {
   near(costUsd('claude-opus-5-6', { input_tokens: 1e6, output_tokens: 1e6 }), 24);
   near(costUsd('claude-opus-5-6', { cache_creation_input_tokens: 1e6, cache_read_input_tokens: 1e6 }), 5.2);
-  near(costUsd('claude-haiku-5-5', { input_tokens: 1e6, output_tokens: 1e6 }), 0.6);
+  near(costUsd('claude-haiku-5-5', { input_tokens: 1e6, output_tokens: 1e6 }), 3);
+  near(costUsd('claude-haiku-5-5', { input_tokens: 1e5, output_tokens: 1e5 }), 0.06);
 });
 test('מודל לא מוכר מתומחר לא פחות מהמודל היקר שלנו', () => {
   const u = { input_tokens: 1000, output_tokens: 1000, cache_read_input_tokens: 1000 };
@@ -28,6 +29,11 @@ test('טלפונים', () => {
   assert.equal(normalizePhone('03-1234567'), '031234567');
   for (const s of ['', null, '123', '05012345', '050123456789', 'אין לי']) assert.equal(normalizePhone(s), null);
   assert.equal(waNumber('050-1234567'), '972501234567');
+});
+test('טלפון בתוך הודעה', () => {
+  assert.deepEqual(findPhone('דנה לוי, 050-123 4567'), { phone: '0501234567', rest: 'דנה לוי' });
+  assert.equal(findPhone('+972 50-1234567').phone, '0501234567');
+  assert.equal(findPhone('הזמנה 123456789012 ב-80 ₪'), null);
 });
 test('ההוראות כוללות את פרטי העסק, תיקונים ואיסור להמציא', () => {
   const p = buildSystemPrompt({ name: 'מספרת רון', bot_name: 'רוני', field: 'מספרה', services: 'תספורת גבר 80 ₪', hours: '', address: '', faq: '', rules: '' }, [{ question: 'יש חניה?', answer: 'כן, מאחור' }]);

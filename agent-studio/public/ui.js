@@ -51,7 +51,11 @@ export function chatBox({ greeting, send, botActions, onReply, initial = [], pla
   }
   const addBot = (text, question) => add('bot', text, botActions && question ? botActions(question, text) : null);
   addBot(greeting);
-  for (const m of initial) add(m.role === 'user' ? 'user' : 'bot', m.text);
+  const waButton = (n) => h('a', { class: 'wa', href: waLink(n), target: '_blank', rel: 'noopener' }, 'לדבר עם העסק בוואטסאפ');
+  for (const m of initial) {
+    add(m.role === 'user' ? 'user' : 'bot', m.text);
+    if (m.whatsapp) log.append(waButton(m.whatsapp));
+  }
 
   async function submit(text) {
     pending = button.disabled = true;
@@ -66,7 +70,7 @@ export function chatBox({ greeting, send, botActions, onReply, initial = [], pla
       const extra = [
         r.captured && h('div', { class: 'note good' }, `נשמר ליד: ${r.captured.name}, ${r.captured.phone}`),
         r.handoff && h('div', { class: 'note' }, 'הסוכן ביקש שאדם ימשיך את השיחה'),
-        r.whatsapp && h('a', { class: 'wa', href: waLink(r.whatsapp), target: '_blank', rel: 'noopener' }, 'לדבר עם העסק בוואטסאפ'),
+        r.whatsapp && waButton(r.whatsapp),
       ].filter(Boolean);
       log.append(...extra);
       scroll();

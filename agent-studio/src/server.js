@@ -7,14 +7,16 @@ import Anthropic from '@anthropic-ai/sdk';
 import { runTurn } from './agent.js';
 import { createDemoClient } from './demo-client.js';
 import { monthOf, openDb } from './db.js';
-import { normalizePhone, waNumber } from './phone.js';
-import { DEFAULT_MODEL, MODELS, responseCost } from './pricing.js';
+import { findPhone, normalizePhone, waNumber } from './phone.js';
+import { DEFAULT_MODEL, MODELS, costUsd, responseCost } from './pricing.js';
+import { greetingOf } from './prompt.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const SESSION_DAYS = 30;
 const MAX_TEXT = 1500;
 const MAX_MESSAGES = 60;
+export const PAGE = 100;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -31,6 +33,7 @@ function str(v, max, label, required) {
   if (s.length > max) throw bad(`${label}: הטקסט ארוך מדי (עד ${max} תווים).`);
   return s;
 }
+const whole = (v) => (/^\d{1,9}$/.test(v || '') ? Number(v) : 0);
 function num(v, label, { min = 0, max, fallback }) {
   if (v === undefined || v === null || v === '') return fallback;
   const n = Number(v);
@@ -52,7 +55,7 @@ function parseAgent(b) {
     address: str(b.address, 500, 'כתובת'), hours: str(b.hours, 1000, 'שעות פעילות'),
     services: str(b.services, LONG, 'שירותים ומחירים'), faq: str(b.faq, LONG, 'שאלות נפוצות'), rules: str(b.rules, LONG, 'הנחיות מיוחדות'),
     bot_name: botName, tone: str(b.tone, 200, 'סגנון'),
-    greeting: str(b.greeting, 500, 'הודעת פתיחה') || `היי, הגעת אל ${name}. אני ${botName}, בוט שעונה כאן על שאלות. במה אפשר לעזור?`,
+    greeting: str(b.greeting, 500, 'הודעת פתיחה'),
     color, owner_phone: phone, model,
     monthly_fee_ils: num(b.monthly_fee_ils, 'תשלום חודשי', { max: 1e6, fallback: 0 }),
     monthly_cap_usd: num(b.monthly_cap_usd, 'תקרת עלות', { max: 1e4, fallback: 20 }),
@@ -79,6 +82,7 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
   const chatLimit = limiter(20, 60_000);
   const chatDayLimit = limiter(300, 24 * 3600_000);
   const busy = new Set();
+  const reserved = new Map(); // עלות משוערת של תשובות שעוד לא חזרו, לפי סוכן
 
   const ip = (req) => (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress;
   const setting = (k) => q('SELECT value FROM settings WHERE key = ?').get(k).value;
@@ -98,6 +102,7 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
 
   const agentById = (id) => q('SELECT * FROM agents WHERE id = ?').get(Number(id)) || (() => { throw notFound(); })();
   const correctionsOf = (id) => q('SELECT id, question, answer FROM corrections WHERE agent_id = ? ORDER BY id').all(id);
+  const agentView = (id) => { const a = agentById(id); return { ...a, greeting_shown: greetingOf(a), corrections: correctionsOf(a.id) }; };
   const spent = (id) => q('SELECT COALESCE(SUM(cost_usd), 0) AS s FROM usage WHERE agent_id = ? AND month = ?').get(id, monthOf(now())).s;
 
   function listAgents() {
@@ -125,17 +130,46 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
       const c = q('SELECT agent_id, is_test FROM conversations WHERE id = ?').get(String(id));
       if (!c || c.agent_id !== agent.id || !!c.is_test !== isTest) throw notFound();
     }
-    const unavailable = (t) => ({ conversationId: id, text: t, whatsapp: contact, ended: true });
-    if (!agent.active && !isTest) return unavailable('הצ\'אט לא פעיל כרגע. אפשר לפנות ישירות לעסק.');
-    if (spent(agent.id) >= agent.monthly_cap_usd) {
-      if (isTest) throw new HttpError(409, 'הסוכן הגיע לתקרת העלות החודשית. אפשר להגדיל אותה בפרטי הסוכן.');
-      return unavailable('הצ\'אט לא זמין כרגע. אפשר לפנות ישירות לעסק.');
-    }
-    const history = id ? q('SELECT role, text FROM messages WHERE conversation_id = ? ORDER BY id').all(id) : [];
-    if (history.length >= MAX_MESSAGES) return unavailable('השיחה ארוכה מאוד. כדי להמשיך, אפשר לפנות ישירות לעסק או להתחיל שיחה חדשה.');
+    if (!agent.active && !isTest) return { conversationId: id, text: 'הצ\'אט לא פעיל כרגע. אפשר לפנות ישירות לעסק.', whatsapp: contact };
     if (id && busy.has(id)) throw new HttpError(409, 'עוד רגע, ההודעה הקודמת עדיין בטיפול.');
     const isNew = !id;
     id ||= randomBytes(16).toString('hex');
+
+    function store(answer, lead) {
+      const ts = now().toISOString();
+      db.exec('BEGIN');
+      try {
+        if (isNew) q('INSERT INTO conversations VALUES (?, ?, ?, ?, ?, ?)').run(id, agent.id, isTest ? 1 : 0, ts, ts, monthOf(now()));
+        else q('UPDATE conversations SET updated_at = ? WHERE id = ?').run(ts, id);
+        const add = q('INSERT INTO messages (conversation_id, role, text, created_at) VALUES (?, ?, ?, ?)');
+        add.run(id, 'user', text, ts);
+        add.run(id, 'assistant', answer, ts);
+        if (!isTest && (lead.phone || lead.reason !== undefined)) upsertLead(id, agent.id, lead);
+        db.exec('COMMIT');
+      } catch (e) { db.exec('ROLLBACK'); throw e; }
+    }
+    /** מענה בלי AI (תקרה או שיחה ארוכה מדי): ההודעה נשמרת, ואם יש בה טלפון היא הופכת לליד. */
+    function offline() {
+      const found = findPhone(text);
+      const answer = found ? 'הפרטים נשמרו והעסק יחזור אליך.' : 'אני לא יכול להמשיך לענות כאן כרגע. אפשר להשאיר שם וטלפון, והעסק יחזור אליך.';
+      store(answer, found ? { name: found.rest.length <= 40 ? found.rest : '', phone: found.phone, request: text } : {});
+      return { conversationId: id, text: answer, whatsapp: contact };
+    }
+
+    const inFlight = reserved.get(agent.id) || 0;
+    if (spent(agent.id) + inFlight >= agent.monthly_cap_usd) {
+      if (isTest) throw new HttpError(409, 'הסוכן הגיע לתקרת העלות החודשית. אפשר להגדיל אותה בפרטי הסוכן.');
+      return offline();
+    }
+    const history = id ? q('SELECT role, text FROM messages WHERE conversation_id = ? ORDER BY id').all(id) : [];
+    if (history.length >= MAX_MESSAGES) {
+      if (isTest) throw new HttpError(409, 'השיחה ארוכה מדי. התחילו שיחה חדשה.');
+      return offline();
+    }
+    // שומרים מקום בתקרה להערכה נדיבה של העלות, כדי שהודעות במקביל לא יעקפו אותה
+    const chars = 4000 + JSON.stringify([agent, correctionsOf(agent.id), history]).length + text.length;
+    const estimate = costUsd(agent.model, { cache_creation_input_tokens: chars, output_tokens: 6000 });
+    reserved.set(agent.id, inFlight + estimate);
     busy.add(id);
     const lead = {};
     try {
@@ -154,23 +188,16 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
         console.error('chat failed after a tool ran:', e.message);
         return { text: lead.phone ? 'הפרטים נשמרו והעסק יחזור אליך.' : 'סימנתי לבעל העסק שצריך לחזור אליך.', handoff: lead.reason !== undefined };
       });
-      const ts = now().toISOString();
-      db.exec('BEGIN');
-      try {
-        if (isNew) q('INSERT INTO conversations VALUES (?, ?, ?, ?, ?, ?)').run(id, agent.id, isTest ? 1 : 0, ts, ts, monthOf(now()));
-        else q('UPDATE conversations SET updated_at = ? WHERE id = ?').run(ts, id);
-        const add = q('INSERT INTO messages (conversation_id, role, text, created_at) VALUES (?, ?, ?, ?)');
-        add.run(id, 'user', text, ts);
-        add.run(id, 'assistant', r.text, ts);
-        if (!isTest && (lead.phone || lead.reason !== undefined)) upsertLead(id, agent.id, lead);
-        db.exec('COMMIT');
-      } catch (e) { db.exec('ROLLBACK'); throw e; }
+      store(r.text, lead);
       return { conversationId: id, text: r.text, whatsapp: r.handoff ? contact : null, ...(isTest ? { captured: lead.phone ? lead : null, handoff: r.handoff } : {}) };
     } catch (e) {
       if (e instanceof Anthropic.AuthenticationError) { console.error('Anthropic: מפתח API לא תקין'); throw new HttpError(502, isTest ? 'מפתח ה-API לא תקין. בדקו את ANTHROPIC_API_KEY.' : 'לא הצלחתי לענות. נסו שוב בעוד רגע.'); }
       if (e instanceof Anthropic.APIError) { console.error('Anthropic:', e.status, e.message); throw new HttpError(502, isTest ? `שגיאה מ-Claude: ${e.message}` : 'לא הצלחתי לענות. נסו שוב בעוד רגע.'); }
       throw e;
-    } finally { busy.delete(id); }
+    } finally {
+      busy.delete(id);
+      reserved.set(agent.id, Math.max(0, reserved.get(agent.id) - estimate));
+    }
   }
 
   // ---------- נתיבים ----------
@@ -190,7 +217,7 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
     ['POST', /^\/api\/logout$/, ({ res }) => { res.setHeader('Set-Cookie', cookie('', 0)); return { ok: true }; }, true],
     ['GET', /^\/api\/public\/([\w-]+)$/, ({ p }) => {
       const a = publicAgent(p[0]);
-      return { name: a.name, field: a.field, botName: a.bot_name, greeting: a.greeting, color: a.color, active: !!a.active, demo, whatsapp: a.active || !a.owner_phone ? null : waNumber(a.owner_phone) };
+      return { name: a.name, field: a.field, botName: a.bot_name, greeting: greetingOf(a), color: a.color, active: !!a.active, demo, whatsapp: a.active || !a.owner_phone ? null : waNumber(a.owner_phone) };
     }, true],
     ['POST', /^\/api\/public\/([\w-]+)\/messages$/, ({ req, p, body }) => {
       chatLimit(ip(req)); chatDayLimit(ip(req));
@@ -203,32 +230,36 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
       const a = parseAgent(body);
       const cols = ['slug', 'created_at', ...AGENT_COLS];
       const r = q(`INSERT INTO agents (${cols}) VALUES (${cols.map(() => '?')})`).run(randomBytes(9).toString('base64url'), now().toISOString(), ...AGENT_COLS.map((c) => a[c]));
-      return { ...agentById(r.lastInsertRowid), corrections: [] };
+      return agentView(r.lastInsertRowid);
     }],
-    ['GET', /^\/api\/agents\/(\d+)$/, ({ p }) => ({ ...agentById(p[0]), corrections: correctionsOf(Number(p[0])) })],
+    ['GET', /^\/api\/agents\/(\d+)$/, ({ p }) => agentView(p[0])],
     ['PUT', /^\/api\/agents\/(\d+)$/, ({ p, body }) => {
-      agentById(p[0]);
+      const current = agentById(p[0]);
       const a = parseAgent(body);
-      q(`UPDATE agents SET ${AGENT_COLS.map((c) => c + ' = ?')} WHERE id = ?`).run(...AGENT_COLS.map((c) => a[c]), Number(p[0]));
-      return { ...agentById(p[0]), corrections: correctionsOf(Number(p[0])) };
+      if (body.version !== current.version) throw new HttpError(409, 'הלקוח עודכן בינתיים ממקום אחר, ולכן לא שמרנו. העתיקו את השינויים שלכם ורעננו את הדף.');
+      q(`UPDATE agents SET version = version + 1, ${AGENT_COLS.map((c) => c + ' = ?')} WHERE id = ?`).run(...AGENT_COLS.map((c) => a[c]), current.id);
+      return agentView(current.id);
     }],
     ['POST', /^\/api\/agents\/(\d+)\/test$/, ({ p, body }) => chat(agentById(p[0]), body, true)],
     ['POST', /^\/api\/agents\/(\d+)\/corrections$/, ({ p, body }) => {
       const a = agentById(p[0]);
-      q('INSERT INTO corrections (agent_id, question, answer) VALUES (?, ?, ?)').run(a.id, str(body.question, MAX_TEXT, 'שאלה', true), str(body.answer, 2000, 'תשובה', true));
+      const question = str(body.question, MAX_TEXT, 'שאלה', true);
+      const answer = str(body.answer, 2000, 'תשובה', true);
+      q('DELETE FROM corrections WHERE agent_id = ? AND question = ?').run(a.id, question); // תיקון חדש מחליף קודם
+      q('INSERT INTO corrections (agent_id, question, answer) VALUES (?, ?, ?)').run(a.id, question, answer);
       return correctionsOf(a.id);
     }],
     ['DELETE', /^\/api\/corrections\/(\d+)$/, ({ p }) => { q('DELETE FROM corrections WHERE id = ?').run(Number(p[0])); return { ok: true }; }],
 
-    ['GET', /^\/api\/leads$/, () => q(`SELECT l.*, a.name AS agent_name, a.color, a.owner_phone FROM leads l JOIN agents a ON a.id = l.agent_id ORDER BY l.handled, l.id DESC LIMIT 500`).all().map((l) => ({ ...l, owner_wa: waNumber(l.owner_phone) }))],
+    ['GET', /^\/api\/leads$/, ({ page }) => q(`SELECT l.*, a.name AS agent_name, a.color, a.owner_phone FROM leads l JOIN agents a ON a.id = l.agent_id WHERE (?1 = 0 OR a.id = ?1) ORDER BY l.handled, l.id DESC LIMIT ${PAGE} OFFSET ?2`).all(...page).map((l) => ({ ...l, owner_wa: waNumber(l.owner_phone) }))],
     ['PATCH', /^\/api\/leads\/(\d+)$/, ({ p, body }) => {
       if (!q('UPDATE leads SET handled = ? WHERE id = ?').run(body.handled ? 1 : 0, Number(p[0])).changes) throw notFound();
       return { ok: true };
     }],
-    ['GET', /^\/api\/conversations$/, () => q(`SELECT c.id, c.updated_at, a.name AS agent_name, a.color,
+    ['GET', /^\/api\/conversations$/, ({ page }) => q(`SELECT c.id, c.updated_at, a.name AS agent_name, a.color,
       (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id) AS count,
       (SELECT text FROM messages WHERE conversation_id = c.id ORDER BY id LIMIT 1) AS first
-      FROM conversations c JOIN agents a ON a.id = c.agent_id WHERE c.is_test = 0 ORDER BY c.updated_at DESC LIMIT 200`).all()],
+      FROM conversations c JOIN agents a ON a.id = c.agent_id WHERE c.is_test = 0 AND (?1 = 0 OR a.id = ?1) ORDER BY c.updated_at DESC, c.id LIMIT ${PAGE} OFFSET ?2`).all(...page)],
     ['GET', /^\/api\/conversations\/([0-9a-f]{32})$/, ({ p }) => {
       const c = q('SELECT c.*, a.name AS agent_name, a.color FROM conversations c JOIN agents a ON a.id = c.agent_id WHERE c.id = ?').get(p[0]);
       if (!c) throw notFound();
@@ -236,6 +267,7 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
     }],
     // מחיקה לבקשת לקוח קצה: השיחה, ההודעות והליד. רישום העלות נשאר, ואין בו תוכן.
     ['DELETE', /^\/api\/conversations\/([0-9a-f]{32})$/, ({ p }) => {
+      if (busy.has(p[0])) throw new HttpError(409, 'השיחה פעילה ברגע זה. נסו שוב בעוד רגע.');
       for (const t of ['messages', 'leads']) q(`DELETE FROM ${t} WHERE conversation_id = ?`).run(p[0]);
       q('DELETE FROM conversations WHERE id = ?').run(p[0]);
       return { ok: true };
@@ -295,8 +327,8 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
       res.end(JSON.stringify(data));
     };
     try {
-      let path;
-      try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { throw notFound(); }
+      let path, params;
+      try { const u = new URL(req.url, 'http://x'); path = decodeURIComponent(u.pathname); params = u.searchParams; } catch { throw notFound(); }
       if (!path.startsWith('/api/')) {
         if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'שיטה לא נתמכת.');
         return await serveStatic(path, res);
@@ -307,7 +339,7 @@ export function createApp({ db, client, password, demo = false, trustProxy = fal
         const m = req.method === method && re.exec(path);
         if (!m || !!open !== isPublic) continue;
         const body = await readBody(req);
-        return send(200, await fn({ req, res, body, p: m.slice(1) }));
+        return send(200, await fn({ req, res, body, p: m.slice(1), page: [whole(params.get('agent')), whole(params.get('offset'))] }));
       }
       throw notFound();
     } catch (e) {

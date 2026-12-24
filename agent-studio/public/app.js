@@ -16,7 +16,13 @@ function toast(text, bad) {
   toastTimer = setTimeout(() => (t.className = ''), 3500);
 }
 function fail(e) {
-  if (e.status === 401) { me = null; dirty = false; login(); } else toast(e.message, true);
+  if (e.status === 401) relogin(); else toast(e.message, true);
+}
+/** ההתחברות פגה באמצע עבודה: מתחברים בחלון, בלי לאבד את מה שהוקלד. */
+function relogin() {
+  if (document.getElementById('relogin')) return;
+  const pass = h('input', { id: 'relogin', type: 'password', autocomplete: 'current-password', required: true });
+  dialog('צריך להתחבר שוב', [h('p', null, 'מה שהקלדתם נשאר כאן. אחרי הכניסה חזרו על הפעולה.'), field('סיסמה', pass)], 'כניסה', () => api('POST', '/api/login', { password: pass.value }));
 }
 /** מריץ פעולה של כפתור, ומונע לחיצה כפולה. */
 const act = (fn) => async (ev) => {
@@ -25,7 +31,7 @@ const act = (fn) => async (ev) => {
   try { await fn(); } catch (e) { fail(e); } finally { b.disabled = false; }
 };
 const copy = (text, done) => act(async () => {
-  try { await navigator.clipboard.writeText(text); toast(done); } catch { toast('ההעתקה נחסמה. סמנו את הטקסט והעתיקו ידנית.', true); }
+  try { await navigator.clipboard.writeText(typeof text === 'function' ? text() : text); toast(done); } catch { toast('ההעתקה נחסמה. סמנו את הטקסט והעתיקו ידנית.', true); }
 });
 const when = (iso) => new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 const ils = (n) => new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: Math.abs(n) < 100 && n % 1 ? 2 : 0 }).format(n);
@@ -41,11 +47,16 @@ function field(label, control, hint) {
 
 function dialog(title, content, okLabel, onOk, danger) {
   const ok = h('button', { class: 'btn' + (danger ? ' danger' : ''), type: 'submit' }, okLabel);
+  const error = h('p', { class: 'neg', role: 'alert', hidden: true });
   const d = h('dialog', { 'aria-label': title }, h('form', { onsubmit: async (e) => {
     e.preventDefault();
     ok.disabled = true;
-    try { await onOk(); d.close(); } catch (err) { if (err.status === 401) d.close(); fail(err); } finally { ok.disabled = false; }
-  } }, h('h2', null, title), content, h('div', { class: 'actions' }, ok, h('button', { class: 'btn quiet', type: 'button', onclick: () => d.close() }, 'ביטול'))));
+    try { await onOk(); d.close(); } catch (err) {
+      error.textContent = err.message;
+      error.hidden = false;
+      if (err.status === 401 && !d.querySelector('#relogin')) relogin();
+    } finally { ok.disabled = false; }
+  } }, h('h2', null, title), content, error, h('div', { class: 'actions' }, ok, h('button', { class: 'btn quiet', type: 'button', onclick: () => d.close() }, 'ביטול'))));
   d.addEventListener('close', () => d.remove());
   document.body.append(d);
   d.showModal();
@@ -63,7 +74,13 @@ function login() {
   pass.focus();
 }
 
-const logout = (cls) => h('button', { class: cls, onclick: act(async () => { await api('POST', '/api/logout', {}); me = null; login(); }) }, 'יציאה');
+const logout = (cls) => h('button', { class: cls, onclick: act(async () => {
+  if (dirty && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return;
+  await api('POST', '/api/logout', {});
+  me = null;
+  dirty = false;
+  login();
+}) }, 'יציאה');
 
 const NAV = [['#/', 'לקוחות'], ['#/leads', 'לידים'], ['#/conversations', 'שיחות'], ['#/finance', 'כספים']];
 function frame(current, ...content) {
@@ -84,6 +101,7 @@ async function clients(show) {
       h('div', { class: 'plate' }, a.name), h('div', { class: 'awning', 'aria-hidden': 'true' }),
       h('div', { class: 'inside' }, h('span', { class: 'muted' }, a.active ? a.field : 'מושהה'),
         h('span', null, `החודש: ${count(a.conversations, 'שיחה אחת', 'שיחות')}, ${count(a.leads, 'ליד אחד', 'לידים')}`),
+        !!a.active && a.cost_usd >= a.monthly_cap_usd && h('span', { class: 'new' }, 'הגיע לתקרת העלות. הסוכן רק אוסף פרטים'),
         a.open_leads > 0 && h('span', { class: 'new' }, count(a.open_leads, 'ליד אחד מחכה לטיפול', 'לידים מחכים לטיפול'))))))
       : h('div', { class: 'empty' }, h('h2', null, 'עוד אין לקוחות'), h('p', null, 'ממלאים שם, שעות, שירותים ומחירים, ומקבלים סוכן שאפשר לנסות מיד.'), add));
 }
@@ -94,6 +112,7 @@ async function agentPage(show, id) {
   let a = id ? await api('GET', `/api/agents/${id}`) : { color: '#2b3a8f', model: me.defaultModel, monthly_cap_usd: 20, active: 1, corrections: [] };
   const inputs = {};
   const val = (k) => (a[k] ?? '') + '';
+  const title = h('h1', null, a.name || 'לקוח חדש');
   const text = (k, label, hint, p = {}) => field(label, (inputs[k] = h('input', { value: val(k), ...p })), hint);
   const area = (k, label, hint, rows = 4) => field(label, (inputs[k] = h('textarea', { rows, value: val(k) })), hint);
   inputs.model = h('select', null, Object.entries(me.models).map(([m, x]) => h('option', { value: m, selected: m === a.model }, `${x.label}: ${x.note}`)));
@@ -104,7 +123,8 @@ async function agentPage(show, id) {
   async function save() {
     const sent = JSON.stringify(collect());
     const isNew = !a.id;
-    a = await api(isNew ? 'POST' : 'PUT', isNew ? '/api/agents' : `/api/agents/${a.id}`, JSON.parse(sent));
+    a = await api(isNew ? 'POST' : 'PUT', isNew ? '/api/agents' : `/api/agents/${a.id}`, { ...JSON.parse(sent), version: a.version });
+    title.textContent = a.name;
     dirty = JSON.stringify(collect()) !== sent; // אולי הקלידו בזמן השמירה
     status.textContent = dirty ? 'יש שינויים שלא נשמרו' : 'נשמר';
     if (isNew) location.hash = `#/agent/${a.id}`;
@@ -127,12 +147,14 @@ async function agentPage(show, id) {
     phone.style.cssText = brand(a.color);
     const top = [h('div', { class: 'plate' }, h('b', null, a.id ? `ניסיון: ${a.bot_name}` : 'ניסיון'), a.id && h('button', { class: 'link', type: 'button', onclick: resetTest }, 'שיחה חדשה')), h('div', { class: 'awning', 'aria-hidden': 'true' })];
     phone.replaceChildren(...top, a.id ? chatBox({
-      greeting: a.greeting, placeholder: 'שאלו כמו לקוח',
+      greeting: a.greeting_shown, placeholder: 'שאלו כמו לקוח',
       send: async (t) => {
-        if (dirty) await save(); // מנסים תמיד את מה שרואים בטופס
-        const r = await api('POST', `/api/agents/${a.id}/test`, { text: t, conversationId });
-        conversationId = r.conversationId;
-        return r;
+        try {
+          if (dirty) await save(); // מנסים תמיד את מה שרואים בטופס
+          const r = await api('POST', `/api/agents/${a.id}/test`, { text: t, conversationId });
+          conversationId = r.conversationId;
+          return r;
+        } catch (e) { if (e.status === 401) relogin(); throw e; }
       },
       botActions: (question, answer) => h('button', { class: 'link fix', type: 'button', onclick: () => {
         const right = h('textarea', { rows: 4, value: answer, required: true, maxlength: '2000' });
@@ -146,7 +168,7 @@ async function agentPage(show, id) {
   resetTest();
 
   const link = a.slug && `${location.origin}/c/${a.slug}`;
-  const embed = a.slug && `<script src="${location.origin}/embed.js" data-agent="${a.slug}" data-color="${a.color}" async></script>`;
+  const embed = () => `<script src="${location.origin}/embed.js" data-agent="${a.slug}" data-color="${a.color}" async></script>`;
   const share = a.slug && h('section', { class: 'share' }, h('h2', null, 'קישור ללקוח'), h('code', null, link),
     h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: copy(link, 'הקישור הועתק') }, 'העתקת קישור'),
       h('a', { class: 'btn quiet', href: waLink('', link), target: '_blank', rel: 'noopener' }, 'שליחה בוואטסאפ'),
@@ -179,13 +201,38 @@ async function agentPage(show, id) {
       h('label', { class: 'check' }, inputs.active, 'הסוכן פעיל וזמין ללקוחות')),
     h('div', { class: 'savebar' }, saveBtn, status));
 
-  show('#/', h('div', { class: 'head' }, h('h1', null, a.name || 'לקוח חדש')), h('div', { class: 'bench' }, h('div', null, share, form), phone));
+  show('#/', h('div', { class: 'head' }, title), h('div', { class: 'bench' }, h('div', null, share, form), phone));
 }
 
 // ---------- לידים ----------
 
+/** רשימה עם סינון לפי לקוח וטעינה של עוד שורות. */
+let filter = '0';
+async function pagedList(path, render, empty) {
+  const agents = await api('GET', '/api/agents');
+  const list = h('ul', { class: 'rows' });
+  const none = h('div', { class: 'empty', hidden: true });
+  const more = h('button', { class: 'btn quiet', hidden: true, onclick: act(() => load()) }, 'הצגת עוד');
+  let offset = 0;
+  async function load(reset) {
+    if (reset) offset = 0;
+    const wanted = filter;
+    const rows = await api('GET', `${path}?agent=${filter}&offset=${offset}`);
+    if (wanted !== filter) return;
+    if (reset) list.replaceChildren();
+    offset += rows.length;
+    list.append(...rows.map(render));
+    more.hidden = rows.length < 100;
+    none.hidden = offset > 0;
+    none.replaceChildren(...(filter === '0' ? empty : [h('p', null, 'אין כלום מהלקוח הזה.')]));
+  }
+  if (!agents.some((a) => String(a.id) === filter)) filter = '0';
+  const select = h('select', { onchange: () => { filter = select.value; load(true).catch(fail); } }, h('option', { value: '0' }, 'כל הלקוחות'), agents.map((a) => h('option', { value: a.id, selected: String(a.id) === filter }, a.name)));
+  await load(true);
+  return { select: agents.length > 1 && field('לקוח', select), body: [list, none, h('p', null, more)] };
+}
+
 async function leads(show) {
-  const list = await api('GET', '/api/leads');
   const item = (l) => h('li', { class: 'lead' + (l.handled ? ' done' : ''), style: brand(l.color) },
     h('div', { class: 'top' }, h('span', { class: 'who' }, l.name || 'לקוח בלי פרטים'), h('span', { class: 'muted' }, `${l.agent_name}, ${when(l.created_at)}`)),
     l.phone && h('p', null, h('a', { href: `tel:${l.phone}`, dir: 'ltr' }, l.phone)),
@@ -196,18 +243,17 @@ async function leads(show) {
         : h('a', { class: 'btn quiet', href: `#/agent/${l.agent_id}` }, 'הוספת טלפון של בעל העסק'),
       h('button', { class: 'btn quiet', onclick: act(async () => { await api('PATCH', `/api/leads/${l.id}`, { handled: !l.handled }); await route(); }) }, l.handled ? 'החזרה לטיפול' : 'סימון כטופל'),
       h('a', { href: `#/conversations/${l.conversation_id}` }, 'לשיחה')));
-  show('#/leads', h('div', { class: 'head' }, h('h1', null, 'לידים')),
-    list.length ? h('ul', { class: 'rows' }, list.map(item)) : h('div', { class: 'empty' }, h('h2', null, 'עוד אין לידים'), h('p', null, 'כשלקוח ישאיר פרטים בצ\'אט או יבקש לדבר עם אדם, זה יופיע כאן. לידים מניסיון לא נשמרים.')));
+  const l = await pagedList('/api/leads', item, [h('h2', null, 'עוד אין לידים'), h('p', null, 'כשלקוח ישאיר פרטים בצ\'אט או יבקש לדבר עם אדם, זה יופיע כאן. לידים מניסיון לא נשמרים.')]);
+  show('#/leads', h('div', { class: 'head' }, h('h1', null, 'לידים'), l.select), ...l.body);
 }
 
 // ---------- שיחות ----------
 
 async function conversations(show) {
-  const list = await api('GET', '/api/conversations');
-  show('#/conversations', h('div', { class: 'head' }, h('h1', null, 'שיחות')),
-    list.length ? h('ul', { class: 'rows' }, list.map((c) => h('li', null, h('a', { class: 'convo', href: `#/conversations/${c.id}`, style: brand(c.color) },
-      h('span', null, c.first), h('span', { class: 'muted' }, `${c.agent_name}, ${when(c.updated_at)}, ${c.count} הודעות`)))))
-      : h('div', { class: 'empty' }, h('h2', null, 'עוד אין שיחות'), h('p', null, 'שלחו לעסק את הקישור לסוכן שלו. כל שיחה עם לקוח תופיע כאן.')));
+  const l = await pagedList('/api/conversations', (c) => h('li', null, h('a', { class: 'convo', href: `#/conversations/${c.id}`, style: brand(c.color) },
+      h('span', null, c.first), h('span', { class: 'muted' }, `${c.agent_name}, ${when(c.updated_at)}, ${c.count} הודעות`))),
+  [h('h2', null, 'עוד אין שיחות'), h('p', null, 'שלחו לעסק את הקישור לסוכן שלו. כל שיחה עם לקוח תופיע כאן.')]);
+  show('#/conversations', h('div', { class: 'head' }, h('h1', null, 'שיחות'), l.select), ...l.body);
 }
 
 async function conversation(show, id) {
@@ -272,7 +318,6 @@ async function route() {
   }
 }
 addEventListener('hashchange', () => {
-  if (location.hash === lastHash) return;
   if (dirty && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) { history.replaceState(null, '', lastHash || '#/'); return; }
   dirty = false;
   route();

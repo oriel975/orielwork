@@ -77,6 +77,7 @@ try {
     await shot('3-public', mob);
     await mob.reload();
     await mob.getByText('דנה לוי 050-1234567').waitFor();
+    await mob.getByRole('link', { name: 'לדבר עם העסק בוואטסאפ' }).waitFor();
   });
   await step('לידים, שיחות וכספים', async () => {
     await page.getByRole('link', { name: 'לידים' }).click();
@@ -89,6 +90,28 @@ try {
     await page.getByRole('link', { name: 'כספים' }).click();
     await page.getByText('הלקוחות משלמים').waitFor();
     await shot('5-finance');
+  });
+  await step('מעבר מהיר בין מסכים מציג את המסך האחרון', async () => {
+    await page.route('**/api/finance', async (r) => { await new Promise((x) => setTimeout(x, 300)); await r.continue(); });
+    await page.getByRole('link', { name: 'לידים' }).click();
+    await page.getByRole('heading', { name: 'לידים' }).waitFor();
+    await page.getByRole('link', { name: 'כספים' }).click();
+    await page.getByRole('link', { name: 'לידים' }).click();
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator('h1').innerText(), 'לידים');
+    await page.unroute('**/api/finance');
+  });
+  await step('ההתחברות פגה באמצע עריכה: הטקסט נשאר', async () => {
+    await page.goto(base + '/#/agent/1');
+    await page.getByLabel('שעות פעילות').fill('א-ה 10:00-20:00');
+    await page.context().clearCookies();
+    await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+    await page.getByLabel('סיסמה').fill('demo-password');
+    await page.getByRole('button', { name: 'כניסה' }).click();
+    await page.locator('dialog').waitFor({ state: 'detached' });
+    assert.equal(await page.getByLabel('שעות פעילות').inputValue(), 'א-ה 10:00-20:00');
+    await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+    await page.locator('.savebar').getByText('נשמר', { exact: true }).waitFor();
   });
   await step('הטמעה באתר אחר', async () => {
     const site = await browser.newPage();
