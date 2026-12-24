@@ -1,0 +1,18 @@
+{
+  "name": "agent-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "סטודיו לסוכני AI לעסקים קטנים",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.js",
+    "e2e": "node --disable-warning=ExperimentalWarning tests/e2e.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}
