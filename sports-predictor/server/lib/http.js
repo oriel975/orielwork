@@ -1,17 +1,34 @@
 // Small fetch wrapper: timeout, retry on 5xx/429, JSON parsing, per-host pacing.
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) SportEdge/1.0';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const lastHit = new Map();
+const nextFree = new Map(); // host -> earliest time its next request may start
+const gates = new Map();    // host -> tail of the queue of callers waiting for a slot
+
+// Waits for the host's next free slot. Callers take slots one at a time, and each re-checks the
+// host's next free time after it wakes, so a 429 pause set meanwhile holds every waiting caller.
+// (Before, callers that had already taken a slot fired during the pause: on 29.12.2026, 48 of 98
+// TheSportsDB requests were refused and the morning refresh took ~10 minutes.)
+async function takeSlot(host, minIntervalMs) {
+  const prev = gates.get(host) || Promise.resolve();
+  let release;
+  const mine = new Promise((r) => { release = r; });
+  const tail = prev.then(() => mine);
+  gates.set(host, tail);
+  await prev;
+  try {
+    for (let wait; (wait = (nextFree.get(host) || 0) - Date.now()) > 0;) await sleep(wait);
+    nextFree.set(host, Date.now() + minIntervalMs);
+  } finally {
+    release();
+    if (gates.get(host) === tail) gates.delete(host);
+  }
+}
 
 export async function fetchJson(url, { headers = {}, timeout = 15000, retries = 2, minIntervalMs = 0, withHeaders = false } = {}) {
   const host = new URL(url).host;
-  if (minIntervalMs) {
-    const wait = (lastHit.get(host) || 0) + minIntervalMs - Date.now();
-    lastHit.set(host, Date.now() + Math.max(0, wait));
-    if (wait > 0) await sleep(wait);
-  }
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
+    if (minIntervalMs) await takeSlot(host, minIntervalMs);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeout);
     try {
@@ -33,7 +50,11 @@ export async function fetchJson(url, { headers = {}, timeout = 15000, retries = 
     if (lastErr?.status === 429) {
       const ra = Number(lastErr.headers?.get?.('retry-after'));
       backoff = Number.isFinite(ra) && ra > 0 ? Math.min(90, ra) * 1000 : 12000 * (attempt + 1);
-      if (minIntervalMs) lastHit.set(host, Date.now() + backoff); // pause the whole host
+      if (minIntervalMs) {
+        // Pause the whole host; the retry waits for it in takeSlot, behind callers already queued.
+        nextFree.set(host, Math.max(nextFree.get(host) || 0, Date.now() + backoff));
+        continue;
+      }
     }
     if (attempt < retries) await sleep(backoff);
   }

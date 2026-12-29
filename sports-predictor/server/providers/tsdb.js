@@ -11,7 +11,10 @@ const NOT_STARTED = /^(NS|Not Started|TBD|TBA|)$/i;
 
 export function createTsdb(cache, key = '123') {
   const base = `https://www.thesportsdb.com/api/v1/json/${key}`;
-  const pace = key === '123' ? 3000 : 700; // free tier is rate-limited (~20-30 req/min)
+  // The free key allows about 10 requests a minute, refused ones included: on 29.12.2026 no 60 s
+  // window had more than 12 answered requests, and each 429 asked to wait ~90 s. At 6.5 s apart
+  // the morning refresh (~56 requests) fits under the limit: ~6 minutes instead of ~10.
+  const pace = key === '123' ? 6500 : 700;
   const get = (path) => fetchJson(`${base}/${path}`, { minIntervalMs: pace, timeout: 20000, retries: 4 });
   const resolvedSeason = new Map(); // tsdbId → season label that actually holds the games
 

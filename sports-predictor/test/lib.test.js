@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCache } from '../server/lib/cache.js';
-import { withTimeout } from '../server/lib/http.js';
+import { withTimeout, fetchJson } from '../server/lib/http.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -14,6 +14,31 @@ test('withTimeout: fallback runs only on a real timeout', async () => {
   const slow = await withTimeout(sleep(80).then(() => 'data'), 20, () => { fired++; return 'fallback'; });
   assert.equal(slow, 'fallback');
   assert.equal(fired, 1);
+});
+
+test('fetchJson pacing: a 429 pauses requests already waiting for the host', async () => {
+  // TheSportsDB's free key allows ~10-12 requests a minute and counts refused ones too.
+  // On 29.12.2026, 48 of 98 requests were refused: callers queued before a 429 kept their
+  // slots and fired during the pause, so the host stayed blocked.
+  const orig = globalThis.fetch;
+  const calls = [];
+  const t0 = Date.now();
+  globalThis.fetch = async (url) => {
+    calls.push(Date.now() - t0);
+    if (calls.length === 1) return new Response('{}', { status: 429, headers: { 'retry-after': '0.3' } });
+    return new Response(JSON.stringify({ ok: calls.length }), { status: 200 });
+  };
+  try {
+    const url = (i) => `https://pace-test.example/x?i=${i}`;
+    const res = await Promise.all([0, 1, 2].map((i) => fetchJson(url(i), { minIntervalMs: 60, retries: 2 })));
+    assert.equal(res.length, 3);
+    for (const r of res) assert.ok(r.ok >= 2, 'every caller gets a successful answer');
+    assert.equal(calls.length, 4, 'one refused call, then one call per request');
+    for (const t of calls.slice(1)) assert.ok(t >= 280, `no call during the 300 ms pause (call at ${t} ms)`);
+    for (let i = 2; i < calls.length; i++) assert.ok(calls[i] - calls[i - 1] >= 50, `calls stay paced (${calls[i] - calls[i - 1]} ms apart)`);
+  } finally {
+    globalThis.fetch = orig;
+  }
 });
 
 test('cache swr returns the stale value at once and refreshes in the background', async () => {
