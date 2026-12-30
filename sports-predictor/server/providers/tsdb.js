@@ -123,7 +123,14 @@ export function roundTtl(evs, now = Date.now()) {
   // so a rate-limited refresh doesn't re-download the whole season every few days
   if (evs.length && evs.every(done) && evs.every((e) => age(e) > 7 * DAY)) return 30 * DAY;
   if (evs.length && evs.every(done) && evs.every((e) => age(e) > 2 * DAY)) return 5 * DAY;
-  if (evs.length && evs.every((e) => -age(e) > 6 * 3600000)) return 30 * 60000; // all far in the future
+  // A game still "not started" 2+ days after its date was never filled in by TheSportsDB
+  // (postponed without a new date, or a missing score): don't re-fetch its round every 90 s.
+  const stale = (e) => NOT_STARTED.test(e.status || '') && age(e) > 2 * DAY;
+  if (evs.length && evs.some(stale) && evs.every((e) => (done(e) || stale(e)) && age(e) > 2 * DAY)) return 2 * DAY;
+  // Future round: keep it until 2 days before its first game (at most 3 days), so the morning
+  // refresh doesn't re-fetch rounds weeks away; within 2 days it refreshes every 30 minutes.
+  const lead = evs.length ? Math.min(...evs.map((e) => -age(e))) : 0;
+  if (lead > 6 * 3600000) return Math.min(3 * DAY, Math.max(30 * 60000, lead - 2 * DAY));
   return 90000; // current round: refresh often
 }
 

@@ -126,7 +126,17 @@ test('TheSportsDB round cache lifetime', async () => {
   assert.equal(roundTtl([ev(20, 'FT'), ev(19, 'FT')], now), 30 * DAY, 'old finished round');
   assert.equal(roundTtl([ev(3, 'FT'), ev(4, 'FT')], now), 5 * DAY, 'recent finished round');
   assert.equal(roundTtl([ev(1, 'FT'), ev(1, 'NS')], now), 90000, 'round in progress');
-  assert.equal(roundTtl([ev(-3, 'NS')], now), 30 * 60000, 'future round');
+  // Future rounds are kept until 2 days before their first game (at most 3 days): on 30.12.2026,
+  // 24 of 58 morning requests were future rounds re-fetched after a 30-minute lifetime.
+  assert.equal(roundTtl([ev(-0.5, 'NS')], now), 30 * 60000, 'round starting within 2 days');
+  assert.equal(roundTtl([ev(-2.2, 'NS'), ev(-3, 'NS')], now), 17280000, 'round starting in 2.2 days: 4.8 h');
+  assert.equal(roundTtl([ev(-3.5, 'NS'), ev(-4, 'NS')], now), 1.5 * DAY, 'kept until 2 days before its first game');
+  assert.equal(roundTtl([ev(-10, 'NS')], now), 3 * DAY, 'far round: at most 3 days');
+  assert.equal(roundTtl([ev(-0.1, 'NS')], now), 90000, 'game within hours');
+  // A finished round held open only by a game still "not started" days after its date
+  // (TheSportsDB never filled it in: 8 Turkish/Greek rounds were re-fetched every morning).
+  assert.equal(roundTtl([ev(30, 'FT'), ev(30, 'NS')], now), 2 * DAY, 'stale unplayed game');
+  assert.equal(roundTtl([ev(1, 'FT'), ev(1, 'NS')], now), 90000, 'a game from yesterday may still get its score');
 });
 
 test('per-sport weight caps are exposed and described', async () => {
