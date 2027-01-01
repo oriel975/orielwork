@@ -236,6 +236,14 @@ export function sigmaFromMarket(mu, pHome, { lo = 4, hi = 30 } = {}) {
 }
 
 // Inverse: margin that yields a given no-vig moneyline probability.
+// Inverse of normCdf (bisection, |x| <= 8).
+export function normInv(p) {
+  if (!(p > 0 && p < 1)) return NaN;
+  let lo = -8, hi = 8;
+  for (let i = 0; i < 64; i++) { const mid = (lo + hi) / 2; if (normCdf(mid) < p) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+
 export function marginFromWinProb(p, sigma) {
   let lo = -60, hi = 60;
   for (let i = 0; i < 60; i++) {

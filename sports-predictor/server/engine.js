@@ -75,6 +75,26 @@ export function marginSigma({ sigmaModel, sigmaImp = null, spreadSigma = null, h
   return { sigma: sigmaMarket ? wm * sigmaModel + (1 - wm) * sigmaMarket : sigmaModel, sigmaMarket };
 }
 
+// The market's margin from its point spread, the book's prices on the two sides of that spread
+// and (when quoted) the de-vigged moneyline. At equal prices the market's median margin sits on
+// the line; when one side is dearer (-116 / -104) it sits past the line on that side:
+// P(home covers) = P(margin > -line) ~ Phi((mu + line) / sigma), so mu = -line + sigma * z(p).
+// sigma is then refitted so the moneyline still comes out at the market's price.
+// Before (to 1.1.2027) the market counted as 50/50 at the line: 88% of 51 spread value flags were
+// priced 1.93+ (31% of all DraftKings spread sides), i.e. the cheaper side of a shaded line, and
+// the NCAAB ones lost 30% over 45 bets.
+export function marketSpreadFit({ line, priceHome = null, priceAway = null, pHome = null, sigmaFallback }) {
+  if (!Number.isFinite(line)) return { mu: null, sigma: null };
+  let sigma = pHome != null ? P.sigmaFromMarket(-line, pHome) : null;
+  if (!(priceHome > 1 && priceAway > 1)) return { mu: -line, sigma };
+  const ih = 1 / priceHome, ia = 1 / priceAway;
+  const z = P.normInv(ih / (ih + ia));
+  if (!Number.isFinite(z) || z === 0) return { mu: -line, sigma };
+  const mu = -line + (sigma ?? sigmaFallback) * z;
+  if (pHome != null) sigma = P.sigmaFromMarket(mu, pHome) ?? sigma;
+  return { mu, sigma };
+}
+
 export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog, config }) {
   const eventIndex = new Map(); // id → last seen normalized event
   const liveHistory = new Map(); // id → [{t, label, home, draw, away}]
@@ -373,16 +393,19 @@ export function createEngine({ cache, espn, tsdb, oddsApi, apiFootball, predLog,
     const mk = consensus(ev, false);
     const spread = mainSpread(ev);
     const tot = mainTotal(ev);
-    let muMk = null;
-    if (spread?.line != null) muMk = -spread.line;
-    else if (mk) muMk = P.marginFromWinProb(mk.home, sigmaModel);
+    // The market's margin and outcome spread (sigmaImp), implied by the point spread, the prices
+    // on its two sides and the moneyline together; the model's sigma alone would misprice spreads.
+    const spreadSigma = POOLS[league.pool]?.spreadSigma;
+    const fit = spread?.line != null
+      ? marketSpreadFit({ line: spread.line, priceHome: spread.home, priceAway: spread.away, pHome: mk?.home ?? null, sigmaFallback: spreadSigma ?? sigmaModel })
+      : null;
+    let muMk = fit ? fit.mu : null;
+    if (muMk == null && mk) muMk = P.marginFromWinProb(mk.home, sigmaModel);
     const tauMk = tot?.line ?? null;
     if (!ep && muMk == null) return { kind: 'points', unavailable: true, reason: pool ? 'אין נתונים לקבוצות' : 'המודל נטען…' };
     const wm = modelWeight(w, sample, !!ep, muMk != null, POOLS[league.pool]?.maxModelWeight);
-    // The market's own outcome spread, implied by point spread + moneyline together;
-    // using the model's sigma alone would misprice spreads against the market.
-    const sigmaImp = spread?.line != null && mk ? P.sigmaFromMarket(-spread.line, mk.home) : null;
-    const { sigma, sigmaMarket } = marginSigma({ sigmaModel, sigmaImp, spreadSigma: POOLS[league.pool]?.spreadSigma, hasSpread: spread?.line != null, wm });
+    const sigmaImp = fit && mk ? fit.sigma : null;
+    const { sigma, sigmaMarket } = marginSigma({ sigmaModel, sigmaImp, spreadSigma, hasSpread: spread?.line != null, wm });
     const muModel = ep ? ep.ph - ep.pa : null, tauModel = ep ? ep.ph + ep.pa : null;
     const tau = expectedTotal(tauModel, tauMk, ev.sport === 'football' ? 44 : 160);
     const otScale = (fmt.otMin || 5) / (regSec / 60);

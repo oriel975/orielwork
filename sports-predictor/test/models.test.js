@@ -300,6 +300,31 @@ test('fitPoints: a league-level prior keeps a weaker domestic league at its own 
   assert.equal(teamGroups(matches).get('A1'), 'lgA');
 });
 
+test('market margin uses the book prices on both sides of its spread', async () => {
+  // 88% of the 51 spread value flags logged to 1.1.2027 were priced 1.93+, against 31% of all
+  // DraftKings spread sides: the blend treated the market as 50/50 at the line, so the cheaper
+  // side of a shaded line (-116 / -104) looked like value. NCAAB flags: 45 bets, -30%.
+  const { marketSpreadFit } = await import('../server/engine.js');
+  const { marginPmf, pmfMarkets, normInv, normCdf } = await import('../server/models/points.js');
+  close(normInv(normCdf(0.7)), 0.7, 1e-6);
+  close(normInv(0.5), 0, 1e-9);
+  // equal prices: the centre stays on the line
+  const even = marketSpreadFit({ line: -6.5, priceHome: 1.91, priceAway: 1.91, pHome: null, sigmaFallback: 11.3 });
+  close(even.mu, 6.5, 1e-9);
+  assert.equal(even.sigma, null);
+  // Phoenix -9.5 at 1.86, Golden State +9.5 at 1.96, moneyline 1.25 / 4.14 (DraftKings, 29.12.2026)
+  const pHome = (1 / 1.2513) / (1 / 1.2513 + 1 / 4.14);
+  const fit = marketSpreadFit({ line: -9.5, priceHome: 1.862, priceAway: 1.9615, pHome, sigmaFallback: 13.9 });
+  assert.ok(fit.mu > 9.5, 'the dearer side (Phoenix) moves the centre past the line');
+  const pmf = marginPmf({ mu: fit.mu, sigma: fit.sigma, otMu: fit.mu * 0.1 }).pmf;
+  const r = pmfMarkets(pmf, -9.5);
+  const pAway = r.away / (r.home + r.away);
+  const devigAway = (1 / 1.9615) / (1 / 1.862 + 1 / 1.9615);
+  close(pAway, devigAway, 0.006);
+  assert.ok(pAway * 1.9615 - 1 < 0, 'the cheaper side is no value at model weight 0');
+  close(pmfMarkets(pmf).home, pHome, 0.005); // the moneyline still matches the market
+});
+
 test('fair margin keeps a big favourite on the book spread (no phantom underdog value)', async () => {
   const { fairMargin } = await import('../server/engine.js');
   const { sigmaFromMarket, marginPmf, pmfMarkets } = await import('../server/models/points.js');
